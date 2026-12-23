@@ -15,7 +15,9 @@ const FORM={
   4:[[2,1,1,'Seimbang','Belakang aman, tengah dan depan terisi.'],[1,2,1,'Berlian','Unggul di tengah, umpan pendek lebih lancar.'],[1,1,2,'Menyerang','Dua penyerang, belakang tinggal satu.'],[3,0,1,'Serang balik','Rapat di belakang, lalu bola langsung ke depan.']],
   6:[[2,2,2,'Seimbang','Rata di semua garis.'],[3,2,1,'Rapat','Tiga bek, lawan susah masuk kotak.'],[2,3,1,'Kuasai tengah','Bola lebih lama dikuasai.'],[2,1,3,'Menyerang','Tiga penyerang, tengah agak kosong.'],[3,1,2,'Serang balik','Tiga bek dan dua penyerang yang siap lari.']],
   10:[[4,3,3,'Lebar','Dua sayap aktif, cocok untuk umpan silang.'],[4,4,2,'Seimbang','Dua baris rapat dan dua penyerang.'],[3,5,2,'Kuasai tengah','Lima orang di tengah.'],[5,4,1,'Rapat','Lima bek, menunggu lawan salah.'],[3,4,3,'Menyerang','Tiga penyerang, belakang agak terbuka.']]};
-const forms=k=>[...(FORM[k]||['imbang','tahan','serang'].map((q,i)=>[...PRE[q].c(k),PRE[q].n,['Rata di semua garis.','Lebih banyak pemain di belakang.','Lebih banyak pemain di depan.'][i]])),[k,0,0,'Parkir bus','Semua berkumpul di kotak penalti menutupi gawang. Susah kebobolan, susah mencetak gol.'],[0,0,k,'Total attack','Semua mengejar siapa pun yang memegang bola. Kalau lolos, kiper sendirian.']]
+// Serang balik tersedia untuk berapa pun pemain yang tersisa: separuh bertahan, sedikitnya satu orang menunggu di depan
+const counter=k=>{const q=(FORM[k]||[]).find(x=>x[3]==='Serang balik');if(q)return q.slice(0,3);const b=Math.ceil(k/2),f=Math.max(1,Math.round(k*.3));return[b,Math.max(0,k-b-f),Math.min(f,k-b)]};
+const forms=k=>[...(FORM[k]||['imbang','tahan','serang'].map((q,i)=>[...PRE[q].c(k),PRE[q].n,['Rata di semua garis.','Lebih banyak pemain di belakang.','Lebih banyak pemain di depan.'][i]])),[...counter(k),'Serang balik','Rapat di belakang, lalu bola langsung ke depan.'],[k,0,0,'Parkir bus','Semua berkumpul di kotak penalti menutupi gawang. Susah kebobolan, susah mencetak gol.'],[0,0,k,'Total attack','Semua mengejar siapa pun yang memegang bola. Kalau lolos, kiper sendirian.']]
   .map(([b,m,f,n,t])=>({c:[b,m,f],id:[b,m,f].join('-'),n,t})).filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
 const W=[{kuat:.2,sleding:.3,sundul:.1,gelut:.05},{umpan:.3,paru:.2,gocek:.1,silang:.1},{dingin:.3,geledek:.14,kencang:.22,gocek:.2,sundul:.16}];
 const fit=(p,l)=>[p.fis*1.1+p.spd*.3,p.tek*1.3+p.fis*.2,p.spd*.7+p.tek*.6][l]+p.sk.reduce((a,k)=>a+(W[l][k]||0),0);
@@ -45,5 +47,5 @@ function spots(L){
 // Formasi ekstrem mengubah perilaku tim: bus = menumpuk di kotak penalti, total = semua mengejar bola
 const mode=L=>{const n=flat(L).length;return L[0].length===n?'bus':L[2].length===n?'total':''};
 function cpu(team,n){const r=Math.random(),k=r<.55?'imbang':team.id==='kilat'?(r<.9?'serang':'depan'):team.id==='banteng'?(r<.8?'tahan':'serang'):r<.78?'tahan':'serang';return preset(team,n,k)}
-TK.tac={LINES,mode,PRE,forms,preset,fill,which,valid,counts,flat,copy,lineOf,move,swap,resize,spots,cpu,name:L=>counts(L).join('-')};
+TK.tac={LINES,mode,counter,PRE,forms,preset,fill,which,valid,counts,flat,copy,lineOf,move,swap,resize,spots,cpu,name:L=>counts(L).join('-')};
 }

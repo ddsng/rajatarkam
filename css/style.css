@@ -279,3 +279,8 @@ body:not(.brawl) #tb [data-t=jump]{right:98px;bottom:166px}
 @media(prefers-reduced-motion:reduce){#news{transition:none;transform:none}}
 @media(max-height:500px) and (min-width:561px){#news.on~#call{left:calc(50% - 5vw);max-width:33vw}}
 @media(max-height:500px) and (min-width:561px) and (max-width:760px){#news{width:36vw}#news.act small{display:none}#news.on~#call{max-width:27vw}}
+/* jumlah pemain di papan skor */
+.score small{font-size:13px;font-weight:700;color:var(--soft);min-width:16px;text-align:center;font-variant-numeric:tabular-nums}.score small.low{color:var(--red)}#j0{margin:0 -6px 0 8px}#j1{margin:0 8px 0 -6px}
+@media(max-height:500px) and (min-width:561px){#j0{margin:0 -4px 0 5px}#j1{margin:0 5px 0 -4px}}
+@media(max-height:500px) and (min-width:561px) and (max-width:760px){.score b{padding:0 6px}.score strong{font-size:15px}.score span{min-width:50px;padding:0 6px}}
+@media(max-height:500px) and (min-width:641px) and (max-width:760px){#heat{left:52.5%;width:162px}}

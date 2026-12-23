@@ -221,7 +221,7 @@ let inj=null;
 function news(dt){const e=$('news'),c=!replay&&/play|set|dead/.test(m.phase)?kabar.step(dt):null,id=c?c.t+c.h:'';if(e.dataset.id===id)return;e.dataset.id=id;e.classList.toggle('on',!!c);e.disabled=!(c&&c.act);if(!c)return;
   const t=m.o.teams[c.t],p=c.p,b=$$('b',e)[0];e.className='on'+(c.bad?' bad':'')+(c.act?' act':'')+(p?'':' nop');e.style.setProperty('--a',p&&p.gk?t.gk:t.a);$$('.pf0',e)[0].innerHTML=p?TK.face(p.q,t,{crop:1}):crest(t);
   b.textContent=c.h;$$('small',e)[0].textContent=(m.human[0]&&m.human[1]?t.name+'. ':'')+c.s;const g=$$('em',e)[0];g.hidden=!c.act;if(c.act)g.innerHTML=`${tch&&inp.seen!=='pad'?'':`<kbd>${inp.seen==='pad'?'View':'T'}</kbd>`}${c.tx}`;if(c.bad)au.tick();if(c.pr>8)buzz(c.t,.4,160)}
-function newsGo(){if(screen!=='play'||!kabar||replay)return;const a=kabar.answer();if(!a)return;au.ok();if(a.act==='ganti')say(`${a.p.name} masuk, ${a.out} istirahat`,2.6);else openTac(a.t,'play')}
+function newsGo(){if(screen!=='play'||!kabar||replay)return;const a=kabar.answer();if(!a)return;au.ok();if(a.act==='ganti')say(`${a.p.name} masuk, ${a.out} istirahat`,2.6);else say(`${m.o.teams[a.t].name}: ${a.form==='normal'?'formasi':a.tx.toLowerCase()} ${T4.name(m.lines[a.t])}`,2.8)}
 $('news').onclick=e=>{e.stopPropagation();newsGo()};
 // Komentar warga setelah berantem: pemenang dipuji, yang kalah diledek
 function result(){if(solo)return soloRes();const t=m.o.teams,[a,b]=m.score,w=fres.w,l=1-w,f=fres.t,s=a===b?-1:a>b?0:1,face=i=>TK.face(m.p.find(p=>p.id===F.f[i].p.id).q,t[i],{crop:1});
@@ -297,9 +297,9 @@ const fill=(tm,ids,c)=>T4.fill(tm,ids,c),ALL=[1,2,3,4,5,6,7,8,9,10];
 function lineup(ti,id){const t=TK.TEAMS[ti],k=t.id+N(),F=T4.forms(N()-1);if(id){LU[k]=id;try{localStorage.setItem('tarkam-formasi',JSON.stringify(LU))}catch{}}return fill(t,ALL,(F.find(f=>f.id===LU[k])||F[0]).c)}
 let tac={t:0,live:false,L:[]};
 const tTeam=()=>TK.TEAMS[S['t'+tac.t]],tL=()=>tac.L[tac.t],tForms=()=>T4.forms(T4.flat(tL()).length),tOn=()=>items().findIndex(e=>e.dataset.fm===T4.name(tL()));
-function openTac(t=0,back=kind){tac={t,live:!demo,back,L:!demo?m.lines.map(T4.copy):[lineup(S.t0),lineup(S.t1)]};tacPaint();show('tactic');focus(Math.max(0,tOn()),false)}
+function openTac(){tac={t:0,live:!demo,back:kind,L:!demo?m.lines.map(T4.copy):[lineup(S.t0),lineup(S.t1)]};tacPaint();show('tactic');focus(Math.max(0,tOn()),false)}
 function closeTac(){
-  if(tac.live){[0,1].forEach(t=>{if(T4.name(tac.L[t])!==T4.name(m.lines[t]))m.setLineup(t,tac.L[t])});if(tac.back==='play')show('play');else show('pause',tac.back);return}
+  if(tac.live){[0,1].forEach(t=>{if(T4.name(tac.L[t])!==T4.name(m.lines[t]))m.setLineup(t,tac.L[t])});show('pause',tac.back);return}
   show('setup');focus(items().indexOf($('b-mulai')),false)}
 function setForm(id){const f=tForms().find(f=>f.id===id);if(!f)return;au.tick();
   // Saat laga berjalan pemainnya tetap, hanya posisinya yang berubah
@@ -371,6 +371,8 @@ function bars(v){let n=0;const put=(x,y,z,w,h,c)=>{hO.position.set(x,y,z);hO.sca
 const mc=$('map').getContext('2d');
 function hud(){
   const c=Math.min(m.clock,m.half===1?45:90);$('clk').textContent=String(Math.floor(c)).padStart(2,'0')+':'+String(Math.floor(c%1*60)).padStart(2,'0');
+  // Jumlah pemain tiap tim di papan skor, merah kalau sudah berkurang
+  [0,1].forEach(t=>{const e=$('j'+t),n=m.mates(t).length;if(e.textContent!==''+n){e.textContent=n;e.setAttribute('aria-label',n+' pemain')}e.classList.toggle('low',n<m.o.size.n)});
   [0,1].forEach(t=>{const w=$('w'+t),p=m.ctrl[t];w.hidden=!m.human[t]||!p;if(w.hidden)return;if(w.pid!==p.q){w.pid=p.q;w.lastElementChild.innerHTML=TK.face(p.q,m.o.teams[t],{crop:1})+`<b>${p.q.rtg}</b>`;w.lastElementChild.style.background=m.o.teams[t].a}w.children[0].textContent=`${p.num}  ${p.name}`;const cp=Math.round(p.hp),sm=w.children[1];sm.textContent=`${p.inj?'Cedera':cp<40?'Pincang':cp<75?'Memar':'Bugar'} ${cp}%`;sm.className=cp<40?'low':'';if(w.sid!==p.q){w.sid=p.q;w.children[2].innerHTML=TK.STATS.map(([k,,s])=>`<span>${s}<b>${p.q.st[k]}</b></span>`).join('')}w.children[3].classList.toggle('low',!!p.pant||p.stam<.2);w.children[3].firstChild.style.transform=`scaleX(${p.stam})`;w.children[4].className=hc(cp);w.children[4].firstChild.style.transform=`scaleX(${p.hp/100})`});
   // Skill yang disimpan: di atas panel pemain, atau di tombol skill pada layar sentuh
   [0,1].forEach(t=>{const e=$('kp'+t);e.hidden=!m.human[t];if(e.hidden)return;const B=m.bag[t],k=m.next(t),w=TK.POWERS[k],g=m.mbah[t],rest=B.slice();rest.splice(B.indexOf(k),1);const id=k+g+B.join(),gt=g>1?`${g} gol akan diblok Mbah`:'gawang dijaga Mbah';if(e.dataset.k!==id+inp.seen){e.dataset.k=id+inp.seen;e.className='kp'+(t?' r':'')+(w?' full':'');e.children[0].src=w?badge(k):g?badge('mbah'):'';e.children[0].hidden=!w&&!g;e.children[1].textContent=w?w.n:g?'Mbah menjaga gawang':'Belum ada jurus';e.children[2].textContent=w?`Tekan ${m.human[1]&&t===1||inp.seen==='pad'?'Y':'I'}${rest.length?', lalu '+TK.POWERS[rest[0]].n.replace('Tendangan ','')+(rest.length>1?` +${rest.length-1}`:''):g?', '+gt:''}`:g?(g>1?g+' gol':'Satu gol')+' akan diblok':'Ambil ikon di lapangan'}
