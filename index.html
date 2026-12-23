@@ -12,27 +12,44 @@
 <body>
 <canvas id="c" aria-label="Lapangan pertandingan"></canvas>
 
-<main id="menu" class="screen on">
-  <header><h1>Tarkam FC</h1><p>Pilih desamu</p></header>
-  <div id="tc"></div>
-  <div class="bar">
-    <div class="row" data-nav data-k="t1" id="foe"></div>
-    <button data-nav data-act="play" id="b-main" class="go">Kick-off</button>
-    <button data-nav data-go="setup" id="b-atur">Atur laga</button>
-    <button data-nav data-go="controls" id="b-kontrol">Kontrol</button>
-    <button data-nav data-act="mute" id="b-suara">Suara: menyala</button>
+<main id="home" class="screen on">
+  <h1>Tarkam FC</h1>
+  <nav aria-label="Menu utama">
+    <button data-nav data-act="soon" id="h-challenge" aria-disabled="true">Challenge<small>Segera hadir</small></button>
+    <button data-nav data-act="kick" id="h-kick">Kick Off</button>
+    <button data-nav data-act="brawlonly" id="h-fight">Fighting</button>
+    <button data-nav data-go="controls" id="h-control">Control</button>
+  </nav>
+  <div class="ics">
+    <button data-nav data-act="mute" id="b-suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M3 9h4l5-4.500v15L7 15H3z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/><path class="no" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
+    <button data-nav data-act="full" id="b-penuh" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ex" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   </div>
-  <button data-nav data-act="full" id="b-penuh" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>Layar penuh</span></button>
 </main>
 
-<section id="setup" class="screen">
-  <div class="sheet wide">
-    <h2>Atur laga</h2>
-    <div id="mx"></div>
-    <div id="rows"></div>
-    <p class="note" id="note"></p>
-    <div class="foot"><button data-nav data-act="back" id="b-kembali" class="quiet">Kembali</button><button data-nav data-act="tactic" id="b-strategi" class="quiet">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Kick-off</button></div>
+<section id="mode" class="screen pg">
+  <header><h2 id="mo-t">Kick Off</h2><p>Pilih mode</p></header>
+  <div id="ml"></div>
+  <p class="note" id="mo-n" role="status"></p>
+  <div class="bar"><button data-nav data-act="back" id="b-mback">Kembali</button></div>
+</section>
+
+<section id="menu" class="screen pg">
+  <header><h2>Pilih tim</h2><p id="me-t"></p></header>
+  <div id="tc"></div>
+  <div class="bar">
+    <button data-nav data-act="back" id="b-tkembali">Kembali</button>
+    <div class="row" data-nav data-k="t1" id="foe"></div>
+    <div class="row" data-nav data-k="lv" id="lvf" hidden></div>
+    <button data-nav data-act="lanjut" id="b-main" class="go">Lanjut</button>
   </div>
+</section>
+
+<section id="setup" class="screen pg">
+  <header><h2>Pilih lapangan</h2><div id="mx"></div></header>
+  <div id="lp"></div>
+  <div id="rows"></div>
+  <p class="note" id="note" role="status"></p>
+  <div class="bar"><button data-nav data-act="back" id="b-kembali">Kembali</button><button data-nav data-act="tactic" id="b-strategi">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Play</button></div>
 </section>
 
 <section id="tactic" class="screen">
@@ -52,7 +69,7 @@
     <header><h2>Pilih jagoan</h2><p id="pt"></p></header>
     <div id="ps"></div>
     <div id="pl"></div>
-    <div class="foot"><p class="note" id="pn" role="status"></p><button data-nav data-act="brawl" id="b-brawl" class="go">Hajar!</button></div>
+    <div class="foot"><p class="note" id="pn" role="status"></p><button data-nav data-act="pback" id="b-pback" class="quiet" hidden>Kembali</button><button data-nav data-act="brawl" id="b-brawl" class="go">Hajar!</button></div>
   </div>
 </section>
 
