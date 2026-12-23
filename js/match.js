@@ -276,22 +276,25 @@ class Match{
     // Penerima umpan otomatis menjemput bola
     if(!b.owner&&b.recv===p&&(b.cross||m<.25||this.time-b.recvT<.9)){this.chase(p,dt);return}
     const foe=b.owner&&b.owner.team!==p.team;
-    const spr=(I.sprint||!!I.run)&&this.can(p);if(I.sprint&&!p.held&&spr)this.doDash(p);p.held=I.sprint;this.tire(p,spr&&m>.15,dt);
+    const spr=I.sprint&&this.can(p);if(I.sprint&&!p.held&&spr)this.doDash(p);p.held=I.sprint;this.tire(p,spr&&m>.15,dt);
     if(m<.15&&!(p.dash>this.time)){this.move(p,0,0,0,dt);if(!own)this.face(p,b.x,b.z,dt,6);if(!own&&!foe&&!b.owner&&this.phase==='play')this.chase(p,dt);return}
     // Dash tanpa arah melesat ke depan
     const da=p.dash>this.time,x=m<.15?Math.cos(p.h):I.x,z=m<.15?Math.sin(p.h):I.z;
     this.move(p,x,z,this.top(p,spr)*(da?1:m),dt,da?60:own?this.sf.acc*.9:this.sf.acc);
   }
+  // Tim t sedang bertahan: lawan memegang bola, atau operan datarnya sedang menuju temannya.
+  // Dipakai untuk aksi dan untuk tulisan tombol sentuh, supaya keduanya selalu cocok.
+  defending(t){const b=this.b;return b.owner?b.owner.team!==t:!!(b.recv&&b.recv.team!==t&&!b.cross)}
   humanAct(t,I,dt){
     const b=this.b;let c=this.ctrl[t];if(!c)return;
-    const foe=b.owner&&b.owner.team!==t,own=b.owner===c;
+    const foe=this.defending(t),own=b.owner===c;
     if(I.through&&I.through.pressed&&this.phase==='play'){const w=this.use(t,c,I.x,I.z);if(!w)return;this.emit('nope',{t,w,k:this.slot[t]})}
     const hitK=I.jump&&I.jump.pressed?'jumpkick':I.punch&&I.punch.pressed?'punch':'';
     if(hitK&&(this.phase==='play'||this.phase==='riot')&&c.st==='run'&&c.cd<=0&&!c.gk){this.punch(c,hitK);this.charge[t]=null;return}
     if(foe){this.charge[t]=null;
       if(this.phase==='play'&&c.st==='run'&&c.cd<=0&&!c.gk){const D=hyp(b.x-c.x,b.z-c.z);
         if(I.pass.pressed||I.shoot.pressed){this.steal(c,.75)}else if(I.lob.pressed)this.slide(c);
-        else if(D<1.05&&rnd()<dt*2.2)this.steal(c,.8)}return} // menempel lawan: kaki menyambar sendiri
+        else if(b.owner&&D<1.05&&rnd()<dt*2.2)this.steal(c,.8)}return} // menempel lawan: kaki menyambar sendiri
     if(this.phase==='dead'||this.phase==='riot')return;
     for(const k of['pass','lob'])if(I[k].pressed){this.charge[t]=null;const a={k,pw:.5,x:I.x,z:I.z,t:b.cross?1.8:1};if(own)this.act(c,a);else c.buf=a;return}
     if(I.shoot.pressed)this.charge[t]={k:'shoot',t:0};

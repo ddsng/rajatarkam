@@ -47,11 +47,11 @@ TK.TEAMS = [
 // Skill jatuh di titik acak di lapangan dan diambil dengan menggiring bola melewatinya.
 // s = nama pendek di tombol, c = warna. Mbah blessing langsung aktif, yang lain disimpan sampai tombol skill ditekan.
 TK.POWERS = {
-  naga:{n:'Tendangan naga',s:'Naga',c:'#ff5a1e',t:'Seekor naga melesat lurus ke gawang. Paling ampuh dari tengah lapangan.'},
-  pisang:{n:'Tendangan pisang',s:'Pisang',c:'#ffd21f',t:'Bola berbelok ekstrem ke gawang. Paling ampuh dari sisi samping.'},
-  lompat:{n:'Super jump',s:'Lompat',c:'#35b6ff',t:'Melompat jauh melewati lawan sambil membawa bola.'},
+  naga:{n:'Tendangan naga',s:'Dragon',c:'#ff5a1e',t:'Seekor naga melesat lurus ke gawang. Paling ampuh dari tengah lapangan.'},
+  pisang:{n:'Tendangan pisang',s:'Banana',c:'#ffd21f',t:'Bola berbelok ekstrem ke gawang. Paling ampuh dari sisi samping.'},
+  lompat:{n:'Super jump',s:'Jump',c:'#35b6ff',t:'Melompat jauh melewati lawan sambil membawa bola.'},
   mbah:{n:'Mbah blessing',s:'Mbah',c:'#7fd66b',t:'Satu bola yang seharusnya gol diblok Mbah.'},
-  tekel:{n:'Super tackle',s:'Tekel',c:'#a35bff',t:'Sleding panjang yang merobohkan lawan dan merebut bola.'}
+  tekel:{n:'Super tackle',s:'Super',c:'#a35bff',t:'Sleding panjang yang merobohkan lawan dan merebut bola.'}
 };
 // Tempo permainan. 1 = kecepatan penuh, lebih kecil = semuanya sedikit lebih lambat.
 TK.PACE = .9;

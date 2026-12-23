@@ -5,7 +5,7 @@ const PAD={pass:0,shoot:1,lob:2,through:3,punch:4,jump:6,sprint:7},EDGE=['pass',
 const down=new Set(),hit=new Set();
 addEventListener('keydown',e=>{if(/^(Arrow|Space|Enter)/.test(e.code)&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();if(!e.repeat){down.add(e.code);hit.add(e.code)}else if(/^Arrow/.test(e.code))hit.add(e.code)});
 addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>down.clear());
-const touch={x:0,z:0,run:false,b:{}};
+const touch={x:0,z:0,b:{}};
 const raw=()=>{try{return[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.buttons.length>=8)}catch{return[]}};
 const held=(p,i)=>p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.35);
 const mk=()=>({x:0,z:0,sprint:false,...Object.fromEntries(EDGE.map(k=>[k,{held:false,pressed:false,released:false}]))});
@@ -19,7 +19,7 @@ TK.input={
       if(touch.x||touch.z){x=touch.x;z=touch.z}for(const k in touch.b)if(touch.b[k])b[k]=1}
     for(const p of src.pads){let ax=p.axes[0]||0,az=p.axes[1]||0,m=Math.hypot(ax,az);if(m<.18)ax=az=0;else{const k=Math.min(1,(m-.18)/.74)/m;ax*=k;az*=k}
       if(held(p,14))ax=-1;if(held(p,15))ax=1;if(held(p,12))az=-1;if(held(p,13))az=1;if(ax||az){const l=Math.max(1,Math.hypot(ax,az));x=ax/l;z=az/l}for(const k in PAD)if(held(p,PAD[k]))b[k]=1;if(held(p,5))b.sprint=1}
-    o.x=x;o.z=z;o.sprint=!!b.sprint;o.run=!!(src.kb&&touch.run);for(const k of EDGE){const e=o[k],h=!!b[k];e.pressed=h&&!e.held;e.released=!h&&e.held;e.held=h}return o},
+    o.x=x;o.z=z;o.sprint=!!b.sprint;for(const k of EDGE){const e=o[k],h=!!b[k];e.pressed=h&&!e.held;e.released=!h&&e.held;e.held=h}return o},
   clearEdges(o){for(const k of EDGE)o[k].pressed=o[k].released=false},
   // Navigasi menu: daftar perintah yang baru ditekan
   menu(time){
