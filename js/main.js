@@ -102,6 +102,7 @@ function on(e,d){
     if(e==='take'){const h=m.human[d.t],n=m.o.teams[d.t].name;if(h)au.ready();say(d.k==='mbah'?`Mbah blessing! Satu gol ke gawang ${n} akan diblok`:h?`Dapat ${W.n}! Tekan ${key()}`:`${n} mengambil ${W.n}`,2.8);buzz(d.t,.5,140)}
     if(e==='nope'&&d.w!=='tunggu')say(d.w==='kosong'?'Belum punya jurus. Giring bola ke ikon di lapangan':d.w==='bola'?`${W.n} dipakai saat membawa bola`:'Super tackle dipakai saat lawan memegang bola',1.8);
     if(e==='power'){const w=m.o.teams[d.t];au.power(d.k);au.cheer(.8,3);world.cheer=1;kapow(.3,1);freeze=.5;cut(d.p,W.n,`${d.p.name}, ${w.name}`,700);buzz(d.t,1,350)}
+    if(e==='tahan'){au.boom(24);au.cheer(.7,2.5);kapow(.25,.9);act.bam(d.p.x,1.6,d.p.z,'DUNG!',0);say(`Naga dihentikan ${d.p.name}!`,2.2)}
     if(e==='naga'){au.roar();au.boom(36);lines(450);kapow(.45,1.2)}
     if(e==='mbah'){au.mbah();au.cheer(1,4);world.cheer=1.2;kapow(.4,1);freeze=.35;say(`Diblok Mbah! Gawang ${m.o.teams[d.t].name} selamat`,3);[0,1].forEach(t=>buzz(t,.8,300))}}
   if(e==='dash'){act.puff(d.p.x,d.p.z,7,1);if(!demo&&(m.ctrl[d.p.team]===d.p||m.b.owner===d.p))au.dash(m.human[d.p.team]?1:.5)}

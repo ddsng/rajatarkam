@@ -190,8 +190,10 @@ class Match{
   aiSkill(t){
     const b=this.b,d=this.dir[t],o=b.owner,k=this.slot[t];if(!o||o.gk)return;
     if(o.team===t){const gd=hyp(d*this.hx-o.x,o.z),foe=this.near(1-t,o.x,o.z),fd=foe?hyp(foe.x-o.x,foe.z-o.z):9;
-      if(k==='naga'?gd>13&&gd<this.L*.52&&Math.abs(o.z)<this.W*.32:k==='pisang'?gd<34&&(Math.abs(o.z)>this.boxW*.55||gd<20&&rnd()<.2):k==='lompat'&&fd<2.6&&o.x*d<this.hx-13)this.use(t,o,d,0)}
+      if(k==='naga'?gd>13&&gd<this.L*.52&&Math.abs(o.z)<this.W*.32&&this.lane(o)<3:k==='pisang'?gd<34&&this.wing(t,o):k==='lompat'&&fd<2.6&&o.x*d<this.hx-13)this.use(t,o,d,0)}
     else if(k==='tekel'){const c=this.near(t,b.x,b.z);if(c){const D=hyp(b.x-c.x,b.z-c.z);if(D>2&&D<7)this.use(t,c)}}}
+  // Jumlah lawan, termasuk kiper, di jalur lurus dari pemain ke tengah gawang
+  lane(o){const gx=this.dir[o.team]*this.hx-o.x,l=hyp(gx,o.z);return this.p.filter(q=>{if(q.team===o.team)return false;const x=q.x-o.x,z=q.z-o.z,a=(x*gx-z*o.z)/l;return a>0&&Math.abs(x*o.z+z*gx)/l<1.1}).length}
   // Bola yang seharusnya gol diblok Mbah, sekali pakai
   bless(t,s){const b=this.b,v=Math.max(9,Math.abs(b.vx)*.45);this.mbah[t]=false;if(b.owner){b.owner.noBall=.7;b.owner=null}b.recv=null;b.tiger=b.magic=null;b.cross=false;b.curl=0;this.emit('mbah',{t,x:s*this.hx,z:b.z,y:b.y});b.x=s*(this.hx-.35);b.vx=-s*v;b.vz=rnd(-5,5);b.vy=rnd(2,4.5);const g=this.gkOf(t);if(g)b.last=g}
   // Pengambil bola mati yang keburu keluar lapangan digantikan teman terdekat
@@ -356,6 +358,8 @@ class Match{
     b.vx=(x-b.x)/T;b.vz=(z-b.z)/T;b.vy=(2.05-b.y+.5*G*T*T)/T;p.h=Math.atan2(b.vz,b.vx);b.cross=true;b.landAt=this.time+T;b.land=T;b.recv=q;b.recvT=this.time;b.passBy=p;
     if(this.human[p.team])this.ctrl[p.team]=q;this.emit('kick',{v:hyp(b.vx,b.vz),x:b.x,z:b.z,t:p.team,cross:1});return true;
   }
+  // Sisi lapangan tempat tendangan pisang ampuh: melebar dari gawang dan sudah melewati tengah lapangan
+  wing(t,o){return Math.abs(o.z)>this.boxW*.55&&this.hx-o.x*this.dir[t]<this.L*.42}
   shoot(p,pw,aim,fin,sp=''){
     if(this.wind(p,()=>this.shoot(p,pw,aim,fin,sp),sp?.3:.15+pw*.05,Math.atan2(aim*this.gw*.88-this.b.z,this.dir[p.team]*this.hx-this.b.x),.6+pw*.4))return;
     const b=this.b,d=this.dir[p.team],gx=d*this.hx,dist=hyp(gx-b.x,b.z),head=b.y>1.15&&this.phase==='play';
@@ -367,19 +371,19 @@ class Match{
     // Menembak ke kerumunan parkir bus: sudut tertutup badan orang
     if(this.md[1-p.team]==='bus'&&!pen){let n=0;for(const q of this.p)if(q.team!==p.team&&!q.gk&&(q.x-b.x)*d>-.5&&hyp(q.x-gx,q.z)<dist+2)n++;err*=1+Math.min(4,n)*(this.cage?.55:.25)}
     if(this.pk(p,'alir')&&this.time-(p.got||-9)<2.5)err*=.65;
-    // Naga: lurus tanpa jatuh. Pisang: bola keluar dulu lalu melengkung masuk.
-    const mac=sp==='naga',ban=sp==='pisang',side=Math.abs(b.z)>this.boxW*.55;if(mac){v=44;err=.5;fin=false}if(ban){v=side?26:21;err=side?1.9:2.2;fin=false}if(sp)this.slot[p.team]='';
+    // Naga: lurus tanpa jatuh. Pisang: dari sisi kiri melengkung ke kiri, dari sisi kanan ke kanan. Dari tengah lapangan lemah dan mudah dibaca kiper.
+    const mac=sp==='naga',ban=sp==='pisang',side=this.wing(p.team,b);if(mac){v=44;err=.5;fin=false}if(ban){v=side?26:18;err=side?1.9:3.2;fin=false}if(sp)this.slot[p.team]='';
     const z=aim*this.gw*(sp?.72:.88)+rnd(-err,err),y=clamp((head?.3+pw*1.1:.25+(mac?.3:ban?.45:pw*pw)*this.gh*.8)+rnd(-err,err)*.35,.12,5),dx=gx-b.x,gr=mac?G*.1:G;let cu=fin?-Math.sign(z-b.z||1)*3.4:0;
     let dz=z-b.z,T=hyp(dx,dz)/v;
-    // Pisang: bola dilepas jauh ke luar lalu berbelok tajam. off = seberapa jauh ia menyimpang dari garis lurus.
-    if(ban){const sg=side?Math.sign(b.z):Math.sign(aim||1),rm=(s)=>this.hz+(this.cage?-1:6)-Math.max(b.z*s,z*s,(b.z+z)/2*s+1);let s=sg,off=Math.min(dist*.52,15,Math.max(rm(s),0));if(off<Math.min(4,dist*.2)){s=-sg;off=Math.min(dist*.42,11,rm(s))}T=dist/v;cu=-s*8*off/(T*T)}
+    // Pisang: bola dilepas menyilang ke arah tengah lalu berbelok tajam kembali ke sisi asalnya. off = seberapa jauh ia menyimpang dari garis lurus.
+    if(ban){const s=Math.sign(b.z)||Math.sign(aim)||1,rm=this.hz+(this.cage?-1:6)-Math.max(-b.z*s,-z*s,-(b.z+z)/2*s+1),off=Math.min(dist*(side?.52:.2),side?15:5,Math.max(rm,0));T=dist/v;cu=s*8*off/(T*T)}
     dz-=.5*cu*T*T;const l=hyp(dx,dz);if(!ban)T=l/v;
-    b.vx=dx/T;b.vz=dz/T;b.vy=(y-b.y+.5*gr*T*T)/T;b.curl=cu;b.shotT=this.time;b.shotD=dist;b.tiger=mac?p:null;b.magic=ban?p:null;b.sv=mac?dist>this.L*.24&&Math.abs(b.z)<this.W*.34?.13:.78:side?.18:.86;b.beat=false;b.shooter=p;p.h=Math.atan2(dz,dx);
+    b.vx=dx/T;b.vz=dz/T;b.vy=(y-b.y+.5*gr*T*T)/T;b.curl=cu;b.shotT=this.time;b.shotD=dist;b.tiger=mac?p:null;b.magic=ban?p:null;b.sv=mac?dist>this.L*.24&&Math.abs(b.z)<this.W*.34?.13:.78:ban&&side?.18:.93;b.mow=0;b.beat=false;b.shooter=p;p.h=Math.atan2(dz,dx);
     // Jangkauan: dari jauh bola jatuh sebelum gawang lalu cepat kehilangan tenaga, jadi tidak bisa mencetak gol dari daerah sendiri
     const Rm=Math.min(mac?this.L*.6:ban?48:head?22:42,this.L*(mac?.62:.55));b.x0=b.x;b.z0=b.z;b.reach=Rm;b.weak=false;
     if(dist>Rm&&!pen){b.weak=true;if(!mac){const t=(ban?Rm/v:Rm/l*T);b.vy=(R-b.y+.5*G*t*t)/t}}
     this.st[p.team].shots++;if(Math.abs(z)<this.gw&&y<this.gh)this.st[p.team].on++;
-    const gk=this.gkOf(1-p.team);gk.react=this.lvl(gk).react*rnd(.8,1.35)*(gk.sk.refleks?.7:1);gk.react*=1-far*.36;gk.mis=rnd(-1,1)*(rnd()<.3?clamp(.3+v*.055,.8,2.3):.35)*(gk.sk.refleks?.75:1)*clamp(1.35-dist*.032,.45,1)*(1-far*.45);gk.guess=pen?rnd()<.5?-1:1:0;gk.hope=rnd();if(mac)this.emit('naga',{p});
+    const gk=this.gkOf(1-p.team);gk.react=this.lvl(gk).react*rnd(.8,1.35)*(gk.sk.refleks?.7:1);gk.react*=1-far*.36;gk.mis=rnd(-1,1)*(rnd()<.3?clamp(.3+v*.055,.8,2.3):.35)*(gk.sk.refleks?.75:1)*clamp(1.35-dist*.032,.45,1)*(1-far*.45);gk.guess=pen?rnd()<.5?-1:1:0;gk.hope=rnd();if(ban&&!side){gk.mis*=.3;gk.react*=.5}if(mac)this.emit('naga',{p});
     p.kp=clamp(.5+pw*.5,0,1);this.emit('kick',{v,x:b.x,z:b.z,t:p.team,shot:1,head,p});
   }
   lvl(p){return this.human[p.team]?TK.LEVELS[1]:this.lv}
@@ -589,8 +593,10 @@ class Match{
     if(b.tiger&&b.weak&&hyp(b.x-b.x0,b.z-b.z0)>b.reach){b.tiger=null;b.vx*=.35;b.vz*=.35;b.vy=0;b.last=b.shooter}
     if(b.tiger&&(v<16||this.time-b.shotT>2.4))b.tiger=null;if(b.magic&&(v<11||this.time-b.shotT>2.2))b.magic=null;
     if(b.tiger)for(const p of this.p)if(p.team!==b.tiger.team&&this.hurtable(p)&&b.y<2&&hyp(b.x-p.x,b.z-p.z)<(p.gk?.95:.9)){
+      // Naga menembus paling banyak dua orang. Orang ketiga, kiper sekalipun, menghentikannya.
+      if(b.mow>1){b.tiger=null;b.vx*=-.14;b.vz=b.vz*.1+rnd(-3,3);b.vy=rnd(1.5,3);b.last=p;b.recv=null;b.curl=0;this.set(p,'stumble');p.noBall=.5;this.emit('tahan',{p});if(p.gk)this.emit('save',{p,v});return false}
       if(p.gk&&rnd()<b.sv){b.tiger=null;b.vx*=-.18;b.vz=(Math.sign(b.z-p.z)||1)*rnd(5,9);b.vy=rnd(2,4);b.last=p;b.recv=null;this.set(p,'fall',.8);p.noBall=.8;this.emit('save',{p,v});return false}
-      this.knock(p,Math.atan2(b.vz,b.vx),p.gk?.9:1.1,p.gk?2:3);b.vx*=.93;b.vz*=.93;this.emit('mow',{q:p,p:b.tiger})}
+      this.knock(p,Math.atan2(b.vz,b.vx),p.gk?.9:1.1,p.gk?2:3);b.vx*=.93;b.vz*=.93;b.mow++;this.emit('mow',{q:p,p:b.tiger})}
     for(const p of this.p){
       if(b.tiger&&p!==b.tiger)continue;
       if(b.magic&&(!p.gk||b.beat))continue; // pisang melewati semua kecuali kiper
@@ -786,7 +792,7 @@ class Match{
       const since=this.time-b.shotT;
       if(T>0&&T<1.8&&Math.abs(z)<this.gw+.9&&y<this.gh+.7&&(since>(p.react??.2)||since>3)){
         if(p.guess){const I=p.guess;p.guess=0;p.dz=I*6.2;p.dy=rnd(.4,1.6);this.set(p,'dive');return}
-        const tp=clamp((p.x-b.x)/b.vx,0,2),zz=b.z+b.vz*tp+(since<3?p.mis||0:0),dz=zz-p.z,a=Math.abs(dz);
+        const tp=clamp((p.x-b.x)/b.vx,0,2),zz=b.z+b.vz*tp+(b.magic&&b.sv>.5?.5*b.curl*tp*tp:0)+(since<3?p.mis||0:0),dz=zz-p.z,a=Math.abs(dz);
         const R=clamp(this.gw/3.3,1,1.32),far=since<3?b.far||0:0,yy=clamp(b.y+b.vy*tp-.5*G*tp*tp,0,3);
         if(a>.6&&tp<.5+a*.05&&a<(4.2+far)*R){const V=(5.2+far*.5)*R;p.dz=clamp(dz/Math.max(tp,.12),-V,V);p.dy=yy;p.vx=0;this.set(p,'dive');this.emit('dive',{});return}
         this.move(p,(gx+d*.5-p.x)*.3,dz,Math.min(5.3+far*1.4,a*7),dt,34,true);p.jump=yy>1.75&&tp<.35?this.time+.4:p.jump;this.face(p,b.x,b.z,dt);return}
