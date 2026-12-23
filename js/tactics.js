@@ -22,13 +22,14 @@ const fit=(p,l)=>[p.fis*1.1+p.spd*.3,p.tek*1.3+p.fis*.2,p.spd*.7+p.tek*.6][l]+p.
 const copy=L=>L.map(a=>[...a]),counts=L=>L.map(a=>a.length),flat=L=>L.flat();
 // Bagi pemain ke garis sesuai jumlah c; tiap pemain ditaruh di garis yang paling cocok
 function fill(team,ids,c){
-  const L=[[],[],[]],left=new Set(ids),av=[0,1,2].map(l=>team.squad.slice(1).reduce((a,p)=>a+fit(p,l),0)/10);
+  const L=[[],[],[]],left=new Set(ids),av=[0,1,2].map(l=>team.squad.slice(1,11).reduce((a,p)=>a+fit(p,l),0)/10);
   while(L[0].length+L[1].length+L[2].length<c[0]+c[1]+c[2]){let b=null,s=-99;for(const id of left)for(let l=0;l<3;l++)if(L[l].length<c[l]){const v=fit(team.squad[id],l)-av[l];if(v>s){s=v;b=[id,l]}}left.delete(b[0]);L[b[1]].push(b[0])}
   return L}
+// Pemain inti. Cadangan (id 11 sampai 13) hanya masuk lewat pergantian.
 const ALL=[1,2,3,4,5,6,7,8,9,10];
 const preset=(team,n,k,ids=ALL)=>fill(team,ids,PRE[k].c(n-1));
 const which=L=>{const c=counts(L).join(),k=flat(L).length;return Object.keys(PRE).find(x=>PRE[x].c(k).join()===c)||''};
-const valid=(L,n)=>Array.isArray(L)&&L.length===3&&L.every(Array.isArray)&&flat(L).length===n-1&&new Set(flat(L)).size===n-1&&flat(L).every(i=>Number.isInteger(i)&&i>0&&i<11);
+const valid=(L,n)=>Array.isArray(L)&&L.length===3&&L.every(Array.isArray)&&flat(L).length===n-1&&new Set(flat(L)).size===n-1&&flat(L).every(i=>Number.isInteger(i)&&i>0&&i<14);
 const lineOf=(L,id)=>L.findIndex(a=>a.includes(id));
 function move(L,id,to){const f=lineOf(L,id);if(f<0||f===to||to<0||to>2)return L;const R=copy(L);R[f].splice(R[f].indexOf(id),1);R[to].push(id);return R}
 // Tukar tempat dua pemain; salah satunya boleh cadangan

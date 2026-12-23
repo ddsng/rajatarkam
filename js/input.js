@@ -23,9 +23,9 @@ TK.input={
   clearEdges(o){for(const k of EDGE)o[k].pressed=o[k].released=false},
   // Navigasi menu: daftar perintah yang baru ditekan
   menu(time){
-    const r=[];const K={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'ok',Space:'ok',Escape:'back',KeyP:'start',KeyQ:'prev',KeyE:'next'};
+    const r=[];const K={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'ok',Space:'ok',Escape:'back',KeyP:'start',KeyQ:'prev',KeyE:'next',KeyT:'news'};
     for(const c of hit)if(K[c]){r.push(K[c]);this.seen='keyboard'}hit.clear();
-    for(const p of raw()){const a=p.axes,n={up:held(p,12)||a[1]<-.6,down:held(p,13)||a[1]>.6,left:held(p,14)||a[0]<-.6,right:held(p,15)||a[0]>.6,prev:held(p,4),next:held(p,5),ok:held(p,0),back:held(p,1),start:held(p,9)};
+    for(const p of raw()){const a=p.axes,n={up:held(p,12)||a[1]<-.6,down:held(p,13)||a[1]>.6,left:held(p,14)||a[0]<-.6,right:held(p,15)||a[0]>.6,prev:held(p,4),next:held(p,5),ok:held(p,0),back:held(p,1),start:held(p,9),news:held(p,8)};
       for(const k in n){const id=p.index+k,q=prev[id];if(n[k]){if(!q){prev[id]=time+.42;r.push(k);this.seen='pad'}else if(time>q&&/up|down|left|right/.test(k)){prev[id]=time+.12;r.push(k)}}else prev[id]=0}}
     return r},
   rumble(src,a,ms){for(const p of src.pads)try{const v=p.vibrationActuator;v&&v.playEffect&&v.playEffect('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:a*.7}).catch(()=>{})}catch{}}

@@ -1,6 +1,7 @@
 // Data permainan: kampung, lapangan, formasi. Ubah di sini untuk menambah isi.
 window.TK = {};
 // Tiga desa bertetangga, musuh bebuyutan. spd/tek/fis: dasar tim. g: gaya main yang membentuk semua pemainnya.
+// Sebelas pertama adalah pemain inti, tiga terakhir cadangan.
 // squad: [nama, nomor, selisih cepat, selisih teknik, selisih fisik, skill]. Pemain pertama selalu kiper.
 // g.tackle/slide/hit: seberapa keras merebut bola, need: keengganan mengumpan, through/lob/cross: selera umpan, run: jarak mulai lari
 TK.TEAMS = [
@@ -16,7 +17,11 @@ TK.TEAMS = [
     ['Sugeng',8,0,2,0,'geledek,paru','j1311-','Mesin Bajak','Meriam Bajak'],
     ['Joko',20,1,2,-1,'sundul,dingin','j0012i','Banteng Muda','Sundulan Banteng'],
     ['Marno',9,0,1,1,'geledek,dingin','p5120s','Si Geledek','Geledek Siang Bolong'],
-    ['Ucok',10,2,1,-1,'kencang,geledek','j3211h','Angin Ribut','Tendangan Angin Ribut']]},
+    ['Ucok',10,2,1,-1,'kencang,geledek','j3211h','Angin Ribut','Tendangan Angin Ribut'],
+    // tiga cadangan
+    ['Wagiman',13,-1,-1,1,'kuat,sleding','w1002k','Gerobak Sapi','Sapuan Gerobak'],
+    ['Paimin',15,0,0,0,'paru,umpan','k0110-','Tukang Ronda','Umpan Kentongan'],
+    ['Tejo',18,1,0,0,'geledek,gelut','j4320i','Petasan','Tendangan Petasan']]},
   {id:'kilat',name:'Kilat Pesisir', code:'KLP', a:'#ffd21f', b:'#1b1a26', shorts:'#1b1a26', style:'selempang', gk:'#1fa7a0', spd:.91, tek:.74, fis:.64,
    gaya:'Sangat kencang', ket:'Rebut bola, lari, lalu umpan terobosan ke ruang kosong', g:{tackle:.95,slide:.8,hit:.8,need:.2,through:.45,lob:.1,cross:.6,run:7}, perk:{k:'angin',n:'Angin laut',t:'Sentakan awal lebih jauh, dan lari kencang menghabiskan tenaga 25% lebih lambat.',f:'Tendangan kilat'}, cap:3, squad:[
     ['Kabul',1,0,0,1,'refleks,tangkap','t0111-','Kucing Dermaga','Lompatan Kucing'],
@@ -29,7 +34,10 @@ TK.TEAMS = [
     ['Rojali',17,0,2,-1,'gocek,dingin','w0010s','Tukang Sulap','Tembakan Sulap'],
     ['Yanto',12,1,1,0,'kencang,dingin','m3120-','Petir Teluk','Tendangan Petir Teluk'],
     ['Sarip',9,0,1,1,'geledek,sundul','j0302k','Badai Selatan','Badai Selatan'],
-    ['Otong',11,1,2,-2,'gocek,silang','k5211h','Kancil Pantai','Gocekan Kancil']]},
+    ['Otong',11,1,2,-2,'gocek,silang','k5211h','Kancil Pantai','Gocekan Kancil'],
+    ['Sueb',5,0,-1,1,'kuat,sundul','t0012r','Jangkar','Sundulan Jangkar'],
+    ['Jamal',16,1,0,0,'paru,silang','b2200-','Angin Buritan','Umpan Buritan'],
+    ['Basir',19,1,0,-1,'kencang,dingin','p1311h','Ikan Terbang','Tendangan Ikan Terbang']]},
   {id:'kali',name:'Putra Kali Bening', code:'KLB', a:'#1f63e0', b:'#ffffff', shorts:'#ffffff', style:'garis', gk:'#e2622b', spd:.82, tek:.86, fis:.78,
    gaya:'Sangat seimbang', ket:'Umpan pendek rapi, tidak punya kelemahan yang mencolok', g:{tackle:1,slide:.8,hit:.9,need:.15,through:.55,lob:.15,cross:.55,run:10}, perk:{k:'alir',n:'Arus deras',t:'Operan 40% lebih akurat. Tembakan sesaat setelah menerima operan lebih terarah. Bolanya lebih sulit direbut.',f:'Sandal melayang'}, cap:9, squad:[
     ['Dadang',1,0,0,0,'tangkap,refleks','p0010i','Pintu Air','Tepisan Pintu Air'],
@@ -42,7 +50,10 @@ TK.TEAMS = [
     ['Ujang',16,0,1,0,'umpan,paru','j2212h','Air Mengalir','Umpan Seribu Riak'],
     ['Jaja',13,1,1,-1,'kencang,gocek','m4021-','Ikan Loncat','Gocekan Ikan Loncat'],
     ['Bambang',10,1,1,0,'dingin,kencang','p2012-','Macan Kali','Tendangan Macan Kali'],
-    ['Deden',9,0,1,1,'sundul,geledek','p3120s','Air Terjun','Salto Air Terjun']]}
+    ['Deden',9,0,1,1,'sundul,geledek','p3120s','Air Terjun','Salto Air Terjun'],
+    ['Engkos',2,0,-1,1,'kuat,sleding','o0101-','Bendungan','Sleding Bendungan'],
+    ['Maman',11,0,0,0,'umpan,paru','c1220k','Perahu Getek','Umpan Getek'],
+    ['Oding',17,1,0,-1,'kencang,geledek','j0020i','Jeram','Tendangan Jeram']]}
 ];
 // Skill jatuh di titik acak di lapangan. Skill menyerang diambil dengan menggiring bola melewatinya, skill bertahan (def) cukup dilewati.
 // s = nama pendek di tombol, c = warna. Mbah blessing langsung aktif, yang lain ditumpuk sampai tombol skill ditekan.
@@ -66,7 +77,7 @@ for(const t of TK.TEAMS)t.squad=t.squad.map(([name,num,a,b,c,sk,look,julukan,jur
 // atk: arah dan tenaga tembakan. def: merebut bola (pada kiper: menahan tembakan). spd: kecepatan. sta: lama lari kencang. skl: menggiring, melewati lawan, dan mengoper.
 TK.STATS=[['atk','Attack','ATK'],['def','Defence','DEF'],['spd','Speed','SPD'],['sta','Stamina','STA'],['skl','Skill','SKL'],['tmp','Temperamen','TMP']];
 // Temperamen: makin tinggi makin mudah terpancing main kasar dan membalas pukulan. Urut sesuai squad.
-const TMP={banteng:[62,78,84,66,73,97,80,69,58,75,88],kilat:[45,52,60,67,71,48,42,36,63,82,76],kali:[38,31,44,64,55,33,47,35,58,79,61]};
+const TMP={banteng:[62,78,84,66,73,97,80,69,58,75,88,71,60,85],kilat:[45,52,60,67,71,48,42,36,63,82,76,40,66,54],kali:[38,31,44,64,55,33,47,35,58,79,61,42,57,69]};
 // Rating 40 sampai 99: dihitung untuk tiga peran (bek, tengah, depan) lalu diambil yang terbaik. Kiper punya hitungan sendiri.
 // Temperamen di atas 50 memotong rating sampai 3 angka, karena pemainnya sering merugikan tim.
 TK.rating=q=>{const s=q.st,w=q.id?[[.1,.45,.15,.2,.1],[.2,.15,.1,.2,.35],[.45,.02,.25,.08,.2]]:[[0,.8,.08,.04,.08]],b=Math.max(...w.map(k=>k[0]*s.atk+k[1]*s.def+k[2]*s.spd+k[3]*s.sta+k[4]*s.skl));return Math.round(Math.max(40,Math.min(99,b*.85+16-Math.max(0,s.tmp-50)*.06)))};
@@ -76,8 +87,8 @@ for(const t of TK.TEAMS)for(const q of t.squad){const h=k=>q.sk.includes(k)?1:0,
     spd:n(42+(q.spd*.2+h('kencang')*.045-.12)*(gk?250:420)),
     sta:n(54+(q.fis-.6)*34+(q.spd-.7)*26+h('paru')*24+(q.num*7+q.id*5)%15-5),
     skl:n(44+(q.tek-.62)*120+h('gocek')*21+h('umpan')*9+h('silang')*6-(gk?20:0)),tmp:TMP[t.id][q.id]};q.rtg=TK.rating(q)}
-// Rating tim: rata-rata semua pemain
-for(const t of TK.TEAMS)t.rtg=Math.round(t.squad.reduce((a,q)=>a+q.rtg,0)/t.squad.length);
+// Rating tim: rata-rata sebelas pemain inti
+for(const t of TK.TEAMS)t.rtg=Math.round(t.squad.slice(0,11).reduce((a,q)=>a+q.rtg,0)/11);
 // Lapangan mengikuti jumlah pemain, jadi tidak ada pilihan ukuran tersendiri.
 // cage: street ball dalam kurungan pagar kawat, bola memantul dan tidak pernah keluar
 TK.SIZES = [
@@ -93,6 +104,7 @@ TK.SURFACES = [{id:'rumput',name:'Rumput kampung',dec:4.3,e:.54,acc:23,spd:1,bum
 TK.surface = s => TK.SURFACES[s.cage?1:0];
 TK.TIMES = [{id:'pagi',name:'Pagi'},{id:'sore',name:'Sore'},{id:'malam',name:'Malam'}];
 TK.WEATHER = [{id:'cerah',name:'Cerah'},{id:'hujan',name:'Hujan'}];
+// Paling banyak pergantian per tim dalam satu laga
 TK.SUBS = 5;
 TK.MINUTES = [2,4,6,10];
 TK.LEVELS = [

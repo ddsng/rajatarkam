@@ -10,7 +10,7 @@ if(job==='seimbang'){const k=+process.argv[4]||0,[a,b]=[[0,1],[1,2],[2,0]][k%3];
 if(job==='ekstrem')for(const k of(process.argv[4]||'imbang,serang,tahan,belakang,tengah,depan').split(','))for(const n of process.argv[5]?[+process.argv[5]]:[7,11])series(`${T.PRE[k].n} vs Seimbang ${n}org`,2,2,k,'imbang',n,{fix:true});
 if(job==='aturan'){
   for(const t of TK.TEAMS)for(let k=2;k<=10;k++){const F=T.forms(k);assert(F.length>=3);for(const f of F){assert.equal(f.c.reduce((a,b)=>a+b),k);const L=T.fill(t,[1,2,3,4,5,6,7,8,9,10],f.c);assert(T.valid(L,k+1));assert.equal(T.name(L),f.id)}}
-  for(const t of TK.TEAMS){assert.equal(t.squad.length,11);assert.equal(new Set(t.squad.map(p=>p.num)).size,11);for(const p of t.squad)for(const s of p.sk)assert(TK.SKILLS[s],s);
+  for(const t of TK.TEAMS){assert.equal(t.squad.length,14);assert.equal(new Set(t.squad.map(p=>p.num)).size,14);for(const p of t.squad)for(const s of p.sk)assert(TK.SKILLS[s],s);
     for(let n=4;n<=11;n++)for(const k in T.PRE){let L=T.preset(t,n,k);assert(T.valid(L,n),k+n);for(let i=0;i<60;i++){const l=i*7%3;L=T.resize(t,L,l,i%4?1:-1);assert(T.valid(L,n));const o=T.flat(L)[0];L=T.move(L,o,(l+1)%3);const b=[1,2,3,4,5,6,7,8,9,10].find(x=>T.lineOf(L,x)<0);if(b)L=T.swap(L,o,b);assert(T.valid(L,n))}for(let i=0;i<11;i++)L=T.resize(t,L,2,1);assert.equal(T.name(L),`0-0-${n-1}`)}
     console.log(t.name,'7org',T.preset(t,7,'imbang').map((a,i)=>T.LINES[i]+': '+a.map(x=>t.squad[x].name).join(', ')).join(' | '));}
   const L=[1,0].map(t=>T.preset(TK.TEAMS[t],7,'imbang')),m=new TK.Match({size:TK.SIZES[2],surface:TK.SURFACES[0],teams:[TK.TEAMS[1],TK.TEAMS[0]],lineups:L,minutes:4,rule:0,level:TK.LEVELS[1],humans:[false,false]});

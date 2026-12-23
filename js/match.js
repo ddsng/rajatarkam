@@ -37,13 +37,16 @@ class Match{
     p.spd=.86+q.spd*.2+(has('kencang')?.045:0);p.S=q.st;p.tek=.48+.48*q.st.skl/100;p.fis=q.fis;p.mass=q.fis+(has('kuat')?.22:0);return p}
   // Cedera: komputer langsung mengganti pemain kalau jatah masih ada; pemain manusia memilih sendiri lewat menu.
   bench(t){return this.o.teams[t].squad.slice(1).filter(q=>TK.tac.lineOf(this.lines[t],q.id)<0&&!this.gone[t].includes(q.id)&&(this.wear[t][q.id]??100)>35)}
+  // Sisa pergantian yang masih bisa dipakai, dan cadangan terbaik yang akan masuk
+  left(t){return Math.max(0,Math.min(TK.SUBS-this.subs[t],this.bench(t).length))}
+  best(t){return this.bench(t).sort((a,c)=>(this.wear[t][c.id]??100)+c.fis*20-(this.wear[t][a.id]??100)-a.fis*20)[0]}
   injure(p,out){
     if(p.gk||p.ko||p.inj&&!out||!this.p.includes(p))return;const t=p.team,can=this.subs[t]<TK.SUBS&&this.bench(t).length>0;p.inj=true;
     if(out){const name=p.name;if(!this.pull(p)){if(this.mates(t).filter(q=>!this.out.includes(q)).length>4){this.out.push(p);this.emit('injury',{p,name,out:true})}else p.hp=Math.max(p.hp,6)}else this.emit('injury',{p,name,out:true,sub:p.name});return}
     if(!this.human[t]&&can&&rnd()<.7){const name=p.name;this.pull(p);this.emit('injury',{p,name,out:true,sub:p.name});return}
     this.emit('injury',{p,name:p.name,ask:this.human[t]&&can})}
   // Tarik keluar pemain cedera dan masukkan cadangan terbugar di tempat yang sama
-  pull(p){const t=p.team,rid=p.rid,b=this.bench(t).sort((a,c)=>(this.wear[t][c.id]??100)+c.fis*20-(this.wear[t][a.id]??100)-a.fis*20)[0];if(!b||this.subs[t]>=TK.SUBS)return false;
+  pull(p){const t=p.team,rid=p.rid,b=this.best(t);if(!b||this.subs[t]>=TK.SUBS)return false;
     if(!this.setLineup(t,TK.tac.swap(this.lines[t],rid,b.id)))return false;this.gone[t].push(rid);return true}
   // ---------- pingsan dan tandu ----------
   // Health di bawah 10% karena kekerasan: pemain tergeletak sampai bola keluar, lalu ditandu. Teman setimnya makin panas.
@@ -568,8 +571,10 @@ class Match{
     p.madT-=dt;const q=p.mad;if(p.madT<0||this.phase!=='play'||!this.p.includes(q)||this.b.owner===p||q.st==='fall'){if(p.madT<0||!this.p.includes(q))p.mad=null;return false}
     const e=hyp(q.x-p.x,q.z-p.z);if(e>9)return false;if(e<1.2&&p.cd<=0&&p.st==='run'){this.flyKick(p);return true}this.go(p,q.x,q.z,dt,true);return true;
   }
-  sendOff(){for(const p of this.out){this.gone[p.team].push(p.rid);this.lines[p.team]=this.lines[p.team].map(a=>a.filter(i=>i!==p.rid));this.p=this.p.filter(q=>q!==p);const b=this.b;if(b.owner===p)b.owner=null;if(b.recv===p)b.recv=null;for(const q of this.p)if(q.mad===p)q.mad=null;
-      if(this.ctrl[p.team]===p){this.ctrl[p.team]=this.near(p.team,b.x,b.z);this.charge[p.team]=null}}this.out=[]}
+  sendOff(){const T=new Set(this.out.map(p=>p.team));for(const p of this.out){this.gone[p.team].push(p.rid);this.lines[p.team]=this.lines[p.team].map(a=>a.filter(i=>i!==p.rid));this.p=this.p.filter(q=>q!==p);const b=this.b;if(b.owner===p)b.owner=null;if(b.recv===p)b.recv=null;for(const q of this.p)if(q.mad===p)q.mad=null;
+      if(this.ctrl[p.team]===p){this.ctrl[p.team]=this.near(p.team,b.x,b.z);this.charge[p.team]=null}}this.out=[];
+    // Pelatih komputer menata ulang barisan yang berkurang; pemain manusia memilih formasinya sendiri
+    for(const t of T)if(!this.human[t]){const ids=TK.tac.flat(this.lines[t]);if(ids.length)this.setLineup(t,TK.tac.fill(this.o.teams[t],ids,TK.tac.PRE[this.plan[t]||'imbang'].c(ids.length)))}}
   referee(dt){const r=this.ref,b=this.b,riot=this.phase==='riot',tx=riot?this.hx+2:b.x*.82+5,tz=riot?-this.hz-2:b.z*.6-6,e=hyp(tx-r.x,tz-r.z),sp=e>2?Math.min(7,(e-1.5)*1.4):0;r.sp+=(sp-r.sp)*Math.min(1,dt*5);if(e>.1){r.x+=(tx-r.x)/e*r.sp*dt;r.z+=(tz-r.z)/e*r.sp*dt}r.ph+=this.stride(r.sp)*dt;
     const a=r.sp>1?Math.atan2(tz-r.z,tx-r.x):Math.atan2(b.z-r.z,b.x-r.x);r.h+=angd(a,r.h)*Math.min(1,dt*7)}
   own(p){
