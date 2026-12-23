@@ -91,8 +91,8 @@ let cutH=0,nd=0;
 const lines=ms=>{const e=$('sl');e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),ms)};
 function cut(p,title,sub,ms=900){const t=m.o.teams[p.team],e=$('cut');e.innerHTML=`<div class="band" style="--a:${t.a}"><div class="zip"></div>${TK.face(p.q,t)}<p><b></b><small></small></p></div>`;$$('b',e)[0].textContent=title;$$('small',e)[0].textContent=sub;e.className=p.team?'r':'';void e.offsetWidth;e.classList.add('on');clearTimeout(cutH);cutH=setTimeout(()=>e.classList.remove('on'),ms);}
 function on(e,d){
-  // Komentator hanya berseru untuk tembakan, sleding, dan tendangan terbang
-  if(!demo){if(e==='kick'&&d.shot)au.komen('shoot');if(e==='slide')au.komen('slide');if(e==='swing')au.komen('kick')}
+  // Komentator berseru untuk tembakan, sleding, tendangan terbang, skill spesial, dan gol
+  if(!demo){if(e==='kick'&&d.shot)au.komen('shoot');if(e==='slide')au.komen('slide');if(e==='swing')au.komen('kick');if(e==='power')au.komen(d.k);if(e==='mbah')au.komen('mbah');if(e==='goal')au.komen(d.og?'og':'goal',[m.o.teams[d.team].kana,m.o.teams[d.team].name])}
   if(kabar&&!demo)kabar.on(e,d);
   if(e==='kick'){near(d.x,d.z);if(!demo){au.kick(d.v);if(d.shot)au.cheer(.32,2);buzz(d.t,.5+Math.min(.5,d.v/60),160)}
     if(d.cross&&m.human[d.t])say('Umpan silang! Tekan tembak untuk menyundul',1.7)}
