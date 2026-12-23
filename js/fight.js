@@ -105,7 +105,7 @@ class Fight{
 TK.Fight=Fight;TK.MOVES=MV;
 // Susun jagoan sesuai pilihan. Nyawa mereka adalah sisa kondisi dari laga.
 TK.fighter=(m,p)=>({id:p.id,name:p.name,num:p.num,hp:p.hp,inj:p.inj,club:TK.TEAMS.indexOf(m.o.teams[p.team]),jurus:p.q.jurus,fis:p.fis+(p.sk.gelut?.25:0),spd:p.spd-.9+.75});
-// Hasil akhir: gol di lapangan ditambah jumlah lawan yang tumbang. Kalau totalnya sama, pemenang baku hantam yang menang.
+// Kalau laga dihentikan karena rusuh: gol ditambah jumlah lawan yang tumbang, dan kalau totalnya sama pemenang baku hantam yang menang.
 TK.tally=(score,F)=>{const ko=[F.sides[1].i,F.sides[0].i],tot=[score[0]+ko[0],score[1]+ko[1]];return{ko,tot,w:tot[0]===tot[1]?F.winSide:tot[0]>tot[1]?0:1,seri:tot[0]===tot[1]}};
 // Pilihan komputer: tiga pemain dengan sisa tenaga dan fisik terbaik
 TK.pickFighters=(m,t)=>m.p.filter(p=>p.team===t).sort((p,q)=>(q.hp+q.fis*20+(q.sk.gelut?12:0)-(q.inj?15:0))-(p.hp+p.fis*20+(p.sk.gelut?12:0)-(p.inj?15:0))).slice(0,3).map(p=>p.id);

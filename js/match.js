@@ -440,7 +440,7 @@ class Match{
   anger(v,p){if(!this.free)return;const a=this.stage();
     // Kalau kedua tim sama-sama main keras, meter terisi sampai dua setengah kali lebih cepat
     if(p){this.ruf[p.team]=Math.min(1.5,this.ruf[p.team]+v*3.2);v*=1+1.5*this.both()}
-    this.heat=clamp(this.heat+v*.2*this.hk,0,1);if(p){p.prov=(p.prov||0)+v;
+    this.heat=clamp(this.heat+v*.36*this.hk,0,1);if(p){p.prov=(p.prov||0)+v;
       if(this.phase==='play'&&this.heat>.55&&this.time>this.fanCd&&rnd()<(this.heat-.4)*1.1){this.fanCd=this.time+9;this.invade(this.heat>.8?3:2,p);this.emit('invade',{p})}}
     const z=this.stage();if(z>a&&z<3)this.emit('stage',{z})}
   both(){return Math.min(1,this.ruf[0],this.ruf[1])}
@@ -481,13 +481,19 @@ class Match{
     if(this.fans.some(f=>f.gone))this.fans=this.fans.filter(f=>!f.gone);
   }
   startRiot(){
-    const b=this.b,v=this.villain();this.phase='riot';this.riotT=0;this.wave=0;this.riots++;this.bubar=true;this.heat=1;this.charge=[null,null];if(b.owner){b.owner.hold=0;b.owner.caught=false;b.vx=b.owner.vx;b.vz=b.owner.vz;b.y=Math.min(b.y,1);b.owner=null}b.recv=null;b.cross=false;
+    const b=this.b,v=this.villain();this.phase='riot';this.riotT=0;this.wave=0;this.riots++;this.bubar=this.riots>1;this.heat=1;this.charge=[null,null];if(b.owner){b.owner.hold=0;b.owner.caught=false;b.vx=b.owner.vx;b.vz=b.owner.vz;b.y=Math.min(b.y,1);b.owner=null}b.recv=null;b.cross=false;
     this.vil=v;for(const f of this.fans)f.leave=false;this.invade(10,v);this.emit('riot',{p:v});
   }
   stepRiot(dt){
     this.riotT+=dt;if(this.riotT>1.2&&this.wave<1){this.wave=1;this.invade(8,this.villain())}
-    // Laga bubar: tidak ada bola lagi, pemenangnya ditentukan lewat baku hantam
-    if(this.riotT>5){for(const p of this.p){p.mad=null;if(p.st!=='fall')this.set(p,'run')}for(const f of this.fans)f.leave=true;this.phase='over';this.emit('bubar',{p:this.vil})}
+    if(!this.bubar)this.heat=clamp(1-Math.max(0,this.riotT-2.5)/2.5*.6,.4,1);
+    if(this.riotT<=5)return;
+    for(const p of this.p){p.prov=0;p.mad=null;if(p.st!=='fall')this.set(p,'run')}for(const f of this.fans)f.leave=true;
+    // Kerusuhan kedua: laga dihentikan, pemenangnya ditentukan lewat baku hantam
+    if(this.bubar){this.phase='over';this.emit('bubar',{p:this.vil});return}
+    // Kerusuhan pertama hanya peringatan: warga dilerai, bola untuk tim yang bukan biang kerok, dan meter tidak kembali ke nol
+    const b=this.b,t=this.vil?1-this.vil.team:0;this.fanCd=this.time+14;this.phase='play';this.heat=.4;this.ruf=[0,0];
+    this.restart('freekick',t,clamp(b.x,-this.hx*.55,this.hx*.55),clamp(b.z,-this.hz*.7,this.hz*.7));this.emit('calm',{t})
   }
   brawl(p,dt){ // semua pemain ikut ribut, sebagian lebih berani
     let q=null,s=p.gk?24:70;for(const o of this.foes(p))if(this.hurtable(o)){const e=hyp(o.x-p.x,o.z-p.z)+(o.team===undefined?3:0)+((o.id+p.id)%3)*1.5;if(e<s){s=e;q=o}}
