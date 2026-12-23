@@ -241,3 +241,17 @@ body:not(.brawl) #tb [data-t=jump]{right:98px;bottom:166px}
 @media(min-height:501px){.res.solo .pic{height:128px}.res.solo .pic svg{margin-top:-22%}}
 .lp small{white-space:nowrap}
 @media(max-height:500px) and (max-width:760px){.lp small{letter-spacing:-.025em;padding:0 7px}#pt,#pn{display:none}#ps div{min-height:36px;line-height:1.1;font-size:13px}#pick .foot{padding-block:8px}#pick .foot .go{flex:1}}
+/* Jarak aman dari tepi layar. --e: kiri dan kanan, --t: atas, --u: bawah. Sudut layar HP melengkung dan jempol butuh ruang. */
+:root{--e:max(env(safe-area-inset-left,0px) + 8px,env(safe-area-inset-right,0px) + 8px,clamp(18px,4.6vw,56px));--t:max(env(safe-area-inset-top,0px) + 6px,clamp(12px,4.4vh,34px));--u:max(env(safe-area-inset-bottom,0px) + 4px,clamp(12px,5vh,34px))}
+.ics{right:var(--e);top:var(--t)}#touch{--r:calc(var(--e) - 8px);--b:var(--u)}#stick{left:calc(var(--e) + 8px)}
+@media(max-height:500px) and (min-width:561px){
+.pg.screen,#menu{padding:var(--t) var(--e) var(--u)}#home{padding-inline:calc(var(--e) + 16px)}
+.score{left:var(--e);top:var(--t)}#b-jeda{right:var(--e);top:var(--t)}#heat{top:var(--t)}#map{left:var(--e);top:calc(var(--t) + 46px)}#call{top:calc(var(--t) + 44px)}.touch .who{bottom:var(--u)}
+.fc{left:var(--e);top:var(--t)}.fc.r{right:var(--e)}.fb{left:calc(var(--e) + 68px);top:var(--t);width:calc(50% - var(--e) - 110px)}.fb.r{left:auto;right:calc(var(--e) + 68px)}#ft{top:calc(var(--t) + 2px)}.touch #b-jeda2{top:calc(var(--t) + 52px)}.cb{left:var(--e)}.cb.r{left:auto;right:var(--e)}
+#pick .foot,#tactic .foot{padding-bottom:var(--u)}#pick .desk,#tactic .desk{padding-right:var(--e)}
+}
+@media(max-height:360px){:root{--t:max(env(safe-area-inset-top,0px),8px);--u:max(env(safe-area-inset-bottom,0px) + 2px,10px)}}
+@media(max-height:500px) and (min-width:561px) and (max-width:760px){#setup.screen{padding-block:var(--t) var(--u)}#rows .row output{font-size:14px;white-space:nowrap}}
+@media(max-height:500px) and (min-width:561px) and (max-width:640px){#heat{left:63.5%;width:146px}}
+@media(min-height:501px) and (min-width:761px){.touch .score{left:var(--e);top:var(--t)}.touch #b-jeda{right:var(--e);top:var(--t)}.touch .who{bottom:var(--u)}}
+@media(min-height:501px) and (min-width:761px){.touch #map{left:var(--e);right:auto;top:calc(var(--t) + 108px);bottom:auto;transform:none}.touch #call{left:var(--e);top:calc(var(--t) + 56px)}}
