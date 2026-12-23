@@ -329,7 +329,7 @@ class Match{
   release(p,st='kick',safe=.78){
     for(const o of this.p)if(o.team!==p.team&&!o.gk&&hyp(o.x-p.x,o.z-p.z)<1.9&&rnd()<safe)o.noBall=Math.max(o.noBall,.22);
     const b=this.b,thr=this.phase==='set'&&this.setp.type==='throw';if(this.phase==='set'){this.phase='play';p.noBall=.55}else p.noBall=.32;
-    b.weak=false;b.owner=null;b.last=p;b.curl=0;b.recv=null;b.cross=false;p.hold=0;this.set(p,thr?'throw':st);if(!thr)b.y=Math.max(R,Math.min(b.y,2.6));return thr;
+    b.weak=false;b.hd=0;b.owner=null;b.last=p;b.curl=0;b.recv=null;b.cross=false;p.hold=0;this.set(p,thr?'throw':st);if(!thr)b.y=Math.max(R,Math.min(b.y,2.6));return thr;
   }
   kickTo(p,x,z,lob,vend=7){
     if(this.wind(p,()=>this.kickTo(p,x,z,lob,vend),lob?.13:.09,Math.atan2(z-p.z,x-p.x),lob?.7:.3))return;
@@ -373,6 +373,8 @@ class Match{
     const pen=this.phase==='set'&&this.setp.type==='penalty';this.release(p,head?'header':'kick');
     const foe=this.near(1-p.team,p.x,p.z),press=foe?clamp(1.6-hyp(foe.x-p.x,foe.z-p.z)*.5,0,1):0;
     let v=(head?14.5+pw*6:18+pw*18)*(.9+.14*p.S.atk/100)*(fin?.86:1)*(.86+.14*p.hp/100)*(head?p.sk.sundul?1.2:1:p.sk.geledek?1.14:1),err=(.35+dist*.034+press*.55+Math.max(0,pw-.8)*(this.human[p.team]?.9:2.6))*(1.5-.8*p.S.atk/100)*1.3*(1+(this.gw-3)*.32)*(fin?.72:1)*(this.human[p.team]?.85:this.lv.err);if(pen)err*=.5;if(head)err*=p.sk.sundul?.5:.7;if(p.sk.dingin)err*=.62;err*=1+far*.55;
+    // Sundulan di dalam kotak penalti: makin dekat gawang makin kencang, makin terarah, dan makin sulit ditahan. hb: 0 di luar kotak, 1 di garis gawang.
+    const hb=head&&o<.01?.08+.92*Math.pow(clamp(1-Math.max(0,dist-1.5)/hyp(this.boxD,this.gw),0,1),3):0;v*=1+.3*hb;err*=1-.7*hb;
     // Menembak ke kerumunan parkir bus: sudut tertutup badan orang
     if(this.md[1-p.team]==='bus'&&!pen){let n=0;for(const q of this.p)if(q.team!==p.team&&!q.gk&&(q.x-b.x)*d>-.5&&hyp(q.x-gx,q.z)<dist+2)n++;err*=1+Math.min(4,n)*(this.cage?.55:.25)}
     if(this.pk(p,'alir')&&this.time-(p.got||-9)<2.5)err*=.65;
@@ -383,12 +385,12 @@ class Match{
     // Pisang: bola dilepas menyilang ke arah tengah lalu berbelok tajam kembali ke sisi asalnya. off = seberapa jauh ia menyimpang dari garis lurus.
     if(ban){const s=Math.sign(b.z)||Math.sign(aim)||1,rm=this.hz+(this.cage?-1:6)-Math.max(-b.z*s,-z*s,-(b.z+z)/2*s+1),off=Math.min(dist*(side?.52:.2),side?15:5,Math.max(rm,0));T=dist/v;cu=s*8*off/(T*T)}
     dz-=.5*cu*T*T;const l=hyp(dx,dz);if(!ban)T=l/v;
-    b.vx=dx/T;b.vz=dz/T;b.vy=(y-b.y+.5*gr*T*T)/T;b.curl=cu;b.shotT=this.time;b.shotD=dist;b.tiger=mac?p:null;b.magic=ban?p:null;b.sv=mac?dist>this.L*.24&&Math.abs(b.z)<this.W*.34?.13:.78:ban&&side?.18:.93;b.mow=0;b.beat=false;b.shooter=p;p.h=Math.atan2(dz,dx);
+    b.vx=dx/T;b.vz=dz/T;b.vy=(y-b.y+.5*gr*T*T)/T;b.curl=cu;b.shotT=this.time;b.shotD=dist;b.tiger=mac?p:null;b.magic=ban?p:null;b.sv=mac?dist>this.L*.24&&Math.abs(b.z)<this.W*.34?.13:.78:ban&&side?.18:.93;b.mow=0;b.hd=hb;b.beat=false;b.shooter=p;p.h=Math.atan2(dz,dx);
     // Jangkauan: dari jauh bola jatuh sebelum gawang lalu cepat kehilangan tenaga, jadi tidak bisa mencetak gol dari daerah sendiri
     const Rm=Math.min(mac?this.L*.6:ban?48:head?22:42,this.L*(mac?.62:.55));b.x0=b.x;b.z0=b.z;b.reach=Rm;b.weak=false;
     if(dist>Rm&&!pen){b.weak=true;if(!mac){const t=(ban?Rm/v:Rm/l*T);b.vy=(R-b.y+.5*G*t*t)/t}}
     this.st[p.team].shots++;if(Math.abs(z)<this.gw&&y<this.gh)this.st[p.team].on++;
-    const gk=this.gkOf(1-p.team);gk.react=this.lvl(gk).react*rnd(.8,1.35)*(gk.sk.refleks?.7:1);gk.react*=1-far*.36;gk.mis=rnd(-1,1)*(rnd()<.3?clamp(.3+v*.055,.8,2.3):.35)*(gk.sk.refleks?.75:1)*clamp(1.35-dist*.032,.45,1)*(1-far*.45);gk.guess=pen?rnd()<.5?-1:1:0;gk.hope=rnd();if(ban&&!side){gk.mis*=.3;gk.react*=.5}if(mac)this.emit('naga',{p});
+    const gk=this.gkOf(1-p.team);gk.react=this.lvl(gk).react*rnd(.8,1.35)*(gk.sk.refleks?.7:1);gk.react*=1-far*.36;gk.mis=rnd(-1,1)*(rnd()<.3?clamp(.3+v*.055,.8,2.3):.35)*(gk.sk.refleks?.75:1)*clamp(1.35-dist*.032,.45,1)*(1-far*.45);gk.guess=pen?rnd()<.5?-1:1:0;gk.hope=rnd();gk.react*=1+.8*hb;if(ban&&!side){gk.mis*=.3;gk.react*=.5}if(mac)this.emit('naga',{p});
     p.kp=clamp(.5+pw*.5,0,1);this.emit('kick',{v,x:b.x,z:b.z,t:p.team,shot:1,head,p});
   }
   lvl(p){return this.human[p.team]?TK.LEVELS[1]:this.lv}
@@ -615,6 +617,7 @@ class Match{
         const dv=p.st==='dive';
         if(Math.abs(dx)<.6&&(dv?dz*Math.sign(p.dz)>-.6&&Math.abs(dz)<1.25:Math.abs(dz)<.68)&&b.y<(dv?2.15:2.5)){
           if(b.magic){if(rnd()>=b.sv){b.beat=true;continue}b.magic=null}
+          if(b.hd&&rnd()<b.hd*1.1){b.hd=0;p.noBall=.6;continue} // sundulan jarak dekat lolos dari tangan kiper
           // Bola pelan ditangkap, bola kencang lebih sering ditepis atau memantul
           const pc=v<9?1:clamp(.92-v*.032+(b.far||0)*.16-(dv?.15:0)+(p.S.def-85)*.008,.05,1);
           if(rnd()<pc){if(v>12)this.emit('save',{p,v,held:true});p.vx*=.3;p.caught=true;this.own(p);p.hold=.01;return true}
