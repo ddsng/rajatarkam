@@ -91,6 +91,8 @@ let cutH=0,nd=0;
 const lines=ms=>{const e=$('sl');e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),ms)};
 function cut(p,title,sub,ms=900){const t=m.o.teams[p.team],e=$('cut');e.innerHTML=`<div class="band" style="--a:${t.a}"><div class="zip"></div>${TK.face(p.q,t)}<p><b></b><small></small></p></div>`;$$('b',e)[0].textContent=title;$$('small',e)[0].textContent=sub;e.className=p.team?'r':'';void e.offsetWidth;e.classList.add('on');clearTimeout(cutH);cutH=setTimeout(()=>e.classList.remove('on'),ms);}
 function on(e,d){
+  // Komentator hanya berseru untuk tembakan, sleding, dan tendangan terbang
+  if(!demo){if(e==='kick'&&d.shot)au.komen('shoot');if(e==='slide')au.komen('slide');if(e==='swing')au.komen('kick')}
   if(kabar&&!demo)kabar.on(e,d);
   if(e==='kick'){near(d.x,d.z);if(!demo){au.kick(d.v);if(d.shot)au.cheer(.32,2);buzz(d.t,.5+Math.min(.5,d.v/60),160)}
     if(d.cross&&m.human[d.t])say('Umpan silang! Tekan tembak untuk menyundul',1.7)}
@@ -206,8 +208,9 @@ function stats(k='pause'){
   // Pemain sendiri yang paling parah bisa diganti dari sini
   inj=m.p.filter(p=>m.human[p.team]&&!p.gk&&!p.ko&&(p.inj||p.hp<45)&&m.left(p.team)>0).sort((a,b)=>a.hp-b.hp)[0]||null;
   const TB=[...(inj?[['swap',`Ganti ${inj.name} (${Math.round(inj.hp)}%) dengan ${m.best(inj.team).name}`]]:[]),['tactic','Ubah formasi']];
-  kind=k;$('vs').classList.remove('on');$('cut').classList.remove('on');const t=m.o.teams,[a,b]=m.score,st=m.st,tot=st[0].poss+st[1].poss||1,po=Math.round(st[0].poss/tot*100);
-  $('p-title').textContent=k==='half'?'Turun minum':k==='bubar'?'Laga bubar!':k==='over'?(a===b?'Hasil akhir seri':`${t[a>b?0:1].name} menang`):k==='fover'?`${t[fres.w].name} menang${m.bubar?'!':' baku hantam!'}`:'Jeda';$('p-res').innerHTML='';if(k==='fover')result();$('p-score').hidden=k==='fover';$('p-stats').hidden=$('p-goals').hidden=k==='fover';
+  // Setelah laga selesai hanya hasil dan menu besar yang tampil, tanpa statistik
+  const end=/^(over|bubar|fover)$/.test(k);$('pause').classList.toggle('end',end);$('pause').classList.toggle('duel',k==='fover');kind=k;$('vs').classList.remove('on');$('cut').classList.remove('on');const t=m.o.teams,[a,b]=m.score,st=m.st,tot=st[0].poss+st[1].poss||1,po=Math.round(st[0].poss/tot*100);
+  $('p-title').textContent=k==='half'?'Turun minum':k==='bubar'?'Laga bubar!':k==='over'?(a===b?'Hasil akhir seri':`${t[a>b?0:1].name} menang`):k==='fover'?`${t[fres.w].name} menang${m.bubar?'!':' baku hantam!'}`:'Jeda';$('p-res').innerHTML='';if(k==='fover')result();$('p-score').hidden=k==='fover';$('p-stats').hidden=$('p-goals').hidden=end;
   $('p-sub').textContent=k==='bubar'?`Kerusuhan kedua${m.clock<89?` di menit ${Math.floor(m.clock)}`:''}, jadi laga dihentikan. Skor lapangan ${a}–${b} tetap dihitung, lalu tiap lawan yang tumbang di baku hantam menambah satu angka.`:k==='over'?'Belum puas? Masih bisa baku hantam, tapi skor laga tidak berubah.':k==='fover'?solo?`${fres.ko[fres.w]} lawan tumbang, ${fres.ko[1-fres.w]} jagoan sendiri yang jatuh.`:(!m.bubar?`Tidak dihitung. Hasil laga tetap ${a===b?'seri':t[a>b?0:1].name+' menang'} ${a>b||a===b?a:b}–${a>b||a===b?b:a}.`:fres.seri?`Totalnya sama, jadi pemenang baku hantam yang menang.`:'Skor lapangan dan baku hantam digabung.'):k==='fpause'?'Berantem dijeda.':'';
   $('p-score').innerHTML=`<div>${crest(t[0])}${t[0].name}</div><strong>${a} – ${b}</strong><div>${crest(t[1])}${t[1].name}</div>`;
   const pc=s=>s.pass?Math.round(s.passOk/s.pass*100)+'%':'0%';
