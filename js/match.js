@@ -145,7 +145,7 @@ class Match{
       else if(inn&&p===this.ctrl[p.team])this.humanMove(p,inn,dt);
       else this.ai(p,dt);
       if(p.st==='tackle')this.tackleHit(p);
-      if(p.st==='punch'||p.st==='jumpkick')this.punchHit(p);
+      if(p.st==='jumpkick')this.kickHit(p);
       this.anim(p,dt);
     }
     for(let t=0;t<2;t++)if(inp[t]&&this.phase!=='goal')this.humanAct(t,inp[t],dt);
@@ -268,7 +268,7 @@ class Match{
     const b=this.b,own=b.owner===p,m=Math.min(1,hyp(I.x,I.z));
     if(this.phase==='set'&&this.setp.tk===p){if(this.setp.run||p.st==='wind')return;if(m>.3&&this.setp.type!=='penalty'){p.h+=clamp(angd(Math.atan2(I.z,I.x),p.h),-4*dt,4*dt);if(this.setp.type!=='throw'){p.x=this.setp.x-Math.cos(p.h)*this.setp.back;p.z=this.setp.z-Math.sin(p.h)*this.setp.back}}p.vx=p.vz=0;return}
     if(this.phase==='dead'&&this.dead.tk===p)return this.ai(p,dt);
-    if(p.st==='wind'||p.st==='kick'||p.st==='tackle'||p.st==='header'||p.st==='throw'||p.st==='punch'||p.st==='jumpkick'){this.move(p,p.vx,p.vz,hyp(p.vx,p.vz)*(p.st==='jumpkick'?.97:p.st==='wind'?.94:.8),dt,10,true);return}
+    if(p.st==='wind'||p.st==='kick'||p.st==='tackle'||p.st==='header'||p.st==='throw'||p.st==='jumpkick'){this.move(p,p.vx,p.vz,hyp(p.vx,p.vz)*(p.st==='jumpkick'?.97:p.st==='wind'?.94:.8),dt,10,true);return}
     if(p.gk&&own&&this.phase==='play'){p.hold+=dt;
       // Kiper tidak boleh menahan bola lama-lama atau membawanya keluar kotak: setelah 2,5 detik ia melempar sendiri
       if(p.hold>2.5&&p.st==='run'){this.charge[p.team]=null;return this.throwOut(p)}
@@ -289,8 +289,7 @@ class Match{
     const b=this.b;let c=this.ctrl[t];if(!c)return;
     const foe=this.defending(t),own=b.owner===c;
     if(I.through&&I.through.pressed&&this.phase==='play'){const w=this.use(t,c,I.x,I.z);if(!w)return;this.emit('nope',{t,w,k:this.slot[t]})}
-    const hitK=I.jump&&I.jump.pressed?'jumpkick':I.punch&&I.punch.pressed?'punch':'';
-    if(hitK&&(this.phase==='play'||this.phase==='riot')&&c.st==='run'&&c.cd<=0&&!c.gk){this.punch(c,hitK);this.charge[t]=null;return}
+    if(I.jump&&I.jump.pressed&&(this.phase==='play'||this.phase==='riot')&&c.st==='run'&&c.cd<=0&&!c.gk){this.flyKick(c);this.charge[t]=null;return}
     if(foe){this.charge[t]=null;
       if(this.phase==='play'&&c.st==='run'&&c.cd<=0&&!c.gk){const D=hyp(b.x-c.x,b.z-c.z);
         if(I.pass.pressed||I.shoot.pressed){this.steal(c,.75)}else if(I.lob.pressed)this.slide(c);
@@ -413,24 +412,24 @@ class Match{
     const pen=x*d>this.hx-this.boxD&&Math.abs(z)<this.boxW;this.emit('foul',{p,q,pen});
     if(pen)this.restart('penalty',q.team,d*(this.hx-clamp(this.boxD*.67,5,11)),0);else this.restart('freekick',q.team,x,z);
   }
-  // ---------- adu jotos ----------
-  // Pukul (punch) atau tendangan terbang (jumpkick). Otomatis menerjang lawan atau penonton terdekat di depan.
+  // ---------- flying kick ----------
+  // Pemain hanya bisa menendang sambil terbang (jumpkick); 'punch' tinggal dipakai penonton. Otomatis menerjang lawan atau penonton terdekat di depan.
   foes(p){const f=this.fans.filter(f=>f.st!=='fall'&&!f.leave);return p.team===undefined?[]:[...this.p.filter(o=>o.team!==p.team),...f]}
   hurt(q,v){if(q.hp===undefined)return;const a=q.hp;v*=(1.25-q.fis*.35)*(q.sk&&q.sk.kuat?.75:1)*(this.pk(q,'baja')?.7:1);q.dmg=v;q.hp=Math.max(q.gk?15:0,q.hp-v);if(q.hp>0&&q.hp<42&&rnd()<v*(q.hp<25?.02:.01))this.injure(q);else if(a>=40&&q.hp<40)this.emit('limp',{q})}
   hurtable(q){return q.st!=='fall'&&q.st!=='leap'&&!(q.safe>this.time)}
-  punch(p,kind='punch'){
-    const kick=kind==='jumpkick';let q=null,s=kick?3.6:2.3;for(const o of this.foes(p))if(this.hurtable(o)){const e=hyp(o.x-p.x,o.z-p.z);if(e<s){s=e;q=o}}
-    if(q)p.h=Math.atan2(q.z-p.z,q.x-p.x);this.set(p,kind);p.hit=false;p.cd=kick?1.5:.9;p.mad=null;
-    const v=q?clamp((s-.75)/(kick?.26:.16),1,kick?10:7):kick?7:3;p.vx=Math.cos(p.h)*v+(q?q.vx*.8:0);p.vz=Math.sin(p.h)*v+(q?q.vz*.8:0);this.emit('swing',{p,kick});
+  flyKick(p){
+    let q=null,s=3.6;for(const o of this.foes(p))if(this.hurtable(o)){const e=hyp(o.x-p.x,o.z-p.z);if(e<s){s=e;q=o}}
+    if(q)p.h=Math.atan2(q.z-p.z,q.x-p.x);this.set(p,'jumpkick');p.hit=false;p.cd=1.5;p.mad=null;
+    const v=q?clamp((s-.75)/.26,1,10):7;p.vx=Math.cos(p.h)*v+(q?q.vx*.8:0);p.vz=Math.sin(p.h)*v+(q?q.vz*.8:0);this.emit('swing',{p});
   }
-  punchHit(p){
-    const kick=p.st==='jumpkick';if(p.hit||p.t<.1||p.t>(kick?.46:.3)||this.phase!=='play'&&this.phase!=='riot')return;
+  kickHit(p){
+    if(p.hit||p.t<.1||p.t>.46||this.phase!=='play'&&this.phase!=='riot')return;
     for(const q of this.foes(p)){if(!this.hurtable(q))continue;const dx=q.x-p.x,dz=q.z-p.z;if(hyp(dx,dz)>1.5||Math.abs(angd(Math.atan2(dz,dx),p.h))>1)continue;
       p.hit=true;p.won=true;const fan=q.team===undefined;this.st[p.team].hit++;let seen=false,card='';
       if(!this.free&&!fan){const rd=hyp(this.ref.x-p.x,this.ref.z-p.z);seen=rnd()<clamp(1.1-rd/24,.12,.95);
         if(seen){this.foul(p,q);p.yel++;card=p.yel>1&&!p.gk&&this.mates(p.team).length>3?'merah':'kuning';if(card==='merah')this.out.push(p)}}
-      this.knock(q,p.h,kick?2.1:1.6,(kick?9:6)*(p.sk.gelut?1.3:1));if(!fan){this.anger(kick?.1:.075,p);this.provoke(q,p,1.1)}
-      this.emit('punch',{p,q,seen,card,kick,fan,x:q.x,z:q.z});return}
+      this.knock(q,p.h,2.1,9*(p.sk.gelut?1.3:1));if(!fan){this.anger(.08,p);this.provoke(q,p,1.1)}
+      this.emit('punch',{p,q,seen,card,fan,x:q.x,z:q.z});return}
   }
   knock(q,h,dur,force){
     this.hurt(q,force*2.2);
@@ -493,17 +492,17 @@ class Match{
   brawl(p,dt){ // semua pemain ikut ribut, sebagian lebih berani
     let q=null,s=p.gk?24:70;for(const o of this.foes(p))if(this.hurtable(o)){const e=hyp(o.x-p.x,o.z-p.z)+(o.team===undefined?3:0)+((o.id+p.id)%3)*1.5;if(e<s){s=e;q=o}}
     if(!q){this.move(p,0,0,0,dt);return}const e=hyp(q.x-p.x,q.z-p.z);
-    if(p.cd<=0&&p.st==='run'&&e<(p.id%2?1.5:3)&&rnd()<dt*3.2){this.punch(p,e>1.7||rnd()<.3?'jumpkick':'punch');return}
+    if(p.cd<=0&&p.st==='run'&&e<(p.id%2?1.5:3)&&rnd()<dt*3.2){this.flyKick(p);return}
     if(e<1.15){this.move(p,0,0,0,dt);this.face(p,q.x,q.z,dt)}else this.go(p,q.x,q.z,dt,e>5);
   }
-  temper(p,dt){ // makin panas, makin sering main tangan
+  temper(p,dt){ // makin panas, makin sering menendang lawan
     if(!this.free||this.phase!=='play'||p.cd>0||p.st!=='run'||p.gk||this.b.owner===p)return false;const g=this.agg(p);if(g<.12)return false;
-    for(const q of this.p)if(q.team!==p.team&&!q.gk&&this.hurtable(q)&&hyp(q.x-p.x,q.z-p.z)<1.8){if(rnd()<(g-.08)*(this.human[p.team]?.4:.55)*this.gy(p).hit*(q===this.b.owner?1.7:1)*dt){this.punch(p,rnd()<.25+g*.25?'jumpkick':'punch');return true}break}
+    for(const q of this.p)if(q.team!==p.team&&!q.gk&&this.hurtable(q)&&hyp(q.x-p.x,q.z-p.z)<1.8){if(rnd()<(g-.08)*(this.human[p.team]?.35:.46)*this.gy(p).hit*(q===this.b.owner?1.7:1)*dt){this.flyKick(p);return true}break}
     return false;
   }
   revenge(p,dt){ // korban mengejar pelaku sebentar
     p.madT-=dt;const q=p.mad;if(p.madT<0||this.phase!=='play'||!this.p.includes(q)||this.b.owner===p||q.st==='fall'){if(p.madT<0||!this.p.includes(q))p.mad=null;return false}
-    const e=hyp(q.x-p.x,q.z-p.z);if(e>9)return false;if(e<1.2&&p.cd<=0&&p.st==='run'){this.punch(p);return true}this.go(p,q.x,q.z,dt,true);return true;
+    const e=hyp(q.x-p.x,q.z-p.z);if(e>9)return false;if(e<1.2&&p.cd<=0&&p.st==='run'){this.flyKick(p);return true}this.go(p,q.x,q.z,dt,true);return true;
   }
   sendOff(){for(const p of this.out){this.gone[p.team].push(p.rid);this.lines[p.team]=this.lines[p.team].map(a=>a.filter(i=>i!==p.rid));this.p=this.p.filter(q=>q!==p);const b=this.b;if(b.owner===p)b.owner=null;if(b.recv===p)b.recv=null;for(const q of this.p)if(q.mad===p)q.mad=null;
       if(this.ctrl[p.team]===p){this.ctrl[p.team]=this.near(p.team,b.x,b.z);this.charge[p.team]=null}}this.out=[]}
@@ -715,7 +714,7 @@ class Match{
     const s=Math.sign(b.z)||1;return{x:d*(this.hx-5.5-(p.id%3)*2.6),z:clamp(p.w*this.boxW*1.3-s*1.5,-this.boxW*.75,this.boxW*.75),fast:true}}
   ai(p,dt){
     const b=this.b,t=p.team,d=this.dir[t],L=this.lvl(p),r=this.role[t];
-    if(p.st==='wind'||p.st==='kick'||p.st==='tackle'||p.st==='header'||p.st==='throw'||p.st==='punch'||p.st==='jumpkick'){this.move(p,p.vx,p.vz,hyp(p.vx,p.vz)*(p.st==='jumpkick'?.97:p.st==='wind'?.94:.8),dt,10,true);return}
+    if(p.st==='wind'||p.st==='kick'||p.st==='tackle'||p.st==='header'||p.st==='throw'||p.st==='jumpkick'){this.move(p,p.vx,p.vz,hyp(p.vx,p.vz)*(p.st==='jumpkick'?.97:p.st==='wind'?.94:.8),dt,10,true);return}
     if(this.phase==='riot')return this.brawl(p,dt);
     if(this.temper(p,dt))return;
     if(p.mad&&this.revenge(p,dt))return;

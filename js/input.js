@@ -1,7 +1,7 @@
 // Controller (tata letak standar), keyboard, dan layar sentuh, semuanya menjadi satu bentuk masukan.
 {
-const KEY={pass:['KeyJ'],shoot:['KeyK'],lob:['KeyU'],through:['KeyI'],punch:['KeyF','KeyQ'],jump:['KeyG','KeyE'],sprint:['ShiftLeft','ShiftRight','Space']};
-const PAD={pass:0,shoot:1,lob:2,through:3,punch:4,jump:6,sprint:7},EDGE=['pass','shoot','lob','through','punch','jump'];
+const KEY={pass:['KeyJ'],shoot:['KeyK'],lob:['KeyU'],through:['KeyI'],jump:['KeyG','KeyE','KeyF','KeyQ'],sprint:['ShiftLeft','ShiftRight','Space']};
+const PAD={pass:0,shoot:1,lob:2,through:3,jump:6,sprint:7},EDGE=['pass','shoot','lob','through','jump'];
 const down=new Set(),hit=new Set();
 addEventListener('keydown',e=>{if(/^(Arrow|Space|Enter)/.test(e.code)&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();if(!e.repeat){down.add(e.code);hit.add(e.code)}else if(/^Arrow/.test(e.code))hit.add(e.code)});
 addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>down.clear());
@@ -18,7 +18,7 @@ TK.input={
     if(src.kb){const d=(...c)=>c.some(k=>down.has(k))?1:0;x=d('KeyD','ArrowRight')-d('KeyA','ArrowLeft');z=d('KeyS','ArrowDown')-d('KeyW','ArrowUp');const l=Math.hypot(x,z)||1;x/=l;z/=l;for(const k in KEY)if(KEY[k].some(c=>down.has(c)))b[k]=1;
       if(touch.x||touch.z){x=touch.x;z=touch.z}for(const k in touch.b)if(touch.b[k])b[k]=1}
     for(const p of src.pads){let ax=p.axes[0]||0,az=p.axes[1]||0,m=Math.hypot(ax,az);if(m<.18)ax=az=0;else{const k=Math.min(1,(m-.18)/.74)/m;ax*=k;az*=k}
-      if(held(p,14))ax=-1;if(held(p,15))ax=1;if(held(p,12))az=-1;if(held(p,13))az=1;if(ax||az){const l=Math.max(1,Math.hypot(ax,az));x=ax/l;z=az/l}for(const k in PAD)if(held(p,PAD[k]))b[k]=1;if(held(p,5))b.sprint=1}
+      if(held(p,14))ax=-1;if(held(p,15))ax=1;if(held(p,12))az=-1;if(held(p,13))az=1;if(ax||az){const l=Math.max(1,Math.hypot(ax,az));x=ax/l;z=az/l}for(const k in PAD)if(held(p,PAD[k]))b[k]=1;if(held(p,5))b.sprint=1;if(held(p,4))b.jump=1}
     o.x=x;o.z=z;o.sprint=!!b.sprint;for(const k of EDGE){const e=o[k],h=!!b[k];e.pressed=h&&!e.held;e.released=!h&&e.held;e.held=h}return o},
   clearEdges(o){for(const k of EDGE)o[k].pressed=o[k].released=false},
   // Navigasi menu: daftar perintah yang baru ditekan
