@@ -1,0 +1,7 @@
+// node test/kursor.js : saat lawan menguasai bola, seberapa jauh pemain yang dikendalikan dibanding pemain terdekat
+globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path');for(const f of['config','tactics','match'])vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8'),f);
+const I={x:0,z:0,...Object.fromEntries(['pass','shoot','lob','punch','jump'].map(k=>[k,{}]))};
+for(const size of TK.SIZES){const n=size.n;let T=0,far=0,sw=0,run=0,worst=0,why={};for(let g=0;g<4;g++){const m=new TK.Match({size,surface:TK.SURFACES[0],teams:[TK.TEAMS[g%3],TK.TEAMS[(g+1)%3]],lineups:[0,1].map(t=>TK.tac.preset(TK.TEAMS[(g+t)%3],n,'imbang')),minutes:2,rule:0,level:TK.LEVELS[1],humans:[true,false],emit:e=>{if(e==='switch')sw++}});
+  for(let i=0;i<60*400&&m.phase!=='over';i++){const c=m.ctrl[0],b=m.b;if(c&&b.owner){const a=Math.atan2(b.z-c.z,b.x-c.x);I.x=Math.cos(a);I.z=Math.sin(a)}m.step(1/60,[I,null]);if(m.phase==='half')m.second();if(m.phase==='goal'&&m.gt>1)m.afterGoal();
+    if(m.phase==='play'&&b.owner&&b.owner.team===1&&!b.owner.gk&&m.ctrl[0]){const d=p=>Math.hypot(p.x-b.x,p.z-b.z),q=Math.min(...m.mates(0).filter(p=>!p.gk&&p.st!=='fall').map(d)),e=d(m.ctrl[0])-q;T++;if(e>5){far++;run++;worst=Math.max(worst,run);const k=m.ctrl[0].st+(m.ctrl[0].gk?'K':'');why[k]=(why[k]||0)+1}else run=0}}}
+  console.log(n+'org','lebih dari 5 m dari yang terdekat:',(far/T*100).toFixed(1)+'% waktu, terlama',(worst/60).toFixed(1),'dtk, ganti',sw/4,'x per laga',JSON.stringify(why))}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tarkam FC</title>
+<meta name="claude:search" content="Game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, pukul, tendang, dengan gerak pemain halus. Pemain bisa cedera, dan kalau meter kerusuhan penuh laga bubar lalu lanjut baku hantam. Tiga kampung bertetangga dengan 11 pemain berciri khas, keunggulan tim sendiri, jurus yang jatuh di lapangan, dan pilihan formasi. Cuaca acak. Main 4 atau 5 orang street ball dalam kurungan, 7 atau 11 orang di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Lapangan pertandingan"></canvas>
+
+<main id="menu" class="screen on">
+  <header><h1>Tarkam FC</h1><p>Pilih desamu</p></header>
+  <div id="tc"></div>
+  <div class="bar">
+    <div class="row" data-nav data-k="t1" id="foe"></div>
+    <button data-nav data-act="play" id="b-main" class="go">Kick-off</button>
+    <button data-nav data-go="setup" id="b-atur">Atur laga</button>
+    <button data-nav data-go="controls" id="b-kontrol">Kontrol</button>
+    <button data-nav data-act="mute" id="b-suara">Suara: menyala</button>
+  </div>
+</main>
+
+<section id="setup" class="screen">
+  <div class="sheet wide">
+    <h2>Atur laga</h2>
+    <div id="mx"></div>
+    <div id="rows"></div>
+    <p class="note" id="note"></p>
+    <div class="foot"><button data-nav data-act="back" id="b-kembali" class="quiet">Kembali</button><button data-nav data-act="tactic" id="b-strategi" class="quiet">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Kick-off</button></div>
+  </div>
+</section>
+
+<section id="tactic" class="screen">
+  <div class="bd"><div id="tp" aria-label="Susunan pemain"></div></div>
+  <div class="desk">
+    <header><h2>Formasi</h2><p id="tt"></p></header>
+    <div id="trows"></div>
+    <div id="fl"></div>
+    <table id="sq"></table>
+    <div class="foot"><p class="note" id="tn" role="status"></p><button data-nav data-act="tback" id="b-tback" class="go">Selesai</button></div>
+  </div>
+</section>
+
+<section id="pick" class="screen">
+  <div id="pstar"></div>
+  <div class="desk">
+    <header><h2>Pilih jagoan</h2><p id="pt"></p></header>
+    <div id="ps"></div>
+    <div id="pl"></div>
+    <div class="foot"><p class="note" id="pn" role="status"></p><button data-nav data-act="brawl" id="b-brawl" class="go">Hajar!</button></div>
+  </div>
+</section>
+
+<section id="controls" class="screen">
+  <div class="sheet wide">
+    <h2>Kontrol</h2>
+    <div class="scroll"><table><thead><tr><th>Menyerang</th><th>Bertahan</th><th>Xbox</th><th>PlayStation</th><th>Keyboard</th></tr></thead><tbody id="ctl"></tbody></table></div>
+    <p class="note">Oper dan bola lambung cukup ditekan sekali, arahnya mengikuti stik. Hanya tembakan yang ditahan: lepas di zona hijau; zona merah kencang tapi mudah melambung. Pemain yang dikendalikan berganti sendiri ke yang paling dekat dengan bola, dan ia menyambar bola sendiri kalau sudah menempel lawan. Arahkan stik ke atas atau bawah saat menembak untuk memilih sudut gawang. Kiper melempar bola sendiri kalau didiamkan lebih dari dua detik. Rumput rimbun memperlambat bola, tanah gundul membuatnya kencang dan memantul liar. Cuaca bisa berubah di tengah laga: saat hujan lapangan licin dan bola meluncur lebih jauh. Bola lambung dari sayap otomatis menjadi umpan silang: tekan tembak saat bola melayang untuk menyundul. Di aturan tarkam tidak ada pelanggaran, tapi setiap aksi keras mengisi meter kemarahan. Kalau penuh, semua rusuh dan penonton memburu pemain yang paling provokatif. Setiap kena tekel, sleding, atau hajar, health pemain turun: larinya melambat dan ia gampang kalah tekel. Kalau cedera, ia bisa diganti atau dipaksa main sambil pincang. Health yang tersisa dibawa ke babak berantem. Saat penalti, tembakan diarahkan dengan cara yang sama. Tembakan dari luar kotak penalti jarang gol, jadi bawa bola masuk dulu.</p>
+    <p class="note">Tahan tombol lari untuk lari kencang selama tenaga masih ada; tenaga pulih saat kamu berjalan atau berhenti. Tiap pemain punya enam angka: Attack untuk tembakan, Defence untuk merebut bola, Speed untuk kecepatan, Stamina untuk lamanya lari kencang, Skill untuk menggiring serta melewati lawan, dan Temperamen untuk seberapa mudah ia terpancing main kasar. Rating merangkum semuanya dalam satu angka. Pada tendangan bebas, sudut, penalti, dan gawang, penendang mundur beberapa langkah lalu berlari ke bola begitu tombol ditekan.</p>
+    <p class="note">Jurus jatuh di titik acak di lapangan. Ambil dengan menggiring bola melewati ikonnya, lalu tekan tombol jurus. Tiap tim menyimpan satu jurus; mengambil yang baru mengganti yang lama. Paling banyak ada satu ikon di lapangan. Tendangan naga mengirim seekor naga lurus ke gawang, paling ampuh dari tengah lapangan. Tendangan pisang membuat bola berbelok ekstrem, paling ampuh dari sisi samping. Super jump melompat jauh sambil membawa bola. Super tackle menyeruduk pembawa bola. Mbah blessing langsung aktif dan memblok satu bola yang seharusnya gol.</p>
+    <p class="note">Tanpa wasit, meter kerusuhan terisi oleh sleding, tekel keras, dan pukulan. Tim yang tertinggal cenderung main keras, dan kalau kedua tim sama-sama keras meter naik jauh lebih cepat. Kalau penuh, laga langsung bubar dan dilanjutkan baku hantam tiga lawan tiga. Hasil akhirnya gol ditambah jumlah lawan yang tumbang; kalau totalnya sama, pemenang baku hantam yang menang.</p>
+    <p class="note">Main 4 atau 5 orang berarti street ball dalam kurungan: bola memantul di pagar, tidak ada lemparan ke dalam atau tendangan sudut. Formasi parkir bus menumpuk semua pemain di kotak penalti, sedangkan total attack membuat semua pemain mengejar pemegang bola.</p>
+    <p class="note tnote">Di layar sentuh, taruh jempol kiri di mana saja di sisi kiri untuk bergerak. Tombol di kanan: ketuk Oper dan Lambung, tahan Tembak lalu lepas, tahan Lari untuk lari kencang, atau dorong stik melewati lingkaran. Paling nyaman dengan HP diputar ke samping.</p>
+    <h2 class="sub">Baku hantam</h2>
+    <div class="scroll"><table><thead><tr><th>Jurus</th><th>Xbox</th><th>PlayStation</th><th>Keyboard</th></tr></thead><tbody id="ctf"></tbody></table></div>
+    <p class="pad" data-pad></p>
+    <div class="foot"><button data-nav data-act="back" id="b-kembali2" class="go">Kembali</button></div>
+  </div>
+</section>
+
+<section id="pause" class="screen dim">
+  <div class="sheet mid">
+    <h2 id="p-title">Jeda</h2>
+    <p class="lead" id="p-sub"></p>
+    <div class="final" id="p-score"></div>
+    <div id="p-res"></div>
+    <div id="p-stats"></div>
+    <div id="p-goals" class="goals"></div>
+    <nav id="p-nav"></nav>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div id="hot"></div>
+  <div class="score"><i id="k0"></i><b id="n0"></b><strong id="sc">0 – 0</strong><b id="n1"></b><i id="k1"></i><span id="clk">00:00</span></div>
+  <button id="b-jeda" aria-label="Jeda">Jeda</button>
+  <div id="heat" hidden><b></b><div><u></u></div></div>
+  <div class="who" id="w0"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div></div>
+  <div class="who r" id="w1"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div></div>
+  <div class="kp" id="kp0" hidden><img alt="" hidden><b></b><small></small></div>
+  <div class="kp r" id="kp1" hidden><img alt="" hidden><b></b><small></small></div>
+  <div class="pw" id="g0" hidden><b></b><div><u></u></div></div>
+  <div class="pw" id="g1" hidden><b></b><div><u></u></div></div>
+  <canvas id="map" width="300" height="190" aria-hidden="true"></canvas>
+  <div id="call" role="status"></div>
+</div>
+<div id="fh" hidden>
+  <div class="fc" id="q0"></div><div class="fc r" id="q1"></div>
+  <div class="fb" id="f0"><p><b></b><span class="left"></span></p><div class="hp"><s></s><u></u><i></i></div><div class="en"><u></u></div></div>
+  <strong id="ft">60</strong>
+  <div class="fb r" id="f1"><p><b></b><span class="left"></span></p><div class="hp"><s></s><u></u><i></i></div><div class="en"><u></u></div></div>
+  <button id="b-jeda2" aria-label="Jeda">Jeda</button>
+  <div class="cb" id="c0"></div><div class="cb r" id="c1"></div>
+  <p id="fk"></p>
+</div>
+<div id="sl" aria-hidden="true"></div>
+<div id="cut" aria-hidden="true"></div>
+<div id="vs" aria-hidden="true"></div>
+<div id="big" aria-hidden="true"></div>
+<div id="touch" hidden>
+  <div id="sz"><div id="stick"><i></i></div></div>
+  <div id="tb"><button data-t="punch"></button><button data-t="jump"></button><button data-t="lob"></button><button data-t="through"></button><button data-t="shoot"></button><button data-t="pass"></button><button data-t="sprint"></button></div>
+</div>
+<p id="load">Menyiapkan lapangan…</p>
+<script src="vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/art.js"></script>
+<script src="js/tactics.js"></script>
+<script src="js/match.js"></script>
+<script src="js/fight.js"></script>
+<script src="js/world.js"></script>
+<script src="js/body.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/fightview.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

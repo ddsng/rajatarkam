@@ -1,0 +1,6 @@
+// node test/fight.js : menguji babak berantem komputer lawan komputer
+globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path');for(const f of['config','tactics','match','fight'])vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8'),f);
+const mk=(hp,fis=.78)=>[0,1,2].map(i=>({id:i,name:'P'+i,num:i,hp,fis,spd:.75,club:i}));
+function run(lv,hpA,hpB,N=60){const w=[0,0],mv={};let T=0,bouts=0,to=0,mc=0,g=0,h=0;for(let r=0;r<N;r++){const F=new TK.Fight({teams:[mk(hpA),mk(hpB)],level:lv,emit:(e,d)=>{if(e==='hit'){d.guard?g++:h++;mv[d.m.n]=(mv[d.m.n]||0)+1;mc=Math.max(mc,d.combo||0)}if(e==='ko'){bouts++;if(d.time)to++}}});let i=0;for(;i<60*600&&F.phase!=='done';i++){F.step(1/60,[null,null]);for(const f of F.f)if(!Number.isFinite(f.x+f.y+f.hp+f.en))throw Error('NaN')}if(F.phase!=='done')throw Error('tidak selesai');w[F.winSide]++;T+=i/60}
+console.log(`tingkat ${lv} kondisi ${hpA} vs ${hpB}: menang ${w.join('-')}, ${(T/N).toFixed(0)} dtk/laga, ${(T/bouts).toFixed(0)} dtk/duel, habis waktu ${to}/${bouts}, ditangkis ${Math.round(g/(g+h)*100)}%, kombo maks ${mc}`);return mv}
+for(const l of[0,1,2])run(l,100,100);run(1,100,60);run(1,100,25);console.log(JSON.stringify(run(1,80,80)));
