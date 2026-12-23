@@ -58,7 +58,7 @@ function note(k=cur()&&cur().dataset.k){
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.5,600),world=new TK.World(scene),act=new TK.Actors(scene),fview=new TK.FightView(scene);let F=null,fres=null;
 if(coarse)world.sun.shadow.mapSize.set(1024,1024);let vw=1,vh=1;const fit=()=>{vw=innerWidth;vh=innerHeight;R.setSize(vw,vh,false);cam.aspect=vw/vh};addEventListener('resize',fit);fit();
-let m,screen='menu',demo=true,time=0,look=new T.Vector3(),cpos=new T.Vector3(0,20,40),shake=0,amp=1,freeze=0,stepK=0,wkey='',rec=[],replay=null,skipKO=0;
+let m,screen='menu',demo=true,time=0,look=new T.Vector3(),cpos=new T.Vector3(0,20,40),shake=0,amp=1,freeze=0,slowT=0,stepK=0,wkey='',rec=[],replay=null,skipKO=0;
 const HUM=()=>[S.mode<2,S.mode===1];
 const src=i=>{const p=inp.pads();if(S.mode!==1)return{kb:i===0,pads:i===0?p:[]};if(p.length>1)return{kb:i===0,pads:[p[i]]};return i===0?{kb:true,pads:[]}:{kb:false,pads:p}};
 // Waktu dan cuaca diundi. Undian di menu dipakai untuk laga berikutnya, jadi latarnya sudah termuat saat kick-off.
@@ -120,11 +120,13 @@ function on(e,d){
   if(e==='fanhit'){act.bam(d.x,1.75,d.z,'PLAK!',d.q.dmg);act.puff(d.x,d.z,10,1.2);if(!demo){au.punch();kapow(.2,.9);buzz(d.q.team,.9,240);if(m.phase!=='riot')say(`${d.q.name} kena bogem penonton`,2.4)}}
   if(e==='punch'){act.bam(d.x,1.75,d.z,'DUAK!',d.q.dmg,1.2);act.puff(d.x,d.z,12,1.3);if(!demo){au.punch();au.cheer(.7,2.5);world.cheer=.9;kapow(.28,1.2);freeze=.09;buzz(d.p.team,.9,180);buzz(d.q.team,1,260);const V='menendang';if(m.phase!=='riot')say(d.fan?`${d.p.name} ${V} penonton!`:m.free?`${d.p.name} ${V} ${d.q.name}!`:d.card==='merah'?`Kartu merah! ${d.p.name} diusir wasit`:d.card?`Kartu kuning untuk ${d.p.name}, wasit melihat`:`${d.p.name} ${V} ${d.q.name}, wasit tidak lihat!`,3.2)}}
   if(e==='tackle'&&d.p){act.ring(d.x,.45,d.z,1.5,false,'#ffffff');act.ring(d.x,.05,d.z,2,true,'#ffd84a');act.puff(d.x,d.z,9,1.2)}
-  if(e==='bounce')act.puff(d.x,d.z,3,.7);if(e==='slide')act.puff(d.x,d.z,10,1.2);
+  if(e==='bounce')act.puff(d.x,d.z,3,.7);if(e==='slide'){act.puff(d.x,d.z,16,1.5);if(!demo&&(m.human[d.p.team]||m.b.owner&&m.human[m.b.owner.team]&&Math.hypot(d.x-m.b.x,d.z-m.b.z)<5)){au.slide();kapow(.1,.5)}}
   if(e==='goal'){world.cheer=1.2;world.hitNet(Math.sign(m.b.x)*(m.hx+1.5),m.b.y,m.b.z,Math.hypot(m.b.vx,m.b.vz))}if(demo)return;
   if(e==='restart'){au.whistle(1);say(`${LBL[d.type]} untuk ${m.o.teams[d.team].name}`)}
   if(e==='foul'){au.whistle(d.pen?2:1);buzz(d.p.team,.8,200)}
-  if(e==='tackle'){if(d.q)act.bam(d.x,1,d.z,'BRUK!',d.q.dmg,.8);au.kick(12);buzz(d.t,.6,120);if(m.human[d.t]){kapow(.14,.6);freeze=.05}}
+  // Sleding kena: gerak lambat sesaat, tanah beterbangan, dan lawan terpelanting
+  if(e==='tackle'&&d.sl&&d.q){act.puff(d.x,d.z,26,2);act.ring(d.x,.06,d.z,3.4,true,'#c98d4e');if(m.human[d.t]||m.human[d.q.team]){if(!calm){slowT=.75;lines(500)}au.boom(26);au.cheer(.6,2.4);world.cheer=1;kapow(.34,1.2);say(m.human[d.t]?`Sleding telak ${d.p.name}!`:`${d.q.name} disleding ${d.p.name}!`,1.8)}}
+  if(e==='tackle'){if(d.q)act.bam(d.x,d.sl?2.7:1.1,d.z,d.sl?'SIKAT!':'BRUK!',d.q.dmg,d.sl?1:.8);au.kick(12);buzz(d.t,.6,120);if(m.human[d.t]){kapow(.14,.6);freeze=.05}}
   if(e==='save'){au.cheer(.42,2);say(`${d.p.name} ${d.held?'menangkap bola':d.slip?'gagal menahan bola!':'menepis bola!'}`,1.6);world.cheer=.5}
   if(e==='post'){au.post();au.cheer(.5,2.2);say('Kena tiang!',1.8);world.cheer=.6}
   if(e==='goal'){au.whistle(1);au.goal();kapow(.5,1);hudScore();world.cfT=9;setTimeout(()=>{if(m.phase==='goal'&&screen==='play')cut(d.og?d.by:d.p,d.og?'Aduh, bunuh diri!':'GOOOOL!',d.og?`${d.by.name}, menit ${d.min}`:`${d.p.name}, ${d.p.q.julukan}, menit ${d.min}`,2400)},350);buzz(d.team,1,500)}
@@ -181,7 +183,7 @@ function result(){const t=m.o.teams,[a,b]=m.score,w=fres.w,l=1-w,f=fres.t,s=a===
   $('p-res').innerHTML=`<table class="tot"><tr><th></th>${t.map((x,i)=>`<th${i===(m.bubar?w:s)?' class="w"':''}>${x.name}</th>`).join('')}</tr>${[['Skor lapangan',[a,b]],[m.bubar?'Baku hantam':'Baku hantam (tidak dihitung)',fres.ko],...(m.bubar?[['Total',fres.tot]]:[])].map(([n,v],k)=>`<tr${k>1?' class="sum"':''}><td>${n}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('')}</table><div class="res">${[[w,W,'w'],[l,L,'l']].map(([i,x,c])=>`<div class="${c}" style="--a:${t[i].a}"><span class="pic">${face(i)}</span><p><b>${x[0]}</b>${x[1]}<br><small>${t[i].name}</small></p></div>`).join('')}</div>`}
 function startMatch(){
   if(S.mode===1&&!inp.pads().length){if(screen!=='setup')show('setup');focus($$('[data-nav]',$('setup')).findIndex(e=>e.dataset.k==='mode'));return}
-  au.wake();au.mute(!!S.mute);if(!fresh)roll();fresh=false;make(false);show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TK.TEAMS[S.t0].name,`lawan ${TK.TEAMS[S.t1].name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${TK.TEAMS[S.t1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
+  au.wake();au.mute(!!S.mute);if(!fresh)roll();fresh=false;make(false);slowT=0;show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TK.TEAMS[S.t0].name,`lawan ${TK.TEAMS[S.t1].name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${TK.TEAMS[S.t1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
 function act1(a){
   au.wake();au.mute(!!S.mute);au.ok();
   if(a==='mute'){/* suara belum sempat terbuka: ketukan ini menyalakannya, bukan mematikan */S.mute=S.mute||sndOff?0:1;sndOff=false;au.mute(!!S.mute);save();paint()}
@@ -326,7 +328,7 @@ function camera(dt,v){
     else if(replay){const g=m.gInfo,x=m.dir[g.team]*m.hx;tl.set(b[0],b[1]+.4,b[2]);tp.set(x-m.dir[g.team]*4,3.2,m.gw+8.5);s=7;f=38}
     else if(m.phase==='goal'&&m.gt>.7){const p=m.gInfo.p,a=time*.35;tl.set(p.x,1.3,p.z);tp.set(p.x-Math.sign(p.x)*6.500+Math.sin(a)*2,2.7,p.z-Math.sign(p.z)*1+7*(p.z>0?1:.9));s=3}
     else if(m.phase==='set'&&m.setp.type==='penalty'){const d=m.dir[m.setp.team];tl.set(d*m.hx,1,0);tp.set(m.setp.x-d*9,4.6,5.5);s=4}
-    else{const rc=m.phase==='riot'?(m.human[0]&&m.ctrl[0]||m.villain()):null,b=rc?[rc.x,0,rc.z]:v.b,[q,h]=rc?[.8,.85]:[[.86,.9],[.64,.7],[1.25,1.5]][S.cam],lx=Math.max(0,m.hx-(tch?3:9)*q);const px=clamp(b[0]+clamp(m.b.vx*.25,-3,3),-lx,lx);tl.set(px,1.2,clamp(b[2]*.6,-m.hz+6,m.hz*.5)-3);tp.set(px*.95,(8.6+m.W*.055)*h*port,tl.z+(24+m.W*.15)*q*port);// Pinggir bawah: geser kamera supaya bola dan garis tepi selalu di atas panel bawah atau tombol sentuh
+    else{const rc=m.phase==='riot'?(m.human[0]&&m.ctrl[0]||m.villain()):null,b=rc?[rc.x,0,rc.z]:v.b,[q,h]=rc?[.8,.85]:[[.86,.9],[.64,.7],[1.25,1.5]][S.cam],zi=slowT>0?.55:1,lx=Math.max(0,m.hx-(tch?3:9)*q);if(slowT>0)s=11;const px=clamp(b[0]+clamp(m.b.vx*.25,-3,3),-lx,lx);tl.set(px,1.2,clamp(b[2]*.6,-m.hz+6,m.hz*.5)-3);tp.set(px*.95,(8.6+m.W*.055)*h*port*zi,tl.z+(24+m.W*.15)*q*port*zi);// Pinggir bawah: geser kamera supaya bola dan garis tepi selalu di atas panel bawah atau tombol sentuh
       const c=m.human[0]&&m.ctrl[0]||m.b.owner,sf=tch?(vh>vw?.4:.62):.7,g=Math.atan(Math.tan(f*Math.PI/360)*sf),zb=tp.z-tp.y/Math.tan(Math.atan((tp.y-1.2)/(tp.z-tl.z))+g),low=Math.max(b[2],c&&!rc&&Math.hypot(c.x-b[0],c.z-b[2])<14?c.z:-99),dz=Math.max(0,Math.min(m.hz+1.6,low+6)-zb);tl.z+=dz;tp.z+=dz;
       if(c&&!calm)f+=clamp((Math.hypot(c.vx,c.vz)-7)/3,0,1)*5}}
   const k=1-Math.exp(-s*dt);look.lerp(tl,k);cpos.lerp(tp,k);cam.position.copy(cpos);if(shake>0&&!calm){shake-=dt;cam.position.y+=Math.sin(time*70)*shake*.3*amp;cam.position.x+=Math.sin(time*57)*shake*.22*amp}fv+=(f-fv)*k;cam.fov=fv;cam.lookAt(look);cam.updateProjectionMatrix();act.as=cam.aspect;if(world.sk)world.sk.position.set(cam.position.x,cam.position.y-clamp((cam.position.y-2)*3.6,0,64),cam.position.z)}
@@ -349,7 +351,7 @@ function frame(dt){
     if(replay){const skip=I.some(i=>i&&(i.pass.pressed||i.shoot.pressed));replay.t+=dt*.6*TK.PACE;while(replay.i<replay.f.length-1&&replay.f[replay.i+1].at<replay.t)replay.i++;v=TK.Actors.between(replay.f[replay.i],replay.f[replay.i+1],(replay.t-replay.f[replay.i].at)/((replay.f[replay.i+1]||{at:1e9}).at-replay.f[replay.i].at));if(skip||replay.i>=replay.f.length-1){replay=null;rec=[];big('');m.afterGoal();au.whistle(1);cpos.set(0,14,m.hz+18)}}
     else if(skipKO>0&&!demo)skipKO-=dt;
     else if(freeze>0&&!demo){freeze-=dt;dt=.0001}
-    else{if(!demo&&!calm&&(m.b.tiger||m.b.magic))dt*=.55; // gerak lambat supaya naga dan belokan bola terlihat
+    else{if(slowT>0&&!demo){slowT-=dt;dt*=.35}else if(!demo&&!calm&&(m.b.tiger||m.b.magic))dt*=.55; // gerak lambat supaya naga dan belokan bola terlihat
       const n=dt>.022?Math.ceil(dt/.0167):1;for(let i=0;i<n;i++){m.step(dt*TK.PACE/n,I);if(n>1)I.forEach(q=>q&&inp.clearEdges(q))}
       if(!demo){if(m.phase!=='goal'||m.gt<1){const s=TK.Actors.snap(m);s.at=m.time;rec.push(s);while(rec.length&&rec[0].at<m.time-4.6)rec.shift()}au.amb(time);const c=m.human[0]&&m.ctrl[0];if(c&&c.st==='run'){const sp=Math.hypot(c.vx,c.vz),k=Math.floor(c.ph/Math.PI);if(k!==stepK){stepK=k;if(sp>4)au.step(clamp((sp-3)*.06,.05,.42))}}}
       if(m.phase==='goal'){const skip=I.some(i=>i&&i.pass.pressed)&&m.gt>1;if(demo&&m.gt>4)m.afterGoal();else if(!demo&&(m.gt>4.4||skip)){replay={f:rec,i:0,t:rec[0].at};$('cut').classList.remove('on');big('Tayangan ulang','',true);cpos.set(m.dir[m.gInfo.team]*(m.hx-4),3.2,m.gw+8.5)}}
