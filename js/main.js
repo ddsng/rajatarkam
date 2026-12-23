@@ -159,6 +159,14 @@ for(const n of['contextmenu','gesturestart','dblclick'])document.addEventListene
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(m&&m.human[0])pause();au.sleep()}else if(au.opened)au.wake()});
 // Suara dibuka pada sentuhan pertama di mana pun. Sentuhan baru dihitung browser saat jari diangkat, jadi pointerdown saja tidak cukup.
 let sndOff=false;for(const e of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(e,()=>{if(e==='pointerdown'||e==='keydown')sndOff=au.state!=='running';au.wake()},{capture:true,passive:true});
+// Layar penuh. Di HP Android sekalian dikunci mendatar. iPhone tidak punya fitur ini untuk situs, jadi diberi petunjuk layar utama.
+const root=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),fsCan=!!((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&(root.requestFullscreen||root.webkitRequestFullscreen)),
+  iph=/iPhone|iPod/.test(navigator.userAgent),alone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches&&!fsOn();
+async function fsTgl(){if(!fsCan)return iph?show('iosfs'):undefined;
+  try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{await(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'});if(coarse&&window.screen.orientation&&window.screen.orientation.lock)await window.screen.orientation.lock('landscape')}}catch{}}
+const fsTxt=()=>{$('b-penuh').lastElementChild.textContent=fsOn()?'Keluar layar penuh':'Layar penuh'};
+$('b-penuh').hidden=alone||!fsCan&&!iph;$('b-putar').hidden=!(fsCan&&coarse&&window.screen.orientation&&window.screen.orientation.lock);$('b-putar').onclick=e=>{e.stopPropagation();if(!fsOn())fsTgl();else window.screen.orientation.lock('landscape').catch(()=>{})};
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fsTxt);
 // HP dan tablet hanya dimainkan mendatar: saat tegak, laga dijeda dan muncul petunjuk memutar layar
 const tall=matchMedia('(orientation:portrait) and (pointer:coarse)'),turn=()=>{$('turn').hidden=!tall.matches;if(tall.matches&&m&&m.human[0])pause()};tall.addEventListener?tall.addEventListener('change',turn):tall.addListener(turn);turn();
 function stats(k='pause'){
@@ -186,6 +194,7 @@ function startMatch(){
   au.wake();au.mute(!!S.mute);if(!fresh)roll();fresh=false;make(false);slowT=0;show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TK.TEAMS[S.t0].name,`lawan ${TK.TEAMS[S.t1].name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${TK.TEAMS[S.t1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
 function act1(a){
   au.wake();au.mute(!!S.mute);au.ok();
+  if(a==='full')fsTgl();
   if(a==='mute'){/* suara belum sempat terbuka: ketukan ini menyalakannya, bukan mematikan */S.mute=S.mute||sndOff?0:1;sndOff=false;au.mute(!!S.mute);save();paint()}
   if(a==='back')show('menu');if(a==='tactic')openTac();if(a==='tback')closeTac();if(a==='play'||a==='again'){big('');startMatch()}if(a==='resume')show(F?'fight':'play');if(a==='fight')openPick();if(a==='brawl')pickDone();if(a==='swap'){if(m.p.includes(inj)){const n=inj.name;if(m.pull(inj))say(`${n} ditandu keluar, ${inj.name} masuk`,2.6)}show('play')}if(a==='limp'){say(`${inj.name} memaksa main sambil pincang`,2.4);show('play')}if(a==='next'){m.second();rec=[];show('play');au.whistle(1)}
   if(a==='setup'||a==='quit'){big('');$('vs').classList.remove('on');$('cut').classList.remove('on');roll();fresh=true;make(true);show(a==='setup'?'setup':'menu')}}
@@ -276,7 +285,7 @@ function nav(c){
   const e=cur();if(c==='up')focus(idx-1),au.tick();if(c==='down')focus(idx+1),au.tick();
   if(e&&e.dataset.k){if(c==='left')step(e.dataset.k,-1);if(c==='right'||c==='ok')step(e.dataset.k,1)}else if(e){if(c==='left')focus(idx-1);if(c==='right')focus(idx+1);if(c==='ok')e.click()}
   if(c==='start'){if(screen==='setup')act1('play');else if(screen==='pause'&&/^f?pause$/.test(kind))show(F?'fight':'play')}
-  if(c==='back'){if(screen==='setup'||screen==='controls')show('menu');else if(screen==='pause'&&/^f?pause$/.test(kind))show(F?'fight':'play')}}
+  if(c==='back'){if(screen==='setup'||screen==='controls'||screen==='iosfs')show('menu');else if(screen==='pause'&&/^f?pause$/.test(kind))show(F?'fight':'play')}}
 addEventListener('blur',()=>{if(m&&m.human[0])pause()});
 const padTxt=()=>{const p=inp.pads();$$('[data-pad]').forEach(e=>e.textContent=p.length?`Controller tersambung: ${p.map(x=>x.id.replace(/\s*\(.*$/,'').slice(0,34)).join(', ')}`:tch?'Main dengan sentuhan, atau sambungkan controller.':'Sambungkan controller lalu tekan tombol apa saja, atau pakai keyboard.');if(inGame())touchUI();if(screen==='setup')note()};
 addEventListener('gamepadconnected',padTxt);addEventListener('gamepaddisconnected',()=>{padTxt();if(!demo)pause()});

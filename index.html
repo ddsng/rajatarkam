@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, flying kick, dengan gerak pemain halus. Pemain bisa cedera, penonton bisa turun saat rusuh, dan laga yang terlalu kasar lanjut ke baku hantam. Tiga kampung bertetangga dengan 11 pemain berciri khas, keunggulan tim sendiri, jurus yang jatuh di lapangan, dan pilihan formasi. Cuaca acak. Main 4 atau 5 orang street ball dalam kurungan, 7 atau 11 orang di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tarkam FC"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -21,6 +22,7 @@
     <button data-nav data-go="controls" id="b-kontrol">Kontrol</button>
     <button data-nav data-act="mute" id="b-suara">Suara: menyala</button>
   </div>
+  <button data-nav data-act="full" id="b-penuh" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>Layar penuh</span></button>
 </main>
 
 <section id="setup" class="screen">
@@ -83,6 +85,14 @@
   </div>
 </section>
 
+<section id="iosfs" class="screen dim">
+  <div class="sheet mid">
+    <h2>Layar penuh di iPhone</h2>
+    <p class="lead">iPhone tidak mengizinkan situs membuka layar penuh sendiri. Caranya: ketuk tombol Bagikan di Safari, pilih "Tambah ke Layar Utama", lalu buka Tarkam FC dari ikon itu.</p>
+    <nav><button data-nav data-act="back" id="b-paham">Mengerti</button></nav>
+  </div>
+</section>
+
 <div id="hud" hidden>
   <div id="hot"></div>
   <div class="score"><i id="k0"></i><b id="n0"></b><strong id="sc">0 – 0</strong><b id="n1"></b><i id="k1"></i><span id="clk">00:00</span></div>
@@ -118,6 +128,7 @@
   <svg viewBox="0 0 120 120" aria-hidden="true"><g><rect x="37" y="12" width="46" height="96" rx="9"/><path d="M54 98h12"/></g></svg>
   <h2>Putar HP ke samping</h2>
   <p>Tarkam FC dimainkan dengan layar mendatar (landscape). Kalau layar tidak ikut berputar, matikan dulu kunci rotasi di HP.</p>
+  <button id="b-putar" hidden>Layar penuh mendatar</button>
 </div>
 <p id="load">Menyiapkan lapangan…</p>
 <script src="vendor/three.min.js"></script>
