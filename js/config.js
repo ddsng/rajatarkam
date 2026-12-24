@@ -63,7 +63,7 @@ TK.POWERS = {
   lompat:{n:'Super jump',s:'Jump',c:'#35b6ff',t:'Melompat sampai 18 meter melewati lawan sambil membawa bola.'},
   mbah:{def:1,n:'Mbah blessing',s:'Mbah',c:'#7fd66b',t:'Satu bola yang seharusnya gol diblok Mbah.'},
   tekel:{def:1,n:'Super tackle',s:'Super',c:'#a35bff',t:'Sleding panjang yang merobohkan lawan dan merebut bola.'},
-  petir:{n:'Sambaran petir',s:'Thunder',c:'#4a5bff',t:'Menyambar semua lawan di sekitar pemain dan mengurangi health mereka. Hanya bisa dipakai saat hujan.'}
+  petir:{n:'Sambaran petir',s:'Thunder',c:'#4a5bff',t:'Menyambar semua lawan di sekitar pemain dan mengurangi health mereka. Ikonnya jatuh saat hujan, lalu bisa dipakai kapan saja.'}
 };
 // Jangkauan petir dalam meter
 TK.PETIR = 9;

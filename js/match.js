@@ -285,24 +285,21 @@ class Match{
     if(this.phase!=='play')return;const b=this.b,o=b.owner,max=1;
     // Paling banyak satu ikon; hitungan ke ikon berikutnya baru jalan setelah yang ini hilang
     if(this.items.length<max&&(this.dropT-=dt)<0){this.dropT=(this.o.size.n>5?rnd(9,15):rnd(20,32))*this.o.minutes/4;let x,z,n=0;do{x=clamp(b.x+rnd(-22,22),-.42*this.L,.42*this.L);z=clamp(b.z+rnd(-16,16),-.4*this.W,.4*this.W)}while(hyp(x-b.x,z-b.z)<7&&++n<12);{// Di sepertiga lapangan dekat gawang, skill bertahan lebih sering muncul daripada skill menyerang
-      const K=rnd()<(Math.abs(x)>this.L*.2?.62:.12)?['mbah','tekel']:['naga','naga','naga','pisang','pisang','pisang','lompat'],i={id:this.itemId++,k:rnd()<(this.rain?.42:this.wx.length?.06:0)?'petir':K[Math.floor(rnd(K.length))],x,z,t:0};this.items.push(i);this.emit('drop',i)}}
+      const K=rnd()<(Math.abs(x)>this.L*.2?.62:.12)?['mbah','tekel']:['naga','naga','naga','pisang','pisang','pisang','lompat'],i={id:this.itemId++,k:this.rain&&rnd()<.42?'petir':K[Math.floor(rnd(K.length))],x,z,t:0};this.items.push(i);this.emit('drop',i)}}
     for(const i of this.items){i.t+=dt;
       if(i.t<=.6)continue;const on=p=>!p.gk&&(p.y||0)<.8&&p.st!=='fall'&&this.room(p.team,i.k)&&hyp(p.x-i.x,p.z-i.z)<1.35;
       // Skill menyerang diambil dengan menggiring bola melewatinya. Skill bertahan cukup dilewati siapa saja.
-      let q=o&&on(o)?o:null;if(!q&&this.bebasK(i.k)){let s=9;for(const p of this.p)if(on(p)){const e=hyp(p.x-i.x,p.z-i.z);if(e<s){s=e;q=p}}}
+      let q=o&&on(o)?o:null;if(!q&&this.guardK(i.k)){let s=9;for(const p of this.p)if(on(p)){const e=hyp(p.x-i.x,p.z-i.z);if(e<s){s=e;q=p}}}
       if(q){i.got=true;const t=q.team;if(i.k==='mbah')this.mbah[t]++;else this.bag[t].push(i.k);this.emit('take',{t,k:i.k,p:q,x:i.x,z:i.z,n:i.k==='mbah'?this.mbah[t]:this.bag[t].length})}}
     if(this.items.some(i=>i.got||i.t>18))this.items=this.items.filter(i=>!i.got&&i.t<=18);
     for(let t=0;t<2;t++)if(!this.human[t]&&this.bag[t].length&&rnd()<dt*4)this.aiSkill(t)}
   guardK(k){return k==='mbah'||k==='tekel'}
-  // Boleh diambil tanpa membawa bola
-  bebasK(k){return this.guardK(k)||k==='petir'}
   room(t,k){return k==='mbah'?this.mbah[t]<3:this.bag[t].length<5}
   spend(t,k){const i=this.bag[t].indexOf(k);if(i>=0)this.bag[t].splice(i,1)}
   // Skill berikutnya yang cocok dengan keadaan: menyerang saat memegang bola, super tackle saat bertahan. Urutannya sesuai urutan mengambil.
-  // Saat menyerang, petir didahulukan begitu ada lawan di dalam lingkarannya, lalu naga, pisang, dan seterusnya.
-  next(t,c=this.ctrl[t]){const B=this.bag[t],own=this.b.owner?this.b.owner.team===t:!this.defending(t);
-    if(own&&this.rain&&B.includes('petir')){if(c&&this.kena(c).length)return'petir';return B.find(k=>k!=='petir'&&!this.guardK(k))||'petir'}
-    return B.find(k=>k==='petir'?this.rain:this.guardK(k)!==own)||B.find(k=>k!=='petir')||B[0]||''}
+  // Petir cocok kapan saja, menyerang atau bertahan, dan didahulukan begitu ada lawan di dalam lingkarannya.
+  next(t,c=this.ctrl[t]){const B=this.bag[t],own=this.b.owner?this.b.owner.team===t:!this.defending(t),P=B.includes('petir');
+    if(P&&c&&this.kena(c).length)return'petir';return B.find(k=>k!=='petir'&&this.guardK(k)!==own)||(P?'petir':B[0]||'')}
   // Lawan yang akan tersambar petir dari pemain c
   kena(c){const e=this.phase==='set'?this.setp.tk:null;return this.p.filter(q=>q.team!==c.team&&q!==e&&!q.gk&&!q.ko&&!q.nanti&&hyp(q.x-c.x,q.z-c.z)<TK.PETIR)}
   petir(c){const L=this.kena(c),b=this.b;for(const q of L){if(b.owner===q){b.owner=null;b.recv=null;b.vx=q.vx*.4;b.vz=q.vz*.4;b.last=q}q.y=0;this.set(q,'fall',1.7);q.vx*=.3;q.vz*=.3;q.noBall=1.7;q.mad=null;q.safe=this.time+2.6;this.hurt(q,21);this.emit('sambar',{q,p:c})}return L.length}
@@ -310,14 +307,16 @@ class Match{
   // Tendangan bebas atau sudut: pengambil bola boleh memakai skill menyerang, dan kedua tim boleh memakai petir.
   bolaMati(){return this.phase==='set'&&!this.adu&&/^(freekick|corner)$/.test(this.setp.type)?this.setp:null}
   use(t,c=this.ctrl[t],x=0,z=0,k=this.next(t,c)){
-    const b=this.b,S=this.bolaMati();if(this.adu)return'tunggu';if(!k)return'kosong';if(this.phase==='set'&&(!S||k==='tekel'))return'mati';if(!(this.phase==='play'||S)||!c||c.gk||c.st!=='run'||S&&S.run&&S.tk===c)return'tunggu';const own=b.owner===c;
+    const b=this.b,S=this.bolaMati();if(this.adu)return'tunggu';if(!k)return'kosong';if(this.phase==='set'&&(!S||k==='tekel'))return'mati';
+    // Petir tidak mengubah gerakan pemakainya, jadi boleh dipakai sambil menendang, merebut bola, atau melompat
+    if(k==='petir'){if(!(this.phase==='play'||S)||!c||c.ko||c.st==='fall')return'tunggu';if(!this.kena(c).length)return'jauh';this.spend(t,k);this.emit('power',{t,p:c,k});this.petir(c);return''}
+    if(!(this.phase==='play'||S)||!c||c.gk||c.st!=='run'||S&&S.run&&S.tk===c)return'tunggu';const own=b.owner===c;
     if(k==='naga'||k==='pisang'){if(!own)return'bola';const g=this.gkOf(1-t),aim=Math.abs(z)>.25?clamp(z*1.1,-1,1):g&&g.z>0?-.75:.75;this.shoot(c,.7,aim,false,k);if(c.st!=='wind'&&!(S&&S.run))return'tunggu';this.charge[t]=null;this.emit('power',{t,p:c,k});return''}
-    if(k==='petir'){if(!this.rain)return'kering';if(!this.kena(c).length)return'jauh';this.spend(t,k);this.emit('power',{t,p:c,k});this.petir(c);return''}
     if(k==='tekel'){if(b.owner&&b.owner.team===t)return'lawan';this.spend(t,k);const D=hyp(b.x-c.x,b.z-c.z),a=D<15?Math.atan2(b.z+(b.owner?b.owner.vz*.3:0)-c.z,b.x+(b.owner?b.owner.vx*.3:0)-c.x):c.h;c.h=a;this.set(c,'slide',1);c.sup=true;c.won=c.hit=false;c.cd=1.2;c.vx=Math.cos(a)*14;c.vz=Math.sin(a)*14}
     else{if(S){if(!own)return'bola';this.phase='play';c.x=S.x;c.z=S.z;b.y=R;this.charge[t]=null}this.spend(t,k);if(hyp(x,z)>.25)c.h=Math.atan2(z,x);this.set(c,'leap');c.vx=Math.cos(c.h)*14.5;c.vz=Math.sin(c.h)*14.5}
     this.emit('power',{t,p:c,k});return''}
   // Petir: dipakai kalau dua lawan atau lebih ada di dekatnya, atau pembawa bola lawan ikut kena
-  aiPetir(t){const o=this.b.owner;if(!this.rain||!this.bag[t].includes('petir'))return false;let c=null,n=1.5;for(const p of this.mates(t)){if(p.gk||p.ko||p.nanti||p.st!=='run')continue;const L=this.kena(p),v=L.length+(L.includes(o)?1:0);if(v>n){n=v;c=p}}return!!c&&!this.use(t,c,0,0,'petir')}
+  aiPetir(t){const o=this.b.owner;if(!this.bag[t].includes('petir'))return false;let c=null,n=1.5;for(const p of this.mates(t)){if(p.gk||p.ko||p.nanti||p.st!=='run')continue;const L=this.kena(p),v=L.length+(L.includes(o)?1:0);if(v>n){n=v;c=p}}return!!c&&!this.use(t,c,0,0,'petir')}
   // Komputer memilih skill untuk tendangan bebas atau sudut
   aiMati(s){const p=s.tk,t=p.team,B=this.bag[t],d=this.dir[t],gd=hyp(this.hx*d-p.x,p.z);if(!this.bolaMati()||p.gk)return false;
     if(s.type==='corner'){const k=B.find(k=>k==='pisang')||B.find(k=>k==='naga');return!!k&&!this.use(t,p,d,rnd(-.8,.8),k)}
@@ -929,7 +928,7 @@ class Match{
     if(p===r.cover){const gx=-d*this.hx-b.x,l=hyp(gx,b.z)||1,k=Math.min(6,l*.5);return this.go(p,b.x+gx/l*k,b.z-b.z/l*k,dt,l<25)}
     if(p===r.help){const gx=-d*this.hx-b.x,l=hyp(gx,b.z)||1,k=Math.min(2.6,l*.4);return this.go(p,b.x+gx/l*k,b.z-b.z/l*k,dt,true)}
     // Skill bertahan di dekatnya diambil oleh teman terdekat yang sedang bebas
-    if(this.phase==='play')for(const i of this.items)if(this.bebasK(i.k)&&this.room(t,i.k)&&hyp(i.x-p.x,i.z-p.z)<13&&this.near(t,i.x,i.z)===p)return this.go(p,i.x,i.z,dt,true);
+    if(this.phase==='play')for(const i of this.items)if(this.guardK(i.k)&&this.room(t,i.k)&&hyp(i.x-p.x,i.z-p.z)<13&&this.near(t,i.x,i.z)===p)return this.go(p,i.x,i.z,dt,true);
     const s=this.job(p)||this.spot(p);
     // Lepas dari penjagaan: dash pendek begitu ada ruang yang mau dituju
     if(s.burst&&hyp(s.x-p.x,s.z-p.z)>4&&rnd()<dt*1.6){const f=this.near(1-t,p.x,p.z);if(f&&hyp(f.x-p.x,f.z-p.z)<3.5){p.h=Math.atan2(s.z-p.z,s.x-p.x);this.doDash(p)}}
