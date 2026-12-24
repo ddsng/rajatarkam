@@ -14,7 +14,7 @@ class Match{
     this.rain=!!o.rain;this.wet=this.rain?1:0;this.wx=[];if(o.shift&&rnd()<.75){const a=rnd(8,76);this.wx=[a];if(a<58&&rnd()<.5)this.wx.push(a+rnd(14,30))}this.soak(s);
     this.puddles=[];
     // Rumput tidak rata: gundul (bola kencang, pantulan liar) dan rimbun (bola tersendat)
-    this.turf=[];const nT=this.cage?0:Math.round(this.L*this.W/150);for(let i=0;i<nT;i++){const tall=i%2;this.turf.push({x:rnd(-.48,.48)*this.L,z:rnd(-.47,.47)*this.W,r:tall?rnd(1.6,3.6):rnd(1,3),tall})}if(!this.cage){for(const e of[-1,1])this.turf.push({x:e*(this.hx-1.8),z:rnd(-1,1),r:2.6,tall:0});this.turf.push({x:0,z:0,r:2.4,tall:0})}
+    this.turf=[];const nT=this.cage?0:Math.round(this.L*this.W/150);if(!s.mulus)for(let i=0;i<nT;i++){const tall=s.polos?0:i%2;this.turf.push({x:rnd(-.48,.48)*this.L,z:rnd(-.47,.47)*this.W,r:tall?rnd(1.6,3.6):rnd(1,3),tall})}if(!this.cage&&!s.mulus){for(const e of[-1,1])this.turf.push({x:e*(this.hx-1.8),z:rnd(-1,1),r:2.6,tall:0});this.turf.push({x:0,z:0,r:2.4,tall:0})}
     for(let i=0;i<6;i++)this.puddles.push({x:rnd(-.44,.44)*this.L,z:rnd(-.42,.42)*this.W,r:rnd(1,2.4)});
     this.lv=o.level;this.human=o.humans;this.emit=o.emit||(()=>{});
     this.dir=[1,-1];this.score=[0,0];this.goals=[];this.half=1;this.clock=0;this.time=0;this.rate=90/(o.minutes*60);
@@ -751,7 +751,7 @@ class Match{
       const ox=b.x;b.x+=b.vx*h;b.z+=b.vz*h;b.y+=b.vy*h;b.vz+=b.curl*h;if(b.cx){if(b.tiger||b.magic)b.vx+=b.cx*h;else b.cx=0}
       if(b.y<=R){b.y=R;if(b.vy<-1.1){const s=-b.vy;b.vy=s*this.sf.e;let w=.79;if(b.weak){w=Math.min(.45,Math.sqrt(.6*this.sf.dec*Math.max(2,b.shotD-b.reach))/Math.max(1,hyp(b.vx,b.vz)));b.weak=false;b.magic=null;b.curl=0;b.vy*=.5}b.vx*=w;b.vz*=w;b.curl*=.3;const k=this.sf.bump*Math.min(1,s/7)*(b.passBy?.3:1);b.vx+=rnd(-k,k);b.vz+=rnd(-k,k);b.vy*=1+rnd(-.2,.2)*this.sf.bump;if(s>2.5)this.emit('bounce',{x:b.x,z:b.z,v:s})}else b.vy=0}
       if(b.y>R+.005||b.vy>0)b.vy-=G*h*(b.tiger?.1:1);
-      else{let dec=this.drag(hyp(b.vx,b.vz));if(this.wet>.4)for(const p of this.puddles)if(hyp(b.x-p.x,b.z-p.z)<p.r)dec*=1.8;for(const p of this.turf)if(hyp(b.x-p.x,b.z-p.z)<p.r){dec*=p.tall?1.5:.72;break}
+      else{let dec=this.drag(hyp(b.vx,b.vz));if(this.wet>.4||this.o.surface.becek)for(const p of this.puddles)if(hyp(b.x-p.x,b.z-p.z)<p.r)dec*=1.8;for(const p of this.turf)if(hyp(b.x-p.x,b.z-p.z)<p.r){const k=this.o.surface.kd;dec*=k?k[p.tall?0:1]:p.tall?1.5:.72;break}
         const v=hyp(b.vx,b.vz),nv=Math.max(0,v-dec*h);if(v>0){b.vx*=nv/v;b.vz*=nv/v}
         if(v>3&&this.sf.bump>.3){const a=rnd(-1,1)*this.sf.bump*(b.passBy?.12:.55)*Math.sqrt(h);const c=Math.cos(a),s=Math.sin(a),x=b.vx;b.vx=x*c-b.vz*s;b.vz=x*s+b.vz*c}}
       this.posts(ox);

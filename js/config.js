@@ -114,6 +114,17 @@ TK.SIZES = [
 TK.SURFACES = [{id:'rumput',name:'Rumput kampung',dec:4.3,e:.54,acc:23,spd:1,bump:.5,c1:'#587f38',c2:'#668c3f',c3:'#476c2e',patch:'#94704a',patch2:'#a5825a',out:'#5c7f3a',dust:'#d3b186'},
   {id:'semen',name:'Semen street ball',dec:3.9,e:.62,acc:25,spd:1,bump:.12,c1:'#3f7f86',c2:'#4a8c92',c3:'#36727a',patch:'#c9683f',patch2:'#d67a4e',out:'#8d8f8c',dust:'#cfcabd'}];
 TK.surface = s => TK.SURFACES[s.cage?1:0];
+// Enam lapangan mode Challenge. tempat = nama gambar latarnya (js/bg-<tempat>.js, lihat tools/tempat.js).
+// kd: pengaruh bercak rumput tinggi dan bercak gundul pada bola. becek: genangan selalu ada. polos: tanpa rumput. mulus: tanpa bercak, rumputnya dipotong belang.
+// tanah: warna sekitar lapangan (dasar lalu tiga warna bercak). garis: warna garis. langit: perubahan cahaya dan kabut.
+TK.LAPANGAN = {
+  sawah:{id:'sawah',tempat:'sawah',name:'Lapangan sawah',efek:'Becek, bola cepat berhenti.',dec:5.4,e:.36,acc:19.5,spd:.97,bump:.5,kd:[1.35,1.45],becek:1,c1:'#66783a',c2:'#77894a',c3:'#4f602c',patch:'#6f5234',patch2:'#5f452b',dust:'#8a6a44',tanah:['112,136,62','78,104,42','150,164,78','120,92,54'],tiang:'#c9a65e'},
+  pantai:{id:'pantai',tempat:'pantai',name:'Lapangan pantai',efek:'Pasir, lari berat dan bola tidak memantul.',dec:5.9,e:.28,acc:17,spd:.93,bump:.35,kd:[1,1],polos:1,c1:'#b49a6b',c2:'#bda677',c3:'#a78b5b',patch:'#a88d5f',patch2:'#bba475',dust:'#f0dcae',tanah:['180,154,107','165,137,88','193,172,128','158,129,82'],garis:'#1b56b8',tiang:'#c9a65e'},
+  hutan:{id:'hutan',tempat:'hutan',name:'Lapangan hutan',efek:'Tanah bergelombang, pantulan bola aneh.',dec:4.7,e:.6,acc:21,spd:.98,bump:1,kd:[1.4,.85],c1:'#556a32',c2:'#66793a',c3:'#415226',patch:'#6a4d30',patch2:'#795a3a',dust:'#8a6a48',tanah:['88,98,48','58,78,34','116,96,58','96,74,44'],tiang:'#a9793f'},
+  sekolah:{id:'sekolah',tempat:'sekolah',name:'Lapangan sekolah',efek:'Tanah keras, bola cepat dan memantul tinggi.',dec:3.4,e:.7,acc:21,spd:1.02,bump:.35,kd:[1,1],polos:1,c1:'#94704e',c2:'#9d7a58',c3:'#876444',patch:'#a08362',patch2:'#a98d6c',dust:'#dcb98c',tanah:['148,112,78','132,98,66','163,130,96','122,90,62']},
+  kubur:{id:'kubur',tempat:'kubur',name:'Lapangan kuburan',efek:'Malam berkabut, jarak pandang pendek.',dec:4.5,e:.5,acc:22,spd:1,bump:.6,kd:[1.5,.8],c1:'#4c6b3c',c2:'#587845',c3:'#3c5730',patch:'#5f5342',patch2:'#6d604c',dust:'#a99b84',tanah:['72,96,58','50,72,42','92,104,66','92,80,62'],langit:{fog:'#5d6f8c',dekat:42,jauh:175,hs:'#a4b8ea',si:.8},kabut:1},
+  standar:{id:'standar',tempat:'standar',name:'Lapangan standar',efek:'Rata dan mulus, tanpa gangguan.',dec:3.9,e:.56,acc:25,spd:1.03,bump:.06,kd:[1,1],mulus:1,c1:'#3f8a3a',c2:'#4c9a44',c3:'#3f8a3a',patch:'#4c9a44',patch2:'#4c9a44',dust:'#cfe0b0',tanah:['70,134,62','60,120,54','84,148,72','76,138,66']}
+};
 TK.TIMES = [{id:'pagi',name:'Pagi'},{id:'sore',name:'Sore'},{id:'malam',name:'Malam'}];
 TK.WEATHER = [{id:'cerah',name:'Cerah'},{id:'hujan',name:'Hujan'}];
 // Paling banyak pergantian per tim dalam satu laga

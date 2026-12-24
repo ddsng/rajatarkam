@@ -91,7 +91,7 @@ function gerobak(R,j,diam=true){ // memakai letak R yang sudah ditentukan
 const KULIT=['#c98f62','#a86f45','#8f5a38','#d9a577','#b57d50'],BAJU=['#c9443c','#2f6fb0','#e8dfc8','#3f8f62','#e0a93a','#7a5a9a','#3b4250','#d98aa0','#5aa6a0','#f2f2ec','#8a4b3a'],BAWAH=['#3a4458','#5a4634','#27303c','#7a6a4c','#4a5a3c'];
 // Menghadap +z. o: baju, tp (0 laki-laki, 1 kerudung, 2 caping, 3 peci, 4 anak), duduk, jalan, kipas
 function orang(R,x,z,ry,o={}){
-  const tp=o.tp===undefined?ap([0,0,1,0,4,0,3,0,2,1,0,4]):o.tp,s=(tp===4?.68:1)*sr(.94,1.05),kl=ap(KULIT),bj=o.baju||ap(BAJU),bw=ap(BAWAH),f=o.f===undefined?sr(6.28):o.f;R.at(x,z,ry,s,o.y||0);R.ir=o.jalan?[f,-o.jalan]:o.duduk?[f,.12]:[f,sr(.5,1)];const J=o.duduk?-.42:0,ln=o.jalan?.5:0;
+  const tp=o.tp===undefined?ap([0,0,1,0,4,0,3,0,2,1,0,4]):o.tp,s=(tp===4?.68:1)*sr(.94,1.05),kl=ap(KULIT),bj=o.baju||ap(BAJU),bw0=ap(BAWAH),bw=o.bw||bw0,f=o.f===undefined?sr(6.28):o.f;R.at(x,z,ry,s,o.y||0);R.ir=o.jalan?[f,-o.jalan]:o.duduk?[f,.12]:[f,sr(.5,1)];const J=o.duduk?-.42:0,ln=o.jalan?.5:0;
   if(o.duduk)for(const d of[-1,1])R.box(.15,.15,.46,bw,[d*.11,.47,.22]).box(.13,.42,.13,o.duduk>1?bw:kl,[d*.11,.22,.42]).box(.13,.08,.24,'#3b2a20',[d*.11,.04,.48]);
   else if(tp===1||tp===3&&!o.jalan&&sr()<.6){R.pipa(.19,.25,.82,8,tp===1?ap(BAJU):ap(['#5a3f7a','#3f6a5a','#8a3f3a']),[0,.47,0]);for(const d of[-1,1])R.box(.1,.08,.22,'#3b2a20',[d*.09,.04,.06])}
   else for(const d of[-1,1]){const q={s:[[d*.1,.86,0],[ln*d,0,0]]};R.pipa(.085,.07,.5,5,bw,[d*.1,.63,0],undefined,q).pipa(.06,.05,.36,5,tp===4||sr()<.5?kl:bw,[d*.1,.22,0],undefined,q).box(.1,.08,.23,'#3b2a20',[d*.1,.04,.05],undefined,q)}
@@ -106,7 +106,7 @@ function ayam(R,x,z,h,c){R.at(x,z,h,1.45);R.add(new T.IcosahedronGeometry(.2,1),
 function motor(R,c){for(const x of[-.62,.62])R.cyl(.29,.29,.1,12,'#1f1d1c',[x,.29,0],[PI/2,0,0]).cyl(.12,.12,.12,8,'#c4c8cc',[x,.29,0],[PI/2,0,0]);R.box(.75,.3,.26,c,[-.35,.68,0]).box(.75,.1,.28,'#2a2624',[-.38,.87,0]).box(.5,.16,.2,'#3a3a3c',[0,.42,0]).box(.16,.62,.3,c,[.42,.72,0],[0,0,.35]).box(.06,.06,.62,'#2a2624',[.36,1.06,0]).box(.14,.16,.18,'#f6f0d8',[.52,.95,0]).box(.5,.05,.06,'#b8bcc0',[-.5,.3,.15])}
 function sepeda(R){for(const x of[-.55,.55])R.add(new T.TorusGeometry(.32,.025,4,14),'#2a2624',[x,.34,0]).box(.6,.012,.012,'#c4c8cc',[x,.34,0],[0,0,.6]).box(.6,.012,.012,'#c4c8cc',[x,.34,0],[0,0,-.7]);const b='#3f6a5a';R.box(.85,.04,.04,b,[.02,.78,0]).box(.62,.04,.04,b,[-.3,.56,0],[0,0,.8]).box(.72,.04,.04,b,[.2,.56,0],[0,0,-.75+PI/2*0+1.75]).box(.05,.66,.04,b,[.5,.66,0],[0,0,.2]).box(.2,.05,.16,'#2a2624',[-.4,.86,0]).box(.05,.05,.5,'#b8bcc0',[.42,1,0])}
 // ---------- susunan ----------
-TK.Kampung={Rakit,
+TK.Kampung={Rakit,alat:{sr,ap,benih(n){seed=n},batang,ayun,kelapa,pisang,rindang,bambu,semak,atap,jendela,rumah,jemuran,kain,warung,gerobak,orang,ayam,motor,sepeda},
   // Satu ubin selebar 96 m. z=0 garis penonton. Benda di dekat x=0 dan x=48 dihindari karena di situ gambar dipotong
   ubin(night){
     seed=31337;const D=new Rakit(true),P=new Rakit(),R=new Rakit(),L=new Rakit(),W=new Rakit(true),K=new Rakit(),zr=-6.2,zh=zr-6.8,N=96;
