@@ -173,6 +173,7 @@ class Match{
       else if(p.st==='leap'){const u=p.t/p.dur,X=this.hx-1.2,Z=this.hz-1.2;p.y=Math.max(0,4*2.5*u*(1-u));p.x=clamp(p.x+p.vx*dt,-X,X);p.z=clamp(p.z+p.vz*dt,-Z,Z)}
       else if(p.st==='dive'){const u=p.t;p.vz=p.dz*(u<.07?.35:u<.5?1.06:Math.max(0,1-(u-.5)*3.2)*.55);p.vx*=Math.exp(-5*dt);p.x+=p.vx*dt;p.z+=p.vz*dt}
       else if(p.st==='fall'||p.st==='stumble')this.move(p,p.vx,p.vz,hyp(p.vx,p.vz)*.5,dt,14,true);
+      else if(p.st==='jumpkick'&&this.terbang(p,dt)){}
       else if(inn&&p===this.ctrl[p.team])this.humanMove(p,inn,dt);
       else this.ai(p,dt);
       if(p.st==='tackle')this.tackleHit(p);
@@ -477,19 +478,23 @@ class Match{
   foes(p){const f=this.fans.filter(f=>f.st!=='fall'&&!f.leave);return p.team===undefined?[]:[...this.p.filter(o=>o.team!==p.team),...f]}
   hurt(q,v){if(q.hp===undefined)return;const a=q.hp;v*=(1.25-q.fis*.35)*(q.sk&&q.sk.kuat?.75:1)*(this.pk(q,'baja')?.7:1);q.dmg=v;q.hp=Math.max(q.gk?15:0,q.hp-v);if(q.hp<10&&!q.gk)return this.faint(q);if(q.hp>0&&q.hp<42&&rnd()<v*(q.hp<25?.02:.01))this.injure(q);else if(a>=40&&q.hp<40)this.emit('limp',{q})}
   hurtable(q){return q.st!=='fall'&&q.st!=='leap'&&!(q.safe>this.time)}
+  // Mengunci satu sasaran di depan sampai 6,5 meter, lebih jauh dari jangkauan tackle. Pembawa bola didahulukan.
   flyKick(p){
-    let q=null,s=3.6;for(const o of this.foes(p))if(this.hurtable(o)){const e=hyp(o.x-p.x,o.z-p.z);if(e<s){s=e;q=o}}
-    if(q)p.h=Math.atan2(q.z-p.z,q.x-p.x);this.set(p,'jumpkick');p.hit=false;p.cd=1.5;p.mad=null;
-    const v=q?clamp((s-.75)/.26,1,10):7;p.vx=Math.cos(p.h)*v+(q?q.vx*.8:0);p.vz=Math.sin(p.h)*v+(q?q.vz*.8:0);this.emit('swing',{p});
+    let q=null,s=1e9;for(const o of this.foes(p))if(this.hurtable(o)&&!o.ko){const x=o.x-p.x,z=o.z-p.z,e=hyp(x,z),g=Math.abs(angd(Math.atan2(z,x),p.h));if(e>6.5||e>2.5&&g>1.9)continue;const v=e+g*1.3-(o===this.b.owner?2:0);if(v<s){s=v;q=o}}
+    if(q)p.h=Math.atan2(q.z-p.z,q.x-p.x);this.set(p,'jumpkick');p.hit=false;p.kt=q;p.cd=1.5;p.mad=null;
+    const v=q?8:7;p.vx=Math.cos(p.h)*v;p.vz=Math.sin(p.h)*v;this.emit('swing',{p});
   }
+  // Selama melayang badan mengejar sasarannya. Beloknya terbatas, jadi lawan yang berbelok tajam masih bisa lolos.
+  terbang(p,dt){const q=p.kt;if(!q||p.hit||p.t>.56||q.ko||!this.hurtable(q))return false;const x=q.x+(q.vx||0)*.08-p.x,z=q.z+(q.vz||0)*.08-p.z,D=hyp(x,z),v=clamp((D-.5)/.1,hyp(q.vx||0,q.vz||0)+1.5,13.5);
+    p.h+=clamp(angd(Math.atan2(z,x),p.h),-8*dt,8*dt);p.vx=Math.cos(p.h)*v;p.vz=Math.sin(p.h)*v;p.x=clamp(p.x+p.vx*dt,-this.hx-2.2,this.hx+2.2);p.z=clamp(p.z+p.vz*dt,-this.hz-2.2,this.hz+2.2);return true}
   kickHit(p){
-    if(p.hit||p.t<.1||p.t>.46||this.phase!=='play'&&this.phase!=='riot')return;
+    if(p.hit||p.t<.1||p.t>.6||this.phase!=='play'&&this.phase!=='riot')return;
     for(const q of this.foes(p)){if(!this.hurtable(q))continue;const dx=q.x-p.x,dz=q.z-p.z;if(hyp(dx,dz)>1.5||Math.abs(angd(Math.atan2(dz,dx),p.h))>1)continue;
       p.hit=true;p.won=true;const fan=q.team===undefined;this.st[p.team].hit++;let seen=false,card='';
       if(!this.free&&!fan){const rd=hyp(this.ref.x-p.x,this.ref.z-p.z);seen=rnd()<clamp(1.1-rd/24,.12,.95);
         if(seen){this.foul(p,q);p.yel++;card=p.yel>1&&!p.gk&&this.mates(p.team).length>3?'merah':'kuning';if(card==='merah')this.out.push(p)}}
       // Flying kick paling menyakitkan, tapi paling jarang membuat bola lepas
-      const f=9*(p.sk.gelut?1.3:1);if(q===this.b.owner&&rnd()>(this.human[p.team]?.3:.2)){this.set(q,'stumble',.5);q.safe=this.time+1.4;this.hurt(q,f*2.2)}else this.knock(q,p.h,2.1,f);if(!fan){this.anger(.08,p);this.provoke(q,p,1.1)}
+      const f=9*(p.sk.gelut?1.3:1);if(q===this.b.owner&&rnd()>(this.human[p.team]?.45:.2)){this.set(q,'stumble',.5);q.safe=this.time+1.4;this.hurt(q,f*2.2)}else this.knock(q,p.h,2.1,f);if(!fan){this.anger(.08,p);this.provoke(q,p,1.1)}
       this.emit('punch',{p,q,seen,card,fan,x:q.x,z:q.z});return}
   }
   knock(q,h,dur,force){
