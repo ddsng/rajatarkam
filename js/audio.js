@@ -25,7 +25,7 @@ const A=TK.audio={
   komen(k,nama){const K=TK.SERU[k];if(!K||!on||!A.opened||!live())return false;const t=c.currentTime,[pr,g,Q,pn]=K,P=Q.filter(x=>RK[x]);if(!P.length||t-(last[k]??-99)<g||t<till&&(pr<rank||pr===rank&&pr<6))return false;last[k]=t;
     let i=Math.floor(Math.random()*P.length);const U=P.filter(x=>x!==lalu[k]);const f=P[i]===lalu[k]&&U.length?U[Math.floor(Math.random()*U.length)]:P[i];lalu[k]=f;let d=0;
     // Kalau seruan sebelumnya tinggal ekornya, tunggu sampai selesai supaya tidak terpotong
-    if(till-t>0&&till-t<.6&&pr<9){d=till-t;main=main.slice(-2)}else stop();const n='@'+nama,v=pr?1:.75;
+    if(till-t>0&&till-t<.6&&pr<9){d=till-t;main=main.slice(-2)}else stop();/* rekaman hanya menyebut nama panggilan */const n='@'+String(nama||'').split(' ')[0],v=pr?1:.75;
     if(nama&&Math.random()<pn)d+=putar(n,d)+.03;d+=putar(f,d,v);if(k==='goal'&&nama)d+=.12+putar(n,d+.12);rank=pr;till=t+d;
     // Penonton dikecilkan sebentar supaya komentator terdengar jelas
     out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(pr?.42:.55,t,.04);out.gain.setTargetAtTime(.7,t+d,.25);mg.gain.cancelScheduledValues(t);mg.gain.setTargetAtTime(.4,t,.05);mg.gain.setTargetAtTime(1,t+d,.3);return true},

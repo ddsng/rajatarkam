@@ -2,58 +2,58 @@
 window.TK = {};
 // Tiga desa bertetangga, musuh bebuyutan. spd/tek/fis: dasar tim. g: gaya main yang membentuk semua pemainnya.
 // Sebelas pertama adalah pemain inti, tiga terakhir cadangan.
-// squad: [nama, nomor, selisih cepat, selisih teknik, selisih fisik, skill]. Pemain pertama selalu kiper.
+// squad: [nama, nomor, selisih cepat, selisih teknik, selisih fisik, skill, wajah, jurus pamungkas]. Pemain pertama selalu kiper.
 // g.tackle/slide/hit: seberapa keras merebut bola, need: keengganan mengumpan, through/lob/cross: selera umpan, run: jarak mulai lari
 TK.TEAMS = [
   {id:'banteng',name:'Banteng Kidul', code:'BTK', a:'#e3202c', b:'#ffffff', shorts:'#ffffff', style:'polos', gk:'#3f8f5a', spd:.70, tek:.72, fis:.94,
    gaya:'Keras dan kuat', ket:'Adu badan, bola panjang, dan umpan silang', g:{tackle:1.45,slide:2.2,hit:1.6,need:0,through:.2,lob:.4,cross:.78,run:11}, perk:{k:'baja',n:'Badan baja',r:'Lebih tahan tekel dan pukulan',t:'Kena tekel dan pukulan, health turun 30% lebih sedikit. Duel badan lebih sering menang.',f:'Seruduk banteng'}, cap:8, squad:[
-    ['Bagong',1,0,0,1,'tangkap,kuat','o0301k','Tembok RT 03','Tangkapan Sapu Jagat'],
-    ['Parjo',3,-1,0,1,'sleding,kuat','c0112-','Si Cangkul','Sleding Cangkul'],
-    ['Gendut',23,0,-1,1,'kuat,gelut','c1003r','Truk Pasir','Seruduk Truk'],
-    ['Slamet',5,-1,0,1,'kuat,sundul','w0120-','Tiang Listrik','Sundulan Tiang Listrik'],
-    ['Kasno',6,0,1,0,'sleding,sundul','b1210h','Kuli Baja','Sapuan Baja'],
-    ['Komar',4,-1,-1,2,'gelut,sundul','m0123s','Juragan Ribut','Bogem Mentah'],
-    ['Tarjo',11,0,1,0,'sleding,geledek','g0102i','Palu Godam','Tendangan Palu Godam'],
-    ['Sugeng',8,0,2,0,'geledek,paru','j1311-','Mesin Bajak','Meriam Bajak'],
-    ['Joko',20,1,2,-1,'sundul,dingin','j0012i','Banteng Muda','Sundulan Banteng'],
-    ['Marno',9,0,1,1,'geledek,dingin','p5120s','Si Geledek','Geledek Siang Bolong'],
-    ['Ucok',10,2,1,-1,'kencang,geledek','j3211h','Angin Ribut','Tendangan Angin Ribut'],
+    ['Bagong Hansip',1,0,0,1,'tangkap,kuat','o0301k','Tangkapan Sapu Jagat'],
+    ['Parjo Sawah',3,-1,0,1,'sleding,kuat','c0112-','Sleding Cangkul'],
+    ['Gendut Pasir',23,0,-1,1,'kuat,gelut','c1003r','Seruduk Truk'],
+    ['Slamet Listrik',5,-1,0,1,'kuat,sundul','w0120-','Sundulan Tiang Listrik'],
+    ['Kasno Kuli',6,0,1,0,'sleding,sundul','b1210h','Sapuan Baja'],
+    ['Komar Jagal',4,-1,-1,2,'gelut,sundul','m0123s','Bogem Mentah'],
+    ['Tarjo Bengkel',11,0,1,0,'sleding,geledek','g0102i','Tendangan Palu Godam'],
+    ['Sugeng Traktor',8,0,2,0,'geledek,paru','j1311-','Meriam Bajak'],
+    ['Joko Parkir',20,1,2,-1,'sundul,dingin','j0012i','Sundulan Banteng'],
+    ['Marno Las',9,0,1,1,'geledek,dingin','p5120s','Geledek Siang Bolong'],
+    ['Ucok Angkot',10,2,1,-1,'kencang,geledek','j3211h','Tendangan Angin Ribut'],
     // tiga cadangan
-    ['Wagiman',13,-1,-1,1,'kuat,sleding','w1002k','Gerobak Sapi','Sapuan Gerobak'],
-    ['Paimin',15,0,0,0,'paru,umpan','k0110-','Tukang Ronda','Umpan Kentongan'],
-    ['Tejo',18,1,0,0,'geledek,gelut','j4320i','Petasan','Tendangan Petasan']]},
+    ['Wagiman Sapi',13,-1,-1,1,'kuat,sleding','w1002k','Sapuan Gerobak'],
+    ['Paimin Ronda',15,0,0,0,'paru,umpan','k0110-','Umpan Kentongan'],
+    ['Tejo Petasan',18,1,0,0,'geledek,gelut','j4320i','Tendangan Petasan']]},
   {id:'kilat',name:'Kilat Pesisir', code:'KLP', a:'#ffd21f', b:'#1b1a26', shorts:'#1b1a26', style:'selempang', gk:'#1fa7a0', spd:.91, tek:.74, fis:.64,
    gaya:'Sangat kencang', ket:'Rebut bola, lari, lalu umpan terobosan ke ruang kosong', g:{tackle:.95,slide:.8,hit:.8,need:.2,through:.45,lob:.1,cross:.6,run:7}, perk:{k:'angin',n:'Angin laut',r:'Lari kencang lebih hemat tenaga',t:'Sentakan awal lebih jauh, dan lari kencang menghabiskan tenaga 25% lebih lambat.',f:'Tendangan kilat'}, cap:3, squad:[
-    ['Kabul',1,0,0,1,'refleks,tangkap','t0111-','Kucing Dermaga','Lompatan Kucing'],
-    ['Mamat',14,0,1,0,'silang,geledek','k0300-','Kapten Perahu','Tendangan Ombak Laut'],
-    ['Kipli',2,0,0,1,'paru,sleding','b3112r','Kaki Ombak','Sleding Ombak'],
-    ['Udin',7,1,2,1,'kencang,gocek','j4012-','Kilat Kuning','Tendangan Kilat Kuning'],
-    ['Dul',10,2,1,-2,'kencang,gocek','b2210h','Belut Sawah','Gocekan Belut'],
-    ['Tole',21,2,1,-1,'kencang,paru','p1201-','Anak Angin','Lari Tujuh Turunan'],
-    ['Wawan',8,1,0,0,'kencang,silang','g0121i','Layar Lepas','Umpan Layar Lepas'],
-    ['Rojali',17,0,2,-1,'gocek,dingin','w0010s','Tukang Sulap','Tembakan Sulap'],
-    ['Yanto',12,1,1,0,'kencang,dingin','m3120-','Petir Teluk','Tendangan Petir Teluk'],
-    ['Sarip',9,0,1,1,'geledek,sundul','j0302k','Badai Selatan','Badai Selatan'],
-    ['Otong',11,1,2,-2,'gocek,silang','k5211h','Kancil Pantai','Gocekan Kancil'],
-    ['Sueb',5,0,-1,1,'kuat,sundul','t0012r','Jangkar','Sundulan Jangkar'],
-    ['Jamal',16,1,0,0,'paru,silang','b2200-','Angin Buritan','Umpan Buritan'],
-    ['Basir',19,1,0,-1,'kencang,dingin','p1311h','Ikan Terbang','Tendangan Ikan Terbang']]},
+    ['Kabul Dermaga',1,0,0,1,'refleks,tangkap','t0111-','Lompatan Kucing'],
+    ['Mamat Perahu',14,0,1,0,'silang,geledek','k0300-','Tendangan Ombak Laut'],
+    ['Kipli Ojek',2,0,0,1,'paru,sleding','b3112r','Sleding Ombak'],
+    ['Udin Ojol',7,1,2,1,'kencang,gocek','j4012-','Tendangan Kilat Kuning'],
+    ['Dul Lele',10,2,1,-2,'kencang,gocek','b2210h','Gocekan Belut'],
+    ['Tole Kurir',21,2,1,-1,'kencang,paru','p1201-','Lari Tujuh Turunan'],
+    ['Wawan Servis',8,1,0,0,'kencang,silang','g0121i','Umpan Layar Lepas'],
+    ['Rojali Sulap',17,0,2,-1,'gocek,dingin','w0010s','Tembakan Sulap'],
+    ['Yanto Bensin',12,1,1,0,'kencang,dingin','m3120-','Tendangan Petir Teluk'],
+    ['Sarip Nelayan',9,0,1,1,'geledek,sundul','j0302k','Badai Selatan'],
+    ['Otong Cilok',11,1,2,-2,'gocek,silang','k5211h','Gocekan Kancil'],
+    ['Sueb Kapal',5,0,-1,1,'kuat,sundul','t0012r','Sundulan Jangkar'],
+    ['Jamal Jala',16,1,0,0,'paru,silang','b2200-','Umpan Buritan'],
+    ['Basir Ikan',19,1,0,-1,'kencang,dingin','p1311h','Tendangan Ikan Terbang']]},
   {id:'kali',name:'Putra Kali Bening', code:'KLB', a:'#1f63e0', b:'#ffffff', shorts:'#ffffff', style:'garis', gk:'#e2622b', spd:.82, tek:.86, fis:.78,
    gaya:'Sangat seimbang', ket:'Umpan pendek rapi, tidak punya kelemahan yang mencolok', g:{tackle:1,slide:.8,hit:.9,need:.15,through:.55,lob:.15,cross:.55,run:10}, perk:{k:'alir',n:'Arus deras',r:'Operan akurat, bola sulit direbut',t:'Operan 40% lebih akurat. Tembakan sesaat setelah menerima operan lebih terarah. Bolanya lebih sulit direbut.',f:'Sandal melayang'}, cap:9, squad:[
-    ['Dadang',1,0,0,0,'tangkap,refleks','p0010i','Pintu Air','Tepisan Pintu Air'],
-    ['Agus',3,1,1,0,'silang,sleding','b0200-','Si Kalem','Umpan Pelangi'],
-    ['Bejo',5,0,1,1,'sleding,umpan','c1111-','Untung Terus','Sleding Keberuntungan'],
-    ['Cecep',4,0,0,1,'kuat,sundul','o0122r','Batu Kali','Sundulan Batu Kali'],
-    ['Paijo',6,-1,1,1,'kuat,gocek','w1301k','Pak Lurah','Badan Lurah'],
-    ['Asep',15,0,2,-1,'umpan,gocek','g1210-','Dalang','Umpan Dalang'],
-    ['Ropik',8,-1,2,0,'umpan,geledek','t0002-','Arus Deras','Tendangan Arus Deras'],
-    ['Ujang',16,0,1,0,'umpan,paru','j2212h','Air Mengalir','Umpan Seribu Riak'],
-    ['Jaja',13,1,1,-1,'kencang,gocek','m4021-','Ikan Loncat','Gocekan Ikan Loncat'],
-    ['Bambang',10,1,1,0,'dingin,kencang','p2012-','Macan Kali','Tendangan Macan Kali'],
-    ['Deden',9,0,1,1,'sundul,geledek','p3120s','Air Terjun','Salto Air Terjun'],
-    ['Engkos',2,0,-1,1,'kuat,sleding','o0101-','Bendungan','Sleding Bendungan'],
-    ['Maman',11,0,0,0,'umpan,paru','c1220k','Perahu Getek','Umpan Getek'],
-    ['Oding',17,1,0,-1,'kencang,geledek','j0020i','Jeram','Tendangan Jeram']]}
+    ['Dadang Ledeng',1,0,0,0,'tangkap,refleks','p0010i','Tepisan Pintu Air'],
+    ['Agus Bubur',3,1,1,0,'silang,sleding','b0200-','Umpan Pelangi'],
+    ['Bejo Cukur',5,0,1,1,'sleding,umpan','c1111-','Sleding Keberuntungan'],
+    ['Cecep Batu',4,0,0,1,'kuat,sundul','o0122r','Sundulan Batu Kali'],
+    ['Paijo Lurah',6,-1,1,1,'kuat,gocek','w1301k','Badan Lurah'],
+    ['Asep Dalang',15,0,2,-1,'umpan,gocek','g1210-','Umpan Dalang'],
+    ['Ropik Galon',8,-1,2,0,'umpan,geledek','t0002-','Tendangan Arus Deras'],
+    ['Ujang Bakso',16,0,1,0,'umpan,paru','j2212h','Umpan Seribu Riak'],
+    ['Jaja Empang',13,1,1,-1,'kencang,gocek','m4021-','Gocekan Ikan Loncat'],
+    ['Bambang Sate',10,1,1,0,'dingin,kencang','p2012-','Tendangan Macan Kali'],
+    ['Deden Sumur',9,0,1,1,'sundul,geledek','p3120s','Salto Air Terjun'],
+    ['Engkos Semen',2,0,-1,1,'kuat,sleding','o0101-','Sleding Bendungan'],
+    ['Maman Rakit',11,0,0,0,'umpan,paru','c1220k','Umpan Getek'],
+    ['Oding Pancing',17,1,0,-1,'kencang,geledek','j0020i','Tendangan Jeram']]}
 ];
 // Skill jatuh di titik acak di lapangan. Skill menyerang diambil dengan menggiring bola melewatinya, skill bertahan (def) cukup dilewati.
 // s = nama pendek di tombol, c = warna. Petir juga cukup dilewati, tapi baru bisa dipakai saat hujan. Tiap tim punya tiga slot, satu slot untuk satu skill, dan pemain memilih slot mana yang dipakai.
@@ -86,7 +86,7 @@ TK.SKILLS = {
   sundul:['Sundulan keras','menang duel udara, sundulannya deras'],gocek:['Jago gocek','sulit direbut dan bisa melompati sleding'],umpan:['Umpan akurat','operannya jarang meleset'],
   silang:['Umpan silang','kiriman dari sayap lebih terukur'],paru:['Paru-paru kuda','tahan lari kencang lebih lama'],dingin:['Penyelesai dingin','tembakannya lebih terarah'],gelut:['Jago gelut','pukulannya lebih sakit, juga saat berantem']
 };
-for(const t of TK.TEAMS)t.squad=t.squad.map(([name,num,a,b,c,sk,look,julukan,jurus],id)=>({id,name,num,look,julukan,jurus,spd:t.spd+a*.04,tek:t.tek+b*.035,fis:t.fis+c*.035,sk:sk.split(',')}));
+for(const t of TK.TEAMS)t.squad=t.squad.map(([name,num,a,b,c,sk,look,jurus],id)=>({id,name,num,look,jurus,spd:t.spd+a*.04,tek:t.tek+b*.035,fis:t.fis+c*.035,sk:sk.split(',')}));
 // Lima statistik tiap pemain, 30 sampai 99. Mesin memakai angka yang sama persis dengan yang ditampilkan.
 // atk: arah dan tenaga tembakan. def: merebut bola (pada kiper: menahan tembakan). spd: kecepatan. sta: lama lari kencang. skl: menggiring, melewati lawan, dan mengoper.
 TK.STATS=[['atk','Attack','ATK'],['def','Defence','DEF'],['spd','Speed','SPD'],['sta','Stamina','STA'],['skl','Skill','SKL'],['tmp','Temperamen','TMP']];

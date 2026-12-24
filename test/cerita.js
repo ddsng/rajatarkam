@@ -5,7 +5,7 @@ const s=C.baru('  Putra <b>Gang 7 ','3'),t=C.tim(s);
 ok('rating skuad awal 70',t.rtg===70,t.squad.map(q=>q.rtg).join(' '));ok('nama dibersihkan',s.nama==='Putra bGang 7 b'.slice(0,16).trim()||!/[<>&"]/.test(s.nama),s.nama);
 ok('rating lawan naik berurutan',C.LAWAN.every((o,i)=>o.squad.length===14&&(!i||o.rtg>C.LAWAN[i-1].rtg)),C.LAWAN.map(o=>o.name+' '+o.rtg).join(', '));
 {const semua=[...C.LAWAN,t],nama=semua.flatMap(o=>o.squad.map(q=>q.name)),dobel=nama.filter((n,i)=>nama.indexOf(n)!==i),lama=TK.TEAMS.flatMap(o=>o.squad.map(q=>q.name));ok('nama pemain tidak ada yang sama',!dobel.length&&!nama.some(n=>lama.includes(n)),dobel.join(' ')+nama.filter(n=>lama.includes(n)).join(' '));
- ok('data pemain lengkap',semua.every(o=>o.squad.every((q,i)=>q.id===i&&/^[jpckgmbowt][0-6][0-3][0-2][0-3][-rhisk]$/.test(q.look)&&q.julukan&&q.jurus&&q.sk.length===2&&q.sk.every(k=>TK.SKILLS[k])&&Object.values(q.st).every(v=>v>=20&&v<=99)&&q.spd>=0&&q.spd<=1.2&&q.fis>=.5&&q.fis<=1)));
+ ok('data pemain lengkap',semua.every(o=>o.squad.every((q,i)=>q.id===i&&/^[jpckgmbowt][0-6][0-3][0-2][0-3][-rhisk]$/.test(q.look)&&q.jurus&&/^\S+ \S+$/.test(q.name)&&q.name.length<=16&&q.sk.length===2&&q.sk.every(k=>TK.SKILLS[k])&&Object.values(q.st).every(v=>v>=20&&v<=99)&&q.spd>=0&&q.spd<=1.2&&q.fis>=.5&&q.fis<=1)));
  ok('nomor punggung tidak kembar',semua.every(o=>new Set(o.squad.map(q=>q.num)).size===14))}
 ok('kode tiga huruf',['A','Kopi Pahit FC','Garuda','Ñu 7','99'].every(n=>/^[A-Z0-9]{3}$/.test(C.kode(n))),['Kopi Pahit FC','Garuda','Gang Buntu'].map(C.kode).join(' '));
 {const a=C.baru('Tes',0),all=a.skuad.map(q=>q.k).slice(0,11);ok('lawan terlemah disorot lebih dulu',C.sekarang(a)===0);

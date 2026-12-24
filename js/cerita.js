@@ -11,13 +11,14 @@ const BENTUK={K:[-32,10,-12,-6,-18],B:[-14,10,-2,3,-6],T:[-2,-2,0,6,8],D:[12,-22
 const BAKAT={K:['tangkap','refleks'],B:['kuat','sleding','sundul'],T:['umpan','paru','gocek','silang'],D:['kencang','geledek','dingin','sundul','gocek']};
 const JURUS={tangkap:'Tangkapan',refleks:'Tepisan',kuat:'Seruduk',sleding:'Sapuan',sundul:'Sundulan',umpan:'Umpan',paru:'Lari',gocek:'Gocekan',silang:'Umpan',kencang:'Tendangan',geledek:'Tendangan',dingin:'Tembakan'};
 const RAMBUT='jpckgmbowt',AKS='-r-h-i-s-k-';
+// Nama pemain adalah nama panggilan lalu pekerjaannya. Statistik dan wajahnya ditentukan dari nama panggilan saja.
 // Data dasar pemain: k = kunci tetap yang disimpan, sel = selisih rating dari rating tim
-function dasar(k,i,teks,o={}){const[name,julukan]=teks.split(':'),pos=POS[i],r=acak(k+name),B=BAKAT[pos],a=Math.floor(r(B.length)),b=(a+1+Math.floor(r(B.length-1)))%B.length,sk=[B[a],B[b]];
+function dasar(k,i,name,o={}){const pos=POS[i],r=acak(k+name.split(' ')[0]),B=BAKAT[pos],a=Math.floor(r(B.length)),b=(a+1+Math.floor(r(B.length-1)))%B.length,sk=[B[a],B[b]];
   if(o.gelut&&r()<o.gelut)sk[1]='gelut';
-  return{k,name,julukan,pos,num:NOMOR[i],sk,jurus:JURUS[sk[0]]+' '+julukan,look:RAMBUT[Math.floor(r(10))]+Math.floor(r(6))+Math.floor(r(4))+Math.floor(r(3))+Math.floor(r(4))+AKS[Math.floor(r(11))],
+  return{k,name,pos,num:NOMOR[i],sk,jurus:JURUS[sk[0]]+' '+name.split(' ')[1],look:RAMBUT[Math.floor(r(10))]+Math.floor(r(6))+Math.floor(r(4))+Math.floor(r(3))+Math.floor(r(4))+AKS[Math.floor(r(11))],
     noise:[0,0,0,0,0].map(()=>r(9)-4.5),tmp:Math.round(clamp(34+r(34)+(o.tmp||0),20,97)),badan:r(),gaya:o.gaya||[0,0,0,0,0]}}
 // Pemain siap main dengan rating tertentu. Statistiknya digeser bersama sampai ratingnya pas.
-function jadi(d,rating,id){const S=['atk','def','spd','sta','skl'],q={k:d.k,id,name:d.name,num:d.num,look:d.look,julukan:d.julukan,jurus:d.jurus,sk:d.sk,pos:d.pos};let best=null,e=99;
+function jadi(d,rating,id){const S=['atk','def','spd','sta','skl'],q={k:d.k,id,name:d.name,num:d.num,look:d.look,jurus:d.jurus,sk:d.sk,pos:d.pos};let best=null,e=99;
   for(let s=20;s<=110;s+=.5){const st={tmp:d.tmp};S.forEach((n,i)=>st[n]=Math.round(clamp(s+BENTUK[d.pos][i]+d.noise[i]+d.gaya[i],30,99)));const g=Math.abs(TK.rating({id:d.pos==='K'?0:1,st})-rating);if(g<e){e=g;best=st;if(!g)break}}
   q.st=best;q.rtg=TK.rating({id:d.pos==='K'?0:1,st:best});
   // Mesin memakai angka mentah ini untuk kecepatan lari dan adu badan
@@ -31,55 +32,55 @@ const KOSONG={k:'',n:'',r:'',t:''};
 const LAWAN=[
   {id:'tani',lap:'sawah',name:'Tani Makmur',code:'TNM',a:'#f3e3b3',b:'#2c7a3c',shorts:'#2c7a3c',style:'garis',gk:'#d8622a',spon:'PUPUK MAKMUR',f:'Seruduk banteng',club:0,rtg:70,lv:.35,rule:1,time:0,uang:300,xp:100,
    tempat:'Lapangan tengah sawah',ket:'Tenaganya kuat karena tiap hari mencangkul, tapi operannya sering meleset.',gaya:[0,2,-3,6,-6],g:{tackle:1.2,slide:1.2,hit:1,need:0,through:.15,lob:.45,cross:.5,run:10},
-   s:'Sarmin:Orang-orangan Sawah,Wiryo:Pematang,Darmo:Kerbau Bajak,Sukir:Lumbung Padi,Tukul:Arit Tajam,Giman:Caping Gunung,Parmin:Irigasi,Ngadi:Bibit Unggul,Sapto:Wereng,Karyo:Traktor,Legi:Burung Pipit,Tukimin:Jerami,Warno:Gabah,Dirman:Belalang'},
+   s:'Sarmin Padi,Wiryo Cangkul,Darmo Kerbau,Sukir Lumbung,Tukul Arit,Giman Caping,Parmin Irigasi,Ngadi Bibit,Sapto Pupuk,Karyo Traktor,Legi Jagung,Tukimin Jerami,Warno Gabah,Dirman Bebek'},
   {id:'camar',lap:'pantai',name:'Camar Laut',code:'CML',a:'#27b3dd',b:'#ffffff',shorts:'#16324f',style:'selempang',gk:'#f0a020',spon:'IKAN ASIN BU SITI',f:'Tendangan kilat',club:1,rtg:73,lv:.55,rule:1,time:1,uang:400,xp:120,
    tempat:'Lapangan pinggir pantai',ket:'Nelayan yang larinya kencang. Jangan biarkan mereka lolos di sisi samping.',gaya:[0,-3,8,2,-2],g:{tackle:.95,slide:.8,hit:.8,need:.15,through:.45,lob:.1,cross:.6,run:7},
-   s:'Baco:Mercusuar,Lamu:Jangkar Tua,Sangkala:Batu Karang,Ruslan:Ombak Pecah,Nurdin:Dayung,Fikar:Kompas,Hasan:Layar Robek,Bahar:Angin Barat,Sahrul:Ikan Layar,Ilham:Lumba-lumba,Yusri:Umpan Pancing,Rahman:Perahu Karam,Anto:Jala Ikan,Mansur:Elang Laut'},
+   s:'Baco Mercusuar,Lamu Jangkar,Sangkala Cumi,Ruslan Kapal,Nurdin Dayung,Fikar Kompas,Hasan Layar,Bahar Garam,Sahrul Ikan,Ilham Kerang,Yusri Pancing,Rahman Perahu,Anto Jala,Mansur Dermaga'},
   {id:'rimba',lap:'hutan',name:'Rimba Jati',code:'RBJ',a:'#7a4522',b:'#ffb52e',shorts:'#3a2415',style:'polos',gk:'#3f8f5a',spon:'MEBEL JATI',f:'Seruduk banteng',club:0,rtg:75,lv:.8,rule:0,time:0,uang:500,xp:140,tmp:20,gelut:.4,
    tempat:'Lapangan tengah hutan',ket:'Para penebang kayu yang main keras. Di sini tidak ada wasit yang mau datang.',gaya:[-2,2,-2,4,-3],g:{tackle:1.1,slide:1.35,hit:1.3,need:0,through:.2,lob:.35,cross:.6,run:10},
-   s:'Broto:Pohon Beringin,Gondo:Gergaji Mesin,Sardi:Kapak Tua,Maryono:Gelondongan,Untung:Akar Tunggang,Bowo:Kabut Pagi,Gatot:Babi Hutan,Ngatno:Rotan,Jarwo:Macan Dahan,Suro:Kapak Dua,Kuncung:Monyet Lompat,Tugi:Kayu Bakar,Wisnu:Lebah Hutan,Pardi:Ular Sanca'},
+   s:'Broto Kayu,Gondo Gergaji,Sardi Kapak,Maryono Truk,Untung Arang,Bowo Madu,Gatot Mebel,Ngatno Rotan,Jarwo Ukir,Suro Golok,Kuncung Getah,Tugi Pasak,Wisnu Lebah,Pardi Jamur'},
   {id:'alumni',lap:'sekolah',name:'Alumni SD Inpres',code:'ASI',a:'#ffffff',b:'#d8232a',shorts:'#d8232a',style:'polos',gk:'#7a4ab0',spon:'KOPERASI SEKOLAH',f:'Sandal melayang',club:2,rtg:77,lv:1,rule:1,time:1,uang:600,xp:160,
    tempat:'Lapangan tanah sekolah',ket:'Guru dan alumni yang hafal lapangannya. Operan pendeknya rapi dan jarang salah.',gaya:[1,2,-3,0,8],g:{tackle:1.05,slide:.7,hit:.7,need:.2,through:.55,lob:.1,cross:.5,run:10},
-   s:'Dibyo:Penjaga Sekolah,Hartono:Guru Olahraga,Suryadi:Papan Tulis,Edi:Penggaris Kayu,Mulyono:Kepala Sekolah,Rudi:Cerdas Cermat,Anwar:Guru Matematika,Hendra:Ketua Kelas,Teguh:Bel Pulang,Iwan:Kapur Terbang,Bayu:Anak Bolos,Budiman:Tukang Kebun,Fajar:Anak Pramuka,Reza:Murid Pindahan'},
+   s:'Dibyo Satpam,Hartono Olahraga,Suryadi Kapur,Edi Kantin,Mulyono Kepsek,Rudi Biologi,Anwar Fisika,Hendra Komputer,Teguh Bel,Iwan Fotokopi,Bayu Perpus,Budiman Kebun,Fajar Pramuka,Reza Les'},
   {id:'kamboja',lap:'kubur',name:'Kamboja Putih',code:'KBP',a:'#43307a',b:'#efeaff',shorts:'#1d1633',style:'garis',gk:'#c9c4d8',spon:'KEMBANG TUJUH RUPA',f:'Sandal melayang',club:2,rtg:79,lv:1.15,rule:0,time:2,uang:700,xp:180,kiper:4,
    tempat:'Lapangan di antara kuburan',ket:'Selalu main malam. Kipernya konon belum pernah kebobolan di malam Jumat.',gaya:[0,3,0,0,3],g:{tackle:1.1,slide:1.1,hit:1.1,need:.1,through:.4,lob:.2,cross:.55,run:9},
-   s:'Karso:Juru Kunci,Samin:Batu Nisan,Bejan:Pagar Bambu,Wagito:Tanah Merah,Jumadi:Malam Jumat,Kliwon:Burung Hantu,Pahing:Asap Dupa,Legowo:Lampu Teplok,Sasmito:Bayangan,Joyo:Angin Dingin,Ponco:Kunang-kunang,Darto:Pohon Kamboja,Semin:Lonceng Tua,Walu:Kelelawar'},
+   s:'Karso Kubur,Samin Nisan,Bejan Pagar,Wagito Gali,Jumadi Dupa,Kliwon Dukun,Pahing Kemenyan,Legowo Lampu,Sasmito Keranda,Joyo Kembang,Ponco Lilin,Darto Peti,Semin Lonceng,Walu Tikar'},
   {id:'garuda',lap:'standar',name:'Garuda Sakti',code:'GRS',a:'#1c1a22',b:'#ffd21f',shorts:'#1c1a22',style:'selempang',gk:'#c2262e',spon:'JUARA BERTAHAN',f:'Tendangan kilat',club:1,rtg:84,lv:1.6,rule:1,time:2,uang:1000,xp:240,
    tempat:'Lapangan standar kecamatan',ket:'Juara bertahan lima tahun. Semua pemainnya jago, dan Rangga adalah Raja Tarkam yang sekarang.',gaya:[2,0,2,0,2],g:{tackle:1.2,slide:1,hit:.9,need:.12,through:.5,lob:.18,cross:.6,run:8},
-   s:'Arya:Tembok Istana,Bima:Gada Besi,Satria:Perisai Baja,Panji:Panglima,Wira:Pengawal,Damar:Api Abadi,Galih:Otak Tim,Cakra:Roda Berputar,Rangga:Raja Tarkam,Guntur:Halilintar,Elang:Sayap Emas,Bagas:Tombak,Surya:Matahari Siang,Yudha:Prajurit'}
+   s:'Arya Hakim,Bima Besi,Satria Polisi,Panji Kapten,Wira Pengawal,Damar Damkar,Galih Arsitek,Cakra Masinis,Rangga Juragan,Guntur Listrik,Elang Pilot,Bagas Atlet,Surya Dokter,Yudha Tentara'}
 ];
 const tims=LAWAN.map(o=>{const sel=SEL.map((x,i)=>i?x-(o.kiper||0)/10:x+(o.kiper||0)),squad=o.s.split(',').map((t,i)=>jadi(dasar(o.id+i,i,t,o),Math.round(o.rtg+sel[i]),i)),t={...o,squad,perk:{...KOSONG,f:o.f},cap:8};delete t.s;t.rtg=rata(squad);return t});
 // ---------- tim sendiri ----------
 const JERSEY=[['#e3202c','#ffffff','#ffffff','polos'],['#1f63e0','#ffffff','#1f63e0','garis'],['#ffd21f','#1b1a26','#1b1a26','selempang'],['#1d8f4e','#ffffff','#ffffff','garis'],['#ff7a1f','#1b1a26','#1b1a26','polos'],['#8a35c9','#ffd21f','#ffffff','selempang'],['#ffffff','#e3202c','#1b1a26','selempang'],['#1b1a26','#ff4f8b','#1b1a26','garis']]
   .map(([a,b,shorts,style])=>({a,b,shorts,style,gk:a==='#1d8f4e'||a==='#ffd21f'?'#e2622b':'#1fa77a'}));
-const AWAL='Ipul:Penjaga Warung,Dodo:Hansip,Kodir:Tukang Las,Mail:Kuli Panggul,Usro:Palang Pintu,Encep:Tukang Bakso,Ohim:Kurir Paket,Juki:Tukang Ojek,Robi:Anak Kos,Asmat:Tukang Parkir,Tatang:Layangan Putus,Pandi:Tukang Galon,Nanang:Montir,Acil:Bocah Warnet'.split(',');
+const AWAL='Ipul Warung,Dodo Hansip,Kodir Ojek,Mail Kuli,Usro Satpam,Encep Bakso,Ohim Kurir,Juki Las,Robi Pulsa,Asmat Parkir,Tatang Cukur,Pandi Galon,Nanang Montir,Acil Warnet'.split(',');
 const DATA={};AWAL.forEach((t,i)=>DATA['a'+i]=dasar('a'+i,i,t));
 // ---------- bursa pemain ----------
-// kunci:nama:julukan:posisi:rating:tipe:muncul setelah berapa lawan dikalahkan:keterangan. Semua tokohnya rekaan.
+// nama:posisi:rating:tipe:muncul setelah berapa lawan dikalahkan:keterangan. Semua tokohnya rekaan.
 const TIPE={P:'Pensiunan',B:'Bintang tarkam',T:'Pemain top',S:'Serabutan'};
 // Pensiunan: pelan dan cepat lelah, tapi tekniknya tinggi
 const GAYA={P:[2,2,-12,-10,14],B:[2,0,1,1,1],T:[3,0,3,2,2],S:[-1,0,3,4,-4]};
-const BURSA=`Mukidi:Pos Ronda:K:75:P:0:Kiper tua yang hafal arah tendangan orang sekampung.
-Bonar:Karung Beras:B:75:S:0:Kuli pasar yang sedang cari sampingan.
-Darsono:Kopi Tubruk:T:76:P:0:Umurnya 52. Larinya pelan, umpannya masih ajaib.
-Gilang:Bolos Les:D:75:S:0:Anak SMA yang main bola tiap jam les.
-Poltak:Suara Toa:D:78:B:0:Dibayar tiap minggu oleh kampung yang berbeda.
-Sobri:Palu Godam:B:77:P:1:Dulu ditakuti sekabupaten. Sekarang ditakuti cucunya.
-Yohan:Tiang Listrik:B:78:B:1:Tingginya hampir dua meter dan jarang kalah lompat.
-Wayan:Layang-layang:T:78:B:1:Bola di kakinya susah ditebak mau ke mana.
-Kelik:Knalpot Racing:D:77:S:1:Kurir kilat yang tidak pernah kelihatan capek.
-Hamid:Jaring Rapat:K:79:B:2:Belum pernah kebobolan dari jarak jauh musim ini.
-Togar:Pintu Besi:B:80:B:2:Kalau dia sudah pasang badan, lawan pilih memutar.
-Ridho:Petasan:D:80:B:2:Meledak di sepuluh menit pertama, lalu minta minum.
-Beni:Sepatu Emas:D:79:P:3:Pencetak gol terbanyak kecamatan, dua puluh tahun lalu.
-Lukas:Benteng Batu:B:81:B:3:Tidak banyak bicara. Tekelnya yang bicara.
-Nyoman:Kompas Hidup:T:81:B:3:Selalu tahu teman mana yang sedang kosong.
-Soleh:Tangan Dewa:K:83:T:4:Pernah menahan tiga penalti dalam satu sore.
-Syamsul:Dirigen:T:83:T:4:Mengatur tempo laga seperti memimpin orkes.
-Marten:Badai Timur:D:83:T:4:Sekali lari, dua bek tertinggal di belakang.
-Johan:Raja Bek:B:84:T:5:Bek termahal di tarkam sekabupaten.
-Arman:Profesor:T:85:T:5:Mantan pemain liga yang pulang kampung.
-Rendra:Meriam Kembar:D:87:T:5:Penyerang paling mahal di bursa. Kaki kiri dan kanannya sama kerasnya.`.split('\n').map((l,i)=>{const[name,jul,p,r,tp,buka,ket]=l.split(':'),k='b'+i,id={K:0,B:1,T:5,D:8}[p],d=dasar(k,id,name+':'+jul,{gaya:GAYA[tp]});d.num=20+i;if(tp==='P')d.look=d.look[0]+'6'+d.look.slice(2);Object.assign(d,{r:+r,tipe:TIPE[tp],buka:+buka,ket});DATA[k]=d;return d});
+const BURSA=`Mukidi Ronda:K:75:P:0:Kiper tua yang hafal arah tendangan orang sekampung.
+Bonar Beras:B:75:S:0:Kuli pasar yang sedang cari sampingan.
+Darsono Kopi:T:76:P:0:Umurnya 52. Larinya pelan, umpannya masih ajaib.
+Gilang Les:D:75:S:0:Anak SMA yang main bola tiap jam les.
+Poltak Toa:D:78:B:0:Dibayar tiap minggu oleh kampung yang berbeda.
+Sobri Palu:B:77:P:1:Dulu ditakuti sekabupaten. Sekarang ditakuti cucunya.
+Yohan Antena:B:78:B:1:Tingginya hampir dua meter dan jarang kalah lompat.
+Wayan Layangan:T:78:B:1:Bola di kakinya susah ditebak mau ke mana.
+Kelik Kurir:D:77:S:1:Kurir kilat yang tidak pernah kelihatan capek.
+Hamid Jaring:K:79:B:2:Belum pernah kebobolan dari jarak jauh musim ini.
+Togar Teralis:B:80:B:2:Kalau dia sudah pasang badan, lawan pilih memutar.
+Ridho Petasan:D:80:B:2:Meledak di sepuluh menit pertama, lalu minta minum.
+Beni Sepatu:D:79:P:3:Pencetak gol terbanyak kecamatan, dua puluh tahun lalu.
+Lukas Batu:B:81:B:3:Tidak banyak bicara. Tekelnya yang bicara.
+Nyoman Peta:T:81:B:3:Selalu tahu teman mana yang sedang kosong.
+Soleh Tambal:K:83:T:4:Pernah menahan tiga penalti dalam satu sore.
+Syamsul Orkes:T:83:T:4:Mengatur tempo laga seperti memimpin orkes.
+Marten Ojek:D:83:T:4:Sekali lari, dua bek tertinggal di belakang.
+Johan Besi:B:84:T:5:Bek termahal di tarkam sekabupaten.
+Arman Dosen:T:85:T:5:Mantan pemain liga yang pulang kampung.
+Rendra Genset:D:87:T:5:Penyerang paling mahal di bursa. Kaki kiri dan kanannya sama kerasnya.`.split('\n').map((l,i)=>{const[name,p,r,tp,buka,ket]=l.split(':'),k='b'+i,id={K:0,B:1,T:5,D:8}[p],d=dasar(k,id,name,{gaya:GAYA[tp]});d.num=20+i;if(tp==='P')d.look=d.look[0]+'6'+d.look.slice(2);Object.assign(d,{r:+r,tipe:TIPE[tp],buka:+buka,ket});DATA[k]=d;return d});
 // Seberapa terasa selisih rating di lapangan (lihat who() di match.js)
 const BEDA=1.6,SEWA=3,harga=r=>Math.round((r-68)**2*6.5/50)*50,ongkos=r=>Math.max(50,Math.round(harga(r)/40)*10);
 const RAWAL=[71,70,68,72,69,71,69,70,73,68,69,66,65,67],MAKS=80,NMAKS=16;
