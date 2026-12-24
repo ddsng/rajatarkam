@@ -458,6 +458,7 @@ class Match{
     const m=hyp(a.x,a.z),h=m>.25?Math.atan2(a.z,a.x):p.h,d=this.dir[p.team];p.buf=null;
     const typ=this.phase==='set'?this.setp.type:'';
     if(typ==='penalty'&&this.human[p.team]){if(a.k!=='shoot')return;return this.shoot(p,a.pw,m>.2?clamp(this.sisi(a,d)*1.15,-1,1):rnd(-.3,.3),a.fin)}
+    if(a.k!=='pass'&&this.kakiKiper(p))return this.jauh(p,a.k==='lob'?.3:a.pw,a.x,a.z);
     if(a.k==='shoot'&&typ!=='goalkick'&&typ!=='throw'&&typ!=='kickoff')return this.shoot(p,a.pw,m>.2?clamp(a.z*1.15,-1,1):rnd(-.3,.3),a.fin);
     if(a.k==='lob'&&this.canCross(p,h)&&this.cross(p,a.pw))return;
     const lob=a.k==='lob',want=typ==='throw'?9:lob?24:12;let best=null,bs=1e9;
@@ -467,6 +468,20 @@ class Match{
     if(typ==='kickoff')return this.passTo(p,this.near(p.team,p.x,p.z,p)||this.gkOf(p.team),'pass');
     const l=typ==='throw'?Math.min(14,want):want;this.kickTo(p,p.x+Math.cos(h)*l,p.z+Math.sin(h)*l,a.k==='lob');
   }
+  // Goal kick, atau kiper yang sedang memegang bola: Shoot menjadi tendangan jauh
+  kakiKiper(p){return this.phase==='set'?this.setp.type==='goalkick'&&this.setp.tk===p:p.gk&&this.b.owner===p&&!!(p.caught||p.hold)}
+  // Makin lama tombol ditahan makin jauh, sampai melewati tengah lapangan. Stik menentukan arah, dan teman terdekat dari titik jatuhnya mengejar bola.
+  jauh(p,pw,ax=0,az=0){
+    p.hold=0;p.caught=false;
+    if(this.wind(p,()=>this.jauh(p,pw,ax,az),.16,Math.atan2(az,this.dir[p.team]*Math.max(.45,ax*this.dir[p.team])),.6+pw*.4))return;
+    const d=this.dir[p.team],b=this.b,h=clamp(Math.atan2(az,Math.max(.45,ax*d)),-1,1)*(hyp(ax,az)>.25?1:0),D=this.L*(.2+.4*pw),T=this.lama(D);
+    let x=clamp(b.x+Math.cos(h)*D*d,-this.hx+4,this.hx-4),z=clamp(b.z+Math.sin(h)*D,-this.hz+3,this.hz-3),q=null,s=1e9;
+    for(const m of this.mates(p.team)){if(m===p||m.gk||m.ko||m.nanti)continue;const e=hyp(m.x+m.vx*T*.6-x,m.z+m.vz*T*.6-z);if(e<s){s=e;q=m}}
+    if(q&&s<13){x+=(q.x+q.vx*T*.6-x)*.6;z+=(q.z+q.vz*T*.6-z)*.6}
+    this.st[p.team].pass++;this.kickTo(p,x,z,true);if(q){b.recv=q;b.recvT=this.time;b.passBy=p;if(this.human[p.team])this.ctrl[p.team]=q}
+    if(!b.owner){const t=(b.vy+Math.sqrt(b.vy*b.vy+2*G*Math.max(0,b.y-R)))/G;this.emit('jatuh',{x:b.x+b.vx*t,z:b.z+b.vz*t,T:t,p})}}
+  // Lama bola lambung melayang untuk jarak d
+  lama(d){return clamp(.5+d*.028,.65,2.5)}
   // ---------- tendangan ----------
   // Ancang-ancang singkat sebelum bola lepas, supaya kaki benar-benar terayun ke bola. Batal kalau bola keburu direbut.
   wind(p,fn,d,a,pw){
@@ -484,7 +499,7 @@ class Match{
     if(this.wind(p,()=>this.kickTo(p,x,z,lob,vend),lob?.13:.09,Math.atan2(z-p.z,x-p.x),lob?.7:.3))return;
     const b=this.b,thr=this.release(p,b.y>1.2&&!p.gk&&this.phase==='play'?'header':'kick'),e=(1.05-p.tek)*(p.sk.umpan?.45:1)*(this.pk(p,'alir')?.6:1)*(1.5-.5*p.hp/100)*(this.human[p.team]?.45:this.lv.err*.8)*.22;
     const dx=x-b.x,dz=z-b.z,d=Math.max(1,hyp(dx,dz)),a=Math.atan2(dz,dx)+rnd(-e,e)*.5;p.h=a;
-    let v,vy;if(lob){const T=clamp(.5+d*.028,.65,1.65);v=d/T;vy=(G*T)/2-(b.y-R)/T}
+    let v,vy;if(lob){const T=this.lama(d);v=d/T;vy=(G*T)/2-(b.y-R)/T}
     else if(thr){const T=clamp(d/13,.35,1);v=d/T;vy=(G*T)/2-1.6/T}
     else{v=this.launch(d,vend).v;vy=v>15?rnd(.3,1):0}
     b.vx=Math.cos(a)*v;b.vz=Math.sin(a)*v;b.vy=vy;p.kp=lob?Math.max(p.kp||0,.62):clamp(v/42,.1,.41);this.emit('kick',{v,x:b.x,z:b.z,t:p.team});return d/v;
@@ -493,7 +508,7 @@ class Match{
     if(this.wind(p,()=>this.passTo(p,q,k,pw),k==='lob'?.13:.09,Math.atan2(q.z-p.z,q.x-p.x),k==='lob'?.62:.2+hyp(q.x-p.x,q.z-p.z)*.008))return;
     const b=this.b,d=this.dir[p.team];let x=q.x,z=q.z;
     const ve=k==='through'?5.5+pw*2.5:8.5+pw*4;// Bola diarahkan ke titik temu: tempat penerima berada saat bola tiba, bukan tempatnya sekarang
-    for(let i=0;i<3;i++){const e=Math.max(1,hyp(x-b.x,z-b.z)),T=k==='lob'?clamp(.5+e*.028,.65,1.65):this.launch(e,ve).T;const w=this.human[p.team]?.95:.65;x=q.x+q.vx*T*w;z=q.z+q.vz*T*w}
+    for(let i=0;i<3;i++){const e=Math.max(1,hyp(x-b.x,z-b.z)),T=k==='lob'?this.lama(e):this.launch(e,ve).T;const w=this.human[p.team]?.95:.65;x=q.x+q.vx*T*w;z=q.z+q.vz*T*w}
     if(k==='through'){x+=d*(3.5+pw*6);z*=.96}
     x=clamp(x,-this.hx+1,this.hx-1);z=clamp(z,-this.hz+1,this.hz-1);
     this.st[p.team].pass++;this.kickTo(p,x,z,k==='lob',ve);

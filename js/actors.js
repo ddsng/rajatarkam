@@ -39,6 +39,8 @@ TK.Actors=class{
     this.ball=new T.Mesh(new T.SphereGeometry(.135,24,16),new T.MeshToonMaterial({map:ballTex(),gradientMap:TK.grad,emissive:'#2a2a28'}));this.ball.castShadow=true;this.bg=new T.Group();this.bg.add(this.ball);const bo=new T.Mesh(this.ball.geometry,ink);bo.userData.ink=1;this.bg.add(bo);scene.add(this.bg);
     const ring=(col)=>{const g=new T.Group(),m=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.95,depthWrite:false}),r=new T.Mesh(new T.RingGeometry(.52,.64,28),m);r.rotation.x=-Math.PI/2;r.position.y=.035;const c=new T.Mesh(new T.ConeGeometry(.15,.26,4),new T.MeshBasicMaterial({color:col}));c.rotation.x=Math.PI;g.add(r,c);g.userData.c=c;const ar=new T.Mesh(new T.ConeGeometry(.16,.34,3),m);ar.rotation.z=-Math.PI/2;ar.position.set(.9,.04,0);ar.scale.z=.1;g.add(ar);scene.add(g);return g};
     this.mark=[ring('#ff2f46'),ring('#23b7ff')];
+    // Penanda titik jatuh goal kick: titik di tengah dan lingkaran yang mengecil sampai bola tiba
+    this.jt=new T.Group();{const m=new T.MeshBasicMaterial({color:'#ffd21f',transparent:true,opacity:.95,depthWrite:false});for(const g of[new T.RingGeometry(.84,1,36),new T.CircleGeometry(.55,24)]){const q=new T.Mesh(g,m);q.rotation.x=-Math.PI/2;q.position.y=.05;this.jt.add(q)}}this.jt.visible=false;scene.add(this.jt);
     this.N=150;const g=new T.BufferGeometry();this.dp=new Float32Array(this.N*3).fill(-50);g.setAttribute('position',new T.BufferAttribute(this.dp,3));this.dust=new T.Points(g,new T.PointsMaterial({size:.26,transparent:true,opacity:.75}));this.dust.frustumCulled=false;scene.add(this.dust);this.dv=[...Array(this.N)].map(()=>[0,0,0,0]);this.di=0;this.fxInit()}
   build(m,kits,dust){
     if(this.g){this.s.remove(this.g);for(const q of[...this.men,...this.fans,this.ref,...this.medic])q&&q.dispose()}
@@ -163,6 +165,7 @@ TK.Actors=class{
     this.pb=v.b;const o=this.o;let i=0;this.tq=this.tq.filter(q=>(q.t-=dt)>0);for(const q of this.tq){const k=q.t/q.d;q.y+=q.vy*dt;o.position.set(q.x,q.y,q.z);o.rotation.set(0,-q.a,0);o.scale.set(q.l,q.h*k,.06*k+.01);o.updateMatrix();this.tr.setMatrixAt(i,o.matrix);this.tr.setColorAt(i++,this.tc.set(q.c).multiplyScalar(k))}
     this.tr.count=i;this.tr.visible=i>0;this.tr.instanceMatrix.needsUpdate=true;this.tr.instanceColor.needsUpdate=true}
   streak(p){const q=this.sp[this.si=(this.si+1)%70],a=Math.atan2(p.vz,p.vx),b=Math.random()-.5;q.t=q.d=.26;q.l=.9+(p.sp-7)*.45;q.a=a;q.x=p.x-Math.cos(a)*.7-Math.sin(a)*b*1.1;q.z=p.z-Math.sin(a)*.7+Math.cos(a)*b*1.1;q.y=.25+Math.random()*1.6}
+  jatuh(j,u=0){this.jt.visible=!!j;if(j){this.jt.position.set(j.x,0,j.z);this.jt.children[0].scale.setScalar(1+2.4*(1-Math.min(1,u)))}}
   ring(x,y,z,size=1.6,flat=true,color='#ffffff'){const m=this.rg[this.ri=(this.ri+1)%4];m.visible=true;m.position.set(x,y,z);m.rotation.set(flat?-Math.PI/2:0,0,0);m.material.color.set(color);m.userData={t:0,size}}
   stars(p,time){for(let i=0;i<4&&this.sn<30;i++){const a=time*5+i*1.571,h=Math.min(1,p.t/.3),o=this.o;o.position.set(p.x+Math.cos(p.h)*-.9*h+Math.cos(a)*.45,.85+Math.sin(time*7+i)*.07,p.z+Math.sin(p.h)*-.9*h+Math.sin(a)*.45);o.rotation.set(a,a,0);o.scale.setScalar(1);o.updateMatrix();this.st.setMatrixAt(this.sn++,o.matrix)}}
   fx(v,dt){const o=this.o;let i=0;

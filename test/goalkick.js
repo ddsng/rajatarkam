@@ -1,0 +1,13 @@
+// node test/goalkick.js : goal kick jauh, sesuai lama tombol dan arah stik
+globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path');const R=path.join(__dirname,'../js');for(const f of['config','tactics','match'])vm.runInThisContext(fs.readFileSync(path.join(R,f+'.js'),'utf8'),f);
+const ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x)};
+const mk=s=>{const n=TK.SIZES[s].n;return new TK.Match({size:TK.SIZES[s],surface:TK.surface(TK.SIZES[s]),teams:[TK.TEAMS[0],TK.TEAMS[1]],lineups:[0,1].map(t=>TK.tac.preset(TK.TEAMS[t],n,'imbang')),minutes:4,rule:1,level:TK.LEVELS[1],humans:[true,false],emit:()=>{}})};
+const tombol=()=>{const I={x:0,z:0,sprint:false};for(const k of['pass','shoot','lob','through','punch','jump'])I[k]={held:false,pressed:false,released:false};return I};
+// Jarak dari tempat menendang sampai bola pertama kali menyentuh tanah atau pemain
+const tes=(k,tahan,x=0,z=0,tangan=false)=>{const m=mk(3);m.phase='play';m.b.owner=null;const I=tombol();if(tangan){const g=m.gkOf(0);g.x=-m.hx+4;g.z=0;g.st='run';m.own(g);g.caught=true;g.hold=.01;m.b.x=g.x;m.b.z=0}else{m.restart('goalkick',0,-m.hx+5.5,3);let i=0;while(m.phase==='dead'&&i++<900)m.step(1/60,[I,null]);for(i=0;i<20;i++)m.step(1/60,[I,null])}
+ I.x=x;I.z=z;const x0=m.b.x,z0=m.b.z;for(let i=0;i<400;i++){I[k].pressed=i===0;I[k].held=i<tahan;m.step(1/60,[I,null]);if(m.b.last&&m.b.last.gk&&!m.b.owner&&m.phase==='play')break}
+ let t=0,y=0;const pilih=m.ctrl[0],tuju=!!m.b.recv;while(!m.b.owner&&(m.b.y>.2||t<.2)&&t<4){m.step(1/60,[tombol(),null]);t+=1/60;y=Math.max(y,m.b.y)}return{d:Math.hypot(m.b.x-x0,m.b.z-z0),dz:m.b.z-z0,y,t,gk:pilih.gk||!tuju,luar:Math.abs(m.b.z)>m.hz}};
+const rata=(n,...a)=>{const A=Array.from({length:n},()=>tes(...a));return{d:A.reduce((s,q)=>s+q.d,0)/n,dz:A.reduce((s,q)=>s+q.dz,0)/n,y:Math.max(...A.map(q=>q.y)),gk:A.filter(q=>q.gk).length,luar:A.filter(q=>q.luar).length,min:Math.min(...A.map(q=>q.d))}};
+const p=rata(20,'shoot',3),s=rata(20,'shoot',15),j=rata(20,'shoot',40),l=rata(20,'lob',2),o=rata(20,'pass',2),A=rata(20,'shoot',40,0,-1),B=rata(20,'shoot',40,0,1),t=rata(20,'shoot',40,0,0,true),f=q=>q.d.toFixed(0)+' m';
+ok('tahan penuh: melewati tengah lapangan',j.d>58&&j.min>45,`${f(j)}, terpendek ${j.min.toFixed(0)} m, tinggi ${j.y.toFixed(1)} m`);ok('makin lama ditahan makin jauh',p.d+10<s.d&&s.d+10<j.d,`${f(p)}, ${f(s)}, ${f(j)}`);ok('Lob jarak sedang, Pass pendek',l.d>o.d&&l.d>24&&l.d<j.d,`${f(l)}, ${f(o)}`);
+ok('stik membelokkan arah',A.dz<-15&&B.dz>10,`${A.dz.toFixed(0)}, ${B.dz.toFixed(0)}`);ok('tidak keluar lapangan',!(j.luar+A.luar+B.luar));ok('kendali pindah ke pemain yang mengejar bola',!(j.gk+l.gk+t.gk));ok('kiper yang memegang bola juga bisa menendang jauh',t.d>50,f(t));
