@@ -31,7 +31,7 @@ class Fight{
     const live=this.phase==='fight';if(live){this.clock-=dt;if(this.clock<=0)this.finish(a.hp/a.max===b.hp/b.max?(rnd()<.5?0:1):a.hp/a.max>b.hp/b.max?0:1,true)}
     this.flip=!this.flip;const ord=this.flip?[a,b]:[b,a];
     for(const f of ord){const o=this.f[1-f.t];f.tm+=dt;f.safe-=dt;f.red+=(f.hp-f.red)*Math.min(1,dt*2.2);if(f.st!=='block')f.guard=Math.min(100,f.guard+13*dt);
-      this.control(f,o,live?(inp[f.t]||this.brain(f,o,dt)):null,dt);this.body(f,o,dt)}
+      f.orang=!!inp[f.t];this.control(f,o,live?(inp[f.t]||this.brain(f,o,dt)):null,dt);this.body(f,o,dt)}
     const d=b.x-a.x,ad=Math.abs(d);if(ad<.85&&Math.abs(a.y-b.y)<1.3&&a.st!=='down'&&b.st!=='down'){const s=Math.sign(d)||1,k=(.85-ad)/2;a.x-=s*k;b.x+=s*k}
     for(const f of this.f)f.x=C(f.x,-WALL,WALL);
     if(live){for(const f of ord)this.strike(f,this.f[1-f.t]);this.fly(dt)}
@@ -80,7 +80,7 @@ class Fight{
     if(m.ulti)this.emit('ulti',{f,o});const wall=Math.abs(o.x)>WALL-.3;if(wall)f.vx-=dir*m.push*.8;
     if(guard){o.guard-=m.dmg*2.1;o.hp=Math.max(1,o.hp-m.dmg*.16);o.en=Math.min(100,o.en+4);f.en=Math.min(100,f.en+3);o.vx=dir*m.push*.9;
       if(o.guard<=0){o.guard=60;this.to(o,'stag',1);this.emit('break',{o})}else this.to(o,'bk',.2+m.dmg*.008);this.stop=.035;this.emit('hit',{f,o,m,guard:true});return}
-    f.combo++;this.hits[f.t]++;const heavy=m.dmg>10,dm=m.dmg*(.82+.32*f.p.fis)*Math.max(.35,Math.pow(.87,f.combo-1))*(o.st==='stag'?1.15:1);o.hp=Math.max(0,o.hp-dm);f.en=Math.min(100,f.en+(m.cost?0:m.dmg*1.6));o.en=Math.min(100,o.en+m.dmg*.9);o.vx=dir*m.push;o.buf=null;
+    f.combo++;this.hits[f.t]++;const heavy=m.dmg>10,dm=m.dmg*(.82+.32*f.p.fis)*Math.max(.35,Math.pow(.87,f.combo-1))*(o.st==='stag'?1.15:1)*(o.orang&&!f.orang?[.75,.88,.92][this.lv]:1);o.hp=Math.max(0,o.hp-dm);f.en=Math.min(100,f.en+(m.cost?0:m.dmg*1.6));o.en=Math.min(100,o.en+m.dmg*.9);o.vx=dir*m.push;o.buf=null;
     if(m.kd||o.y>0||o.hp<=0||f.combo>=6){this.to(o,'down',.75);o.vy=m.vy||(o.y>0?3.5:3);o.y=Math.max(o.y,.01)}else{this.to(o,'hit',m.stun);o.lo=!!m.low}
     this.stop=heavy?.1:.05;this.emit('hit',{f,o,m,heavy,combo:f.combo});if(o.hp<=0)this.finish(f.t,false)}
   finish(t,time){if(this.phase!=='fight')return;this.phase='ko';this.pt=0;this.winSide=t;const w=this.f[t],l=this.f[1-t];if(time){l.hp=0;this.to(l,'down',.8);l.vy=2;l.y=.01}this.stop=time?0:.28;this.emit('ko',{w,l,time})}
@@ -88,15 +88,17 @@ class Fight{
     if(s.i>=s.list.length){this.phase='done';this.to(w,'win');this.emit('done',{t,left:this.sides[t].list.length-this.sides[t].i});return}
     w.red=w.hp;this.enter(1-t);this.start()}
   // ---------- lawan komputer ----------
+  // telat: detik sebelum serangan lawan disadari. giat: peluang bertindak setiap kali berpikir; sisanya diam, jadi ada celah untuk diserang.
   brain(f,o,dt){
-    const q=f.ai,L=[.42,.64,.84][this.lv],I=f.I||(f.I={x:0,z:0,sprint:false,...Object.fromEntries(['pass','shoot','lob','through'].map(k=>[k,{pressed:false}]))});
+    const q=f.ai,L=[.24,.42,.7][this.lv],telat=[.3,.2,.1][this.lv],giat=[.58,.78,.92][this.lv],I=f.I||(f.I={x:0,z:0,sprint:false,...Object.fromEntries(['pass','shoot','lob','through'].map(k=>[k,{pressed:false}]))});
     for(const k of['pass','shoot','lob','through'])I[k].pressed=false;q.t-=dt;
     const d=Math.abs(o.x-f.x),press=(k,down)=>{I[k].pressed=true;I.z=down?1:0},th=o.st==='atk'&&o.tm<MV[o.mv].s+MV[o.mv].a&&d<MV[o.mv].rg+.7||this.shots.some(s=>s.t!==f.t&&Math.abs(s.x-f.x)<2.6);
-    if(th&&!q.seen){q.seen=true;if(this.free(f)&&rnd()<L*.8){q.blk=true;q.t=.3;const m=o.mv&&MV[o.mv];q.low=m&&m.low?rnd()<L:false;if(m&&m.over&&rnd()<L*.6){q.blk=false;press('pass',true);return I}}}if(!th)q.seen=false;
+    q.lihat=th?(q.lihat||0)+dt:0;if(th&&!q.seen&&q.lihat>telat){q.seen=true;if(this.free(f)&&rnd()<L*.8){q.blk=true;q.t=.3;const m=o.mv&&MV[o.mv];q.low=m&&m.low?rnd()<L:false;if(m&&m.over&&rnd()<L*.6){q.blk=false;press('pass',true);return I}}}if(!th)q.seen=false;
     if(f.st==='atk'&&f.done&&rnd()<L*dt*22){press(f.en>=100?'through':f.en>=40&&rnd()<.35?'lob':rnd()<.5?'pass':'shoot');return I}
-    if(q.t<=0){q.t=[.3,.2,.12][this.lv]*(.7+rnd()*.7);q.blk=false;q.low=false;const r=rnd();q.x=0;I.z=0;
+    if(q.t<=0){q.t=[.4,.27,.16][this.lv]*(.7+rnd()*.7);q.blk=false;q.low=false;const r=rnd();q.x=0;I.z=0;
       if(o.st==='down'||o.safe>0){q.x=d<2?-f.dir*(r<.4?1:0):r<.5?f.dir:0}
       else if(d>2.7){if(f.en>=100&&d<6&&r<.2+L*.2)press('through');else if(f.en>=40&&d<6&&r<.12+L*.1)press('lob');else if(r<.88)q.x=f.dir;else if(r<.93)I.z=-1}
+      else if(rnd()>giat)q.x=0;
       else if(d>1.6){if(r<.28)press('shoot');else if(r<.36){I.z=-1;q.x=f.dir}else if(r<.8)q.x=f.dir;else{q.x=-f.dir;q.t+=.1}}
       else if(o.y>.4&&r<L)press('pass',true);else if(f.en>=100&&r<.3)press('through');else if(r<.42)press('pass');else if(r<.62)press('shoot',rnd()<.35);else if(f.en>=40&&r<.7)press('lob');else if(r<.78)press('pass',true);else if(r<.93)q.x=-f.dir}
     if(f.y>.5&&f.vy<1&&d<1.9&&f.st!=='atk')I.shoot.pressed=true;

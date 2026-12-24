@@ -11,7 +11,10 @@ TK.SERU={
   kiper:[5,2,['kiper1','kiper2'],0],tepis:[5,2,['tepis1','kiper2'],0],lepas:[5,2,['lepas1'],0],tiang:[5,1,['tiang1','tiang2'],0],luput:[5,3,['luput1','luput2'],0],hujan:[5,5,['hujan1'],0],mulai:[5,5,['mulai1','mulai2'],0],
   // Kejadian besar
   naga:[6,.5,['naga'],0],pisang:[6,.5,['pisang'],0],lompat:[6,.5,['lompat'],0],tekel:[6,.5,['tekel'],0],pingsan:[7,3,['pingsan1','pingsan2'],.4],penalti:[7,2,['penalti1'],0],serbu:[7,4,['serbu1'],0],mbah:[8,.5,['mbah1','mbah2'],0],damai:[8,3,['damai1','damai2'],0],
-  goal:[9,1,['gol1','gol2','gol3'],0],og:[9,1,['og'],0],rusuh:[9,2,['rusuh1','rusuh1','rusuh2'],0],rusuhlagi:[9,2,['rusuh3'],0],bubar:[10,2,['bubar1'],0],jeda:[10,2,['jeda1'],0],menang:[10,2,['menang1'],0],seri:[10,2,['seri1'],0]};
+  goal:[9,1,['gol1','gol2','gol3'],0],og:[9,1,['og'],0],rusuh:[9,2,['rusuh1','rusuh1','rusuh2'],0],rusuhlagi:[9,2,['rusuh3'],0],bubar:[10,2,['bubar1'],0],jeda:[10,2,['jeda1'],0],menang:[10,2,['menang1'],0],seri:[10,2,['seri1'],0],
+  // Baku hantam
+  fisi:[0,6,['fisi1','fisi2','fisi3'],0],ftangkis:[1,5,['ftangkis1'],.3],ftelak:[2,1.6,['ftelak1','ftelak2','ftelak3'],0],fsapu:[2,4,['fsapu1'],0],fupper:[3,3,['fupper1'],0],fkombo:[3,4,['fkombo1','fkombo2'],0],fjebol:[4,3,['fjebol1'],0],foleng:[4,4,['foleng1'],.6],
+  rush:[5,1,['fbanteng'],0],flash:[5,1,['fkilat'],0],sandal:[5,1,['fsandal'],0],fmulai:[6,3,['fmulai1','fmulai2'],0],flanjut:[6,3,['flanjut1'],0],fganti:[6,3,['fganti1'],0],ulti:[7,1,['fulti1'],.4],fko:[9,1,['fko1','fko2'],.5],fwaktu:[9,1,['fwaktu1'],0],fakhir:[10,1,['fakhir1','fakhir2'],0]};
 TK.Komentar=class{
   // bunyi(kunci,nama) mengembalikan true kalau seruannya jadi diputar
   constructor(m,bunyi){this.m=m;this.bunyi=bunyi;this.sepi=0;this.tunggu=9;this.buka=0;this.tembak=null;this.kotak=0;this.bawa=null;this.bt=0;this.sudah={};this.akhirnya=''}
@@ -37,5 +40,17 @@ TK.Komentar=class{
     const c=m.clock,s=m.score,B=Math.abs(s[0]-s[1]);
     for(const[k,a]of[['akhir',80],['menit',87]])if(c>a&&c<90&&!this.sudah[k]&&this.sepi>1.5&&this.seru(k))this.sudah[k]=1;
     if(this.sepi>this.tunggu){const L=['isi','isi'];if(!B&&!s[0]&&c>20)L.push('kosong');if(!B&&s[0])L.push('sengit');if(B>2)L.push('jauh');const M=L.filter(k=>k==='isi'||k!==this.akhirnya),k=M[Math.floor(Math.random()*M.length)];if(this.seru(k))this.akhirnya=k;else this.tunggu+=3}}
+};
+// Komentator baku hantam. bunyi sama seperti di atas
+TK.KomentarDuel=class{
+  constructor(bunyi){this.bunyi=bunyi;this.sepi=0;this.tunggu=6;this.oleng=[0,0];this.n=1}
+  seru(k,p){const ok=!!this.bunyi(k,p&&p.name);if(ok){this.sepi=0;this.tunggu=5+Math.random()*4}return ok}
+  on(e,d){const s=(k,f)=>this.seru(k,f&&f.p),M=TK.MOVES;
+    if(e==='bout'){this.oleng=[0,0];this.n=d.n;if(d.n>1)s('fganti')}else if(e==='go'){if(this.n<2)s('fmulai');else if(Math.random()<.5)s('flanjut')}
+    else if(e==='special')s(d.m===M.ulti?'ulti':d.m===M.rush?'rush':d.m===M.flash?'flash':'sandal',d.f);
+    else if(e==='break')s('fjebol');
+    else if(e==='hit'){const o=d.o;if(o.hp<=0)return;if(d.guard)return s('ftangkis',o);if(!this.oleng[o.t]&&o.hp<o.max*.28&&s('foleng',o)){this.oleng[o.t]=1;return}if(d.combo>=3)s('fkombo');else if(d.m===M.upper)s('fupper');else if(d.m===M.sweep)s('fsapu');else if(d.heavy&&!d.m.cost)s('ftelak')}
+    else if(e==='ko')d.time?s('fwaktu'):s('fko',d.l);else if(e==='done')s('fakhir')}
+  step(dt,F){if(F.phase==='fight'&&(this.sepi+=dt)>this.tunggu&&!this.seru('fisi'))this.tunggu+=2}
 };
 }
