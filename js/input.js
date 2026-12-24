@@ -21,12 +21,12 @@ TK.input={
       if(held(p,14))ax=-1;if(held(p,15))ax=1;if(held(p,12))az=-1;if(held(p,13))az=1;if(ax||az){const l=Math.max(1,Math.hypot(ax,az));x=ax/l;z=az/l}for(const k in PAD)if(held(p,PAD[k]))b[k]=1;if(held(p,5))b.sprint=1;if(held(p,4))b.jump=1}
     o.x=x;o.z=z;o.sprint=!!b.sprint;for(const k of EDGE){const e=o[k],h=!!b[k];e.pressed=h&&!e.held;e.released=!h&&e.held;e.held=h}return o},
   clearEdges(o){for(const k of EDGE)o[k].pressed=o[k].released=false},
-  // Navigasi menu: daftar perintah yang baru ditekan
+  // Navigasi menu: daftar perintah yang baru ditekan. by = asal tiap perintah: -1 keyboard, 0 dan seterusnya urutan controller
   menu(time){
-    const r=[];const K={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'ok',Space:'ok',Escape:'back',KeyP:'start',KeyQ:'prev',KeyE:'next',KeyT:'news'};
-    for(const c of hit)if(K[c]){r.push(K[c]);this.seen='keyboard'}hit.clear();
-    for(const p of raw()){const a=p.axes,n={up:held(p,12)||a[1]<-.6,down:held(p,13)||a[1]>.6,left:held(p,14)||a[0]<-.6,right:held(p,15)||a[0]>.6,prev:held(p,4),next:held(p,5),ok:held(p,0),back:held(p,1),start:held(p,9),news:held(p,8)};
-      for(const k in n){const id=p.index+k,q=prev[id];if(n[k]){if(!q){prev[id]=time+.42;r.push(k);this.seen='pad'}else if(time>q&&/up|down|left|right/.test(k)){prev[id]=time+.12;r.push(k)}}else prev[id]=0}}
+    const r=[],by=this.by=[];const K={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'ok',Space:'ok',Escape:'back',KeyP:'start',KeyQ:'prev',KeyE:'next',KeyT:'news'};
+    for(const c of hit)if(K[c]){r.push(K[c]);by.push(-1);this.seen='keyboard'}hit.clear();
+    for(const[g,p]of raw().entries()){const a=p.axes,n={up:held(p,12)||a[1]<-.6,down:held(p,13)||a[1]>.6,left:held(p,14)||a[0]<-.6,right:held(p,15)||a[0]>.6,prev:held(p,4),next:held(p,5),ok:held(p,0),back:held(p,1),start:held(p,9),news:held(p,8)};
+      for(const k in n){const id=p.index+k,q=prev[id];if(n[k]){if(!q){prev[id]=time+.42;r.push(k);by.push(g);this.seen='pad'}else if(time>q&&/up|down|left|right/.test(k)){prev[id]=time+.12;r.push(k);by.push(g)}}else prev[id]=0}}
     return r},
   rumble(src,a,ms){for(const p of src.pads)try{const v=p.vibrationActuator;v&&v.playEffect&&v.playEffect('dual-rumble',{duration:ms,strongMagnitude:a,weakMagnitude:a*.7}).catch(()=>{})}catch{}}
 };

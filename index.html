@@ -2,18 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Tarkam FC</title>
-<meta name="claude:search" content="Game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, flying kick, dengan gerak pemain halus. Pemain bisa cedera, penonton bisa turun saat rusuh, dan laga yang terlalu kasar lanjut ke baku hantam. Tiga kampung bertetangga dengan 14 pemain berciri khas, keunggulan tim sendiri, jurus yang jatuh di lapangan, dan pilihan formasi. Cuaca acak. Main 4 atau 5 orang street ball dalam kurungan, 7 atau 11 orang di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
+<title>Raja Tarkam</title>
+<meta name="claude:search" content="Raja Tarkam: game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, flying kick, dengan gerak pemain halus. Pemain bisa cedera, penonton bisa turun saat rusuh, dan laga yang terlalu kasar lanjut ke baku hantam. Tiga kampung bertetangga dengan 14 pemain berciri khas, keunggulan tim sendiri, jurus yang jatuh di lapangan, dan pilihan formasi. Cuaca acak. Main 5 lawan 5 street ball dalam kurungan atau 11 lawan 11 di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tarkam FC"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raja Tarkam"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="c" aria-label="Lapangan pertandingan"></canvas>
 
 <main id="home" class="screen on">
-  <h1>Tarkam FC</h1>
+  <h1><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5 34 2 9l14 10L30 3l14 16L58 9l-3 25z"/><path d="M6 34h48"/></svg>Raja Tarkam</h1>
   <nav aria-label="Menu utama">
     <button data-nav data-act="soon" id="h-challenge" aria-disabled="true">Challenge<small>Segera hadir</small></button>
     <button data-nav data-act="kick" id="h-kick">Kick Off</button>
@@ -39,7 +39,6 @@
   <div id="tc"></div>
   <div class="bar">
     <button data-nav data-act="back" id="b-tkembali">Kembali</button>
-    <div class="row" data-nav data-k="t1" id="foe"></div>
     <div class="row" data-nav data-k="lv" id="lvf" hidden></div>
     <button data-nav data-act="lanjut" id="b-main" class="go">Lanjut</button>
   </div>
@@ -47,8 +46,7 @@
 
 <section id="setup" class="screen pg">
   <header><h2>Pilih lapangan</h2><div id="mx"></div></header>
-  <div id="lp"></div>
-  <div id="rows"></div>
+  <div class="sg"><div id="lp"></div><div id="rows"></div></div>
   <p class="note" id="note" role="status"></p>
   <div class="bar"><button data-nav data-act="back" id="b-kembali">Kembali</button><button data-nav data-act="tactic" id="b-strategi">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Play</button></div>
 </section>
