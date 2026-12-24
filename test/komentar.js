@@ -1,0 +1,13 @@
+// node test/komentar.js [laga per ukuran] : seberapa sering komentator berseru, apakah semua seruan punya rekaman, dan apakah muncul di saat yang tepat
+globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path'),J=f=>vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),f);['config','tactics','match','komentar'].forEach(J);
+const ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x)},T={};for(const f of['suara','suara2']){J(f);Object.assign(T,TK.SUARA.t)}
+{const pakai=new Set(Object.values(TK.SERU).flatMap(s=>s[2])),nama=TK.TEAMS.flatMap(t=>t.squad.map(q=>'@'+q.name));ok('semua seruan dan nama punya rekaman',[...pakai,...nama].every(k=>T[k]),`${pakai.size} seruan, ${nama.length} nama`);ok('tidak ada rekaman menganggur',Object.keys(T).every(k=>k[0]==='@'||pakai.has(k)))}
+const mk=(s,rule)=>new TK.Match({size:TK.SIZES[s],surface:TK.surface(TK.SIZES[s]),teams:[TK.TEAMS[0],TK.TEAMS[1]],lineups:[0,1].map(t=>TK.tac.preset(TK.TEAMS[t],TK.SIZES[s].n,'imbang')),minutes:4,rule,level:TK.LEVELS[1],humans:[false,false],emit:()=>{}});
+// Pemutar tiruan dengan aturan yang sama seperti audio.js
+const pemutar=()=>{const A={t:0,till:0,rank:0,last:{},log:[],bicara:0,potong:0};A.komen=(k,n)=>{const[pr,g,P]=TK.SERU[k],t=A.t;if(t-(A.last[k]??-99)<g||t<A.till&&(pr<A.rank||pr===A.rank&&pr<6))return false;const sisa=Math.max(0,A.till-t),antre=sisa<.6&&pr<9;if(sisa&&!antre){if(sisa>.3)A.potong++;A.bicara-=sisa}A.last[k]=t;const d=T[P[Math.floor(Math.random()*P.length)]][2]+(antre?sisa:0);A.till=t+d;A.rank=pr;A.bicara+=d-(antre?sisa:0);A.log.push(k);return true};return A};
+const N=+process.argv[2]||4,total={};let lap=0;
+for(const rule of[0,1])for(const s of[0,1,2,3]){let det=0,n=0,bic=0,pot=0,diam=0;for(let i=0;i<N;i++){const m=mk(s,rule),A=pemutar(),K=new TK.Komentar(m,A.komen);m.o.emit=m.emit=(e,d)=>K.on(e,d);let akhir=0;const dt=1/60;
+  for(let k=0;k<60*420&&m.phase!=='over';k++){if(m.phase==='goal'&&m.gt>4)m.afterGoal();if(m.phase==='half')m.second();m.step(dt*TK.PACE);K.step(dt);A.t+=dt;if(A.t<A.till)akhir=A.t;else diam=Math.max(diam,A.t-akhir)}
+  det+=A.t;n+=A.log.length;bic+=A.bicara;pot+=A.potong;lap++;for(const k of A.log)total[k]=(total[k]||0)+1}
+ ok(`${TK.SIZES[s].n} orang, ${rule?'dengan':'tanpa'} wasit`,bic/det>.12&&bic/det<.65&&diam<25,`${(n/det*60).toFixed(0)} seruan per menit, bicara ${(bic/det*100).toFixed(0)}% waktu, dipotong ${(pot/n*100).toFixed(0)}%, hening terlama ${diam.toFixed(0)} dtk`)}
+console.log('Per laga:',Object.entries(total).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(v/lap).toFixed(1)).join(', '));console.log('Belum muncul:',Object.keys(TK.SERU).filter(k=>!total[k]).join(' ')||'-');

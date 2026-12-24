@@ -1,0 +1,41 @@
+// Komentator: memutuskan seruan apa yang cocok dengan kejadian di laga. Hanya memilih, yang membunyikan adalah audio.js. Tidak menyentuh layar.
+{
+// Tiap seruan: [prioritas, jeda detik, pilihan rekaman, peluang nama pemain disebut dulu]
+TK.SERU={
+  // Pengisi saat permainan tenang
+  isi:[0,8,['isi1','isi2','isi3','isi4'],0],kosong:[0,30,['kosong1'],0],sengit:[0,30,['sengit1'],0],jauh:[0,40,['jauh1'],0],giring:[1,16,['giring1'],.6],akhir:[2,5,['akhir1'],0],menit:[2,5,['akhir2'],0],
+  // Alur permainan
+  lewat:[1,3,['lewat1','lewat2'],.5],rebut:[1,6,['rebut1','rebut2'],.4],jurus:[1,6,['jurus1'],.5],ganti:[1,8,['ganti1'],0],bus:[2,20,['bus1'],0],total:[2,20,['total1'],0],bahaya:[2,9,['bahaya1','bahaya2'],0],silang:[2,4,['silang1','silang2'],0],pojok:[2,3,['pojok1'],0],blok:[2,5,['blok1'],0],
+  slide:[3,1,['slide1','slide1','slide2','slide3'],.15],kick:[3,2.2,['kick1','kick1','kick2','kick3'],.2],panas:[6,4,['panas1','panas2'],0],
+  shoot:[4,.35,['shoot1','shoot2','shoot3'],.5],sundul:[4,.5,['sundul1','sundul2'],.4],langgar:[4,2,['langgar1'],0],
+  kiper:[5,2,['kiper1','kiper2'],0],tepis:[5,2,['tepis1','kiper2'],0],lepas:[5,2,['lepas1'],0],tiang:[5,1,['tiang1','tiang2'],0],luput:[5,3,['luput1','luput2'],0],hujan:[5,5,['hujan1'],0],mulai:[5,5,['mulai1','mulai2'],0],
+  // Kejadian besar
+  naga:[6,.5,['naga'],0],pisang:[6,.5,['pisang'],0],lompat:[6,.5,['lompat'],0],tekel:[6,.5,['tekel'],0],pingsan:[7,3,['pingsan1','pingsan2'],.4],penalti:[7,2,['penalti1'],0],serbu:[7,4,['serbu1'],0],mbah:[8,.5,['mbah1','mbah2'],0],damai:[8,3,['damai1','damai2'],0],
+  goal:[9,1,['gol1','gol2','gol3'],0],og:[9,1,['og'],0],rusuh:[9,2,['rusuh1','rusuh1','rusuh2'],0],rusuhlagi:[9,2,['rusuh3'],0],bubar:[10,2,['bubar1'],0],jeda:[10,2,['jeda1'],0],menang:[10,2,['menang1'],0],seri:[10,2,['seri1'],0]};
+TK.Komentar=class{
+  // bunyi(kunci,nama) mengembalikan true kalau seruannya jadi diputar
+  constructor(m,bunyi){this.m=m;this.bunyi=bunyi;this.sepi=0;this.tunggu=9;this.buka=0;this.tembak=null;this.kotak=0;this.bawa=null;this.bt=0;this.sudah={};this.akhirnya=''}
+  seru(k,p){const ok=!!this.bunyi(k,p&&p.name);if(ok){this.sepi=0;this.tunggu=8+Math.random()*5}return ok}
+  on(e,d){const m=this.m,s=(k,p)=>this.seru(k,p);
+    if(e==='kick'){if(d.shot){this.tembak={t:d.t,at:m.time};s(d.head?'sundul':'shoot',d.p)}else if(d.cross)s('silang')}
+    else if(e==='slide')s('slide',d.p);else if(e==='swing')s('kick',d.p);else if(e==='power')s(d.k);else if(e==='mbah')s('mbah');
+    else if(e==='goal')d.og?s('og'):s('goal',d.p);
+    else if(e==='riot')s(m.riots>1?'rusuhlagi':'rusuh');else if(e==='invade'){if(m.phase!=='riot')s('serbu')}else if(e==='calm')s('damai');else if(e==='bubar')s('bubar');else if(e==='stage')s('panas');
+    else if(e==='save'){this.tembak=null;s(d.slip?'lepas':d.held?'kiper':'tepis')}else if(e==='post'){this.tembak=null;s('tiang')}else if(e==='block')s('blok');
+    // Bola keluar di garis gawang setelah tembakan berarti tembakannya melenceng
+    else if(e==='restart'){const l=this.tembak;this.tembak=null;if(d.type==='goalkick'&&l&&l.t!==d.team&&m.time-l.at<4)s('luput');else if(d.type==='corner')s('pojok');else if(d.type==='penalty')s('penalti')}
+    else if(e==='foul'){if(!d.pen)s('langgar')}else if(e==='lewat'||e==='evade')s('lewat',d.p);else if(e==='tackle'){if(!d.q&&!d.sup)s('rebut',d.p)}else if(e==='take')s('jurus',d.p);
+    else if(e==='pingsan')s('pingsan',d.q);else if(e==='sub')s('ganti');else if(e==='weather'){if(d.rain)s('hujan')}else if(e==='plan'){if(d.k==='belakang')s('bus');else if(d.k==='depan')s('total')}
+    else if(e==='half')s('jeda');else if(e==='over')s(m.score[0]===m.score[1]?'seri':'menang')}
+  step(dt){const m=this.m,b=m.b,o=b.owner;if(m.phase!=='play')return;this.sepi+=dt;
+    // Pembuka laga; dicoba lagi sebentar kalau rekamannya belum selesai dimuat
+    if(!this.buka&&(m.time>5||this.seru('mulai')))this.buka=1;
+    // Penyerang membawa bola masuk kotak penalti
+    const q=o&&!o.gk&&o.x*m.dir[o.team]>m.hx-m.boxD&&Math.abs(o.z)<m.boxW;if(q&&this.kotak!==o.team+1){this.kotak=o.team+1;this.seru('bahaya')}else if(Math.abs(b.x)<m.hx-m.boxD-4)this.kotak=0;
+    // Satu pemain menggiring sambil lari cukup lama
+    if(o&&o===this.bawa&&!o.gk&&Math.hypot(o.vx,o.vz)>5){if((this.bt+=dt)>2.6){this.bt=-9;this.seru('giring',o)}}else{this.bawa=o;this.bt=0}
+    const c=m.clock,s=m.score,B=Math.abs(s[0]-s[1]);
+    for(const[k,a]of[['akhir',80],['menit',87]])if(c>a&&c<90&&!this.sudah[k]&&this.sepi>1.5&&this.seru(k))this.sudah[k]=1;
+    if(this.sepi>this.tunggu){const L=['isi','isi'];if(!B&&!s[0]&&c>20)L.push('kosong');if(!B&&s[0])L.push('sengit');if(B>2)L.push('jauh');const M=L.filter(k=>k==='isi'||k!==this.akhirnya),k=M[Math.floor(Math.random()*M.length)];if(this.seru(k))this.akhirnya=k;else this.tunggu+=3}}
+};
+}

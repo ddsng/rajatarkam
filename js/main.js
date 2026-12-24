@@ -75,10 +75,10 @@ function make(isDemo){
   demo=isDemo;F=null;fres=null;fview.hide();const n=N(),size=SZ(),surface=TK.surface(size),teams=[TK.TEAMS[S.t0],TK.TEAMS[S.t1]];
   m=new Match({size,surface,rain:W.rain,shift:!isDemo,rule:S.rule,teams,lineups:[S.mode===2||!isDemo?lineup(S.t0):T4.cpu(teams[0],n),S.mode===0||isDemo?T4.cpu(teams[1],n):lineup(S.t1)],minutes:isDemo?10:TK.MINUTES[S.min],level:TK.LEVELS[isDemo?1:S.lv],humans:isDemo?[false,false]:HUM(),emit:on});m.rate/=TK.PACE;
   const k=[size.id,W.time,S.t0,S.t1].join();if(k!==wkey){wkey=k;world.build({size,surface,teams:TK.kits(...teams).map((k,i)=>({...teams[i],a:k.a,b:k.b})),turf:m.turf,time:TK.TIMES[W.time].id,puddles:m.puddles,boxD:m.boxD,boxW:m.boxW});m0=m.puddles;m1=m.turf}else{m.puddles=m0;m.turf=m1}world.wet(m.wet)
-  world.arena(false);kabar=isDemo?null:new TK.Kabar(m);const ks=TK.kits(...teams);act.build(m,ks,surface.dust);[0,1].forEach(i=>{$('k'+i).style.background=ks[i].a;$('n'+i).textContent=teams[i].code});mkits=ks;
+  world.arena(false);kabar=isDemo?null:new TK.Kabar(m);kom=isDemo?null:new TK.Komentar(m,(k,n)=>au.komen(k,n));const ks=TK.kits(...teams);act.build(m,ks,surface.dust);[0,1].forEach(i=>{$('k'+i).style.background=ks[i].a;$('n'+i).textContent=teams[i].code});mkits=ks;
   rebuilt=false;rec=[];replay=null;hudScore();if(isDemo){m.clock=5;for(let i=0;i<200;i++)m.step(1/60)}
 }
-let kabar=null,m0=[],m1=[],mkits,deb,rebuilt=false;
+let kabar=null,kom=null,m0=[],m1=[],mkits,deb,rebuilt=false;
 const redo=(ms=130)=>{clearTimeout(deb);deb=setTimeout(()=>{if(roda.on||roda.drag)redo(150);else if(demo)make(true)},ms)};
 // ---------- kejadian laga ----------
 let callT=0;const say=(s,d=2.4)=>{const c=$('call');c.textContent=s;c.classList.add('on');callT=d};
@@ -91,8 +91,7 @@ let cutH=0,nd=0;
 const lines=ms=>{const e=$('sl');e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),ms)};
 function cut(p,title,sub,ms=900){const t=m.o.teams[p.team],e=$('cut');e.innerHTML=`<div class="band" style="--a:${t.a}"><div class="zip"></div>${TK.face(p.q,t)}<p><b></b><small></small></p></div>`;$$('b',e)[0].textContent=title;$$('small',e)[0].textContent=sub;e.className=p.team?'r':'';void e.offsetWidth;e.classList.add('on');clearTimeout(cutH);cutH=setTimeout(()=>e.classList.remove('on'),ms);}
 function on(e,d){
-  // Komentator berseru untuk tembakan, sleding, tendangan terbang, skill spesial, dan gol
-  if(!demo){const w=p=>p&&p.name;if(e==='kick'&&d.shot)au.komen('shoot',w(d.p));if(e==='slide')au.komen('slide',w(d.p));if(e==='swing')au.komen('kick',w(d.p));if(e==='power')au.komen(d.k);if(e==='mbah')au.komen('mbah');if(e==='goal')au.komen(d.og?'og':'goal',w(d.og?null:d.p))}
+  if(kom&&!demo)kom.on(e,d);
   if(kabar&&!demo)kabar.on(e,d);
   if(e==='kick'){near(d.x,d.z);if(!demo){au.kick(d.v);if(d.shot)au.cheer(.32,2);buzz(d.t,.5+Math.min(.5,d.v/60),160)}
     if(d.cross&&m.human[d.t])say('Umpan silang! Tekan tembak untuk menyundul',1.7)}
@@ -423,7 +422,7 @@ function frame(dt){
     else if(freeze>0&&!demo){freeze-=dt;dt=.0001}
     else{if(slowT>0&&!demo){slowT-=dt;dt*=.35}else if(!demo&&!calm&&(m.b.tiger||m.b.magic))dt*=.55; // gerak lambat supaya naga dan belokan bola terlihat
       const n=dt>.022?Math.ceil(dt/.0167):1;for(let i=0;i<n;i++){m.step(dt*TK.PACE/n,I);if(n>1)I.forEach(q=>q&&inp.clearEdges(q))}
-      if(!demo){if(m.phase!=='goal'||m.gt<1){const s=TK.Actors.snap(m);s.at=m.time;rec.push(s);while(rec.length&&rec[0].at<m.time-4.6)rec.shift()}au.amb(time);const c=m.human[0]&&m.ctrl[0];if(c&&c.st==='run'){const sp=Math.hypot(c.vx,c.vz),k=Math.floor(c.ph/Math.PI);if(k!==stepK){stepK=k;if(sp>4)au.step(clamp((sp-3)*.06,.05,.42))}}}
+      if(!demo){kom.step(dt);if(m.phase!=='goal'||m.gt<1){const s=TK.Actors.snap(m);s.at=m.time;rec.push(s);while(rec.length&&rec[0].at<m.time-4.6)rec.shift()}au.amb(time);const c=m.human[0]&&m.ctrl[0];if(c&&c.st==='run'){const sp=Math.hypot(c.vx,c.vz),k=Math.floor(c.ph/Math.PI);if(k!==stepK){stepK=k;if(sp>4)au.step(clamp((sp-3)*.06,.05,.42))}}}
       if(m.phase==='goal'){const skip=I.some(i=>i&&i.pass.pressed)&&m.gt>1;if(demo&&m.gt>4)m.afterGoal();else if(!demo&&(m.gt>4.4||skip)){replay={f:rec,i:0,t:rec[0].at};$('cut').classList.remove('on');big('Tayangan ulang','',true);cpos.set(m.dir[m.gInfo.team]*(m.hx-4),3.2,m.gw+8.5)}}
       if(demo&&(m.phase==='half'||m.phase==='over'))make(true)}
     if(!demo){hud();news(dt)}

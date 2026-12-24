@@ -4,23 +4,25 @@ let c,out,crowd,on=true,noise,next=0,ask=-1e9;
 // Browser menahan suara sampai ada sentuhan pertama. Selama ditahan, bunyi dilewati supaya tidak menumpuk lalu meledak bersamaan.
 const live=()=>c&&(c.state==='running'||performance.now()-ask<400);
 // Komentator bapak-bapak kampung yang heboh, dari rekaman di suara.js. Berkasnya kecil dan hanya diputar, jadi tidak membebani game.
-// Tiap seruan: [prioritas, jeda detik, pilihan rekaman, peluang nama pemain disebut dulu]
-const KOM={shoot:[2,.35,['shoot1','shoot2','shoot3'],.5],slide:[1,1,['slide1','slide1','slide2','slide3'],.15],kick:[1,2.2,['kick1','kick1','kick2','kick3'],.2],goal:[9,1,['gol1','gol2','gol3'],0],og:[9,1,['og'],0],
-  naga:[6,.5,['naga'],0],pisang:[6,.5,['pisang'],0],lompat:[6,.5,['lompat'],0],tekel:[6,.5,['tekel'],0],mbah:[8,.5,['mbah1','mbah2'],0]},last={},lalu={};let vo,buf,muat=0,geser=0,rank=0,till=0,main=[];
+// Pilihan seruannya ada di komentar.js. RK: potongan rekaman yang sudah siap, [suara, mulai, panjang, panjang ucapan].
+const RK={},FILE=['js/suara.js','js/suara2.js'],last={},lalu={};let vo,sibuk=0,bagian=0,rank=0,till=0,main=[];
 const stop=()=>{for(const[s,g]of main)try{g.gain.setTargetAtTime(0,c.currentTime,.015);s.stop(c.currentTime+.08)}catch{}main=[];till=0};
 // Putar satu rekaman setelah w detik; hasilnya panjang ucapan tanpa gema
-const putar=(k,w)=>{const q=TK.SUARA.t[k];if(!q)return 0;const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.connect(g).connect(vo);s.start(c.currentTime+w,Math.max(0,q[0]+geser-.02),q[1]+.02);main.push([s,g]);return q[2]};
+const putar=(k,w,v=1)=>{const q=RK[k];if(!q)return 0;const s=c.createBufferSource(),g=c.createGain();s.buffer=q[0];g.gain.value=v;s.connect(g).connect(vo);s.start(c.currentTime+w,q[1],q[2]);main.push([s,g]);return q[3]};
 const A=TK.audio={
-  // Rekaman dimuat sekali, di belakang layar, saat laga pertama dimulai
-  muat(){if(muat)return;muat=1;const e=document.createElement('script');e.src='js/suara.js';e.onerror=()=>muat=0;e.onload=()=>{const u=atob(TK.SUARA.d),a=new Uint8Array(u.length);for(let i=0;i<u.length;i++)a[i]=u.charCodeAt(i);TK.SUARA.d='';
-      let x=c;try{x=new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,24000)}catch{}
-      const ok=b=>{const d=b.getChannelData(0);let i=0;while(i<b.sampleRate&&Math.abs(d[i])<.05)i++;geser=i<b.sampleRate?i/b.sampleRate-TK.SUARA.awal:0;buf=b;A.siap=1},p=x&&x.decodeAudioData(a.buffer,ok,()=>{});p&&p.catch&&p.catch(()=>{})};document.head.append(e)},
-  // Seruan yang lebih penting memotong yang biasa, dan tidak bisa dipotong olehnya. nama: pemain yang beraksi
-  komen(k,nama){if(!buf||!on||!A.opened||!live()||!KOM[k])return;const t=c.currentTime,[pr,g,P,pn]=KOM[k];if(t-(last[k]??-9)<g||t<till&&pr<rank)return;last[k]=t;
-    let i=Math.floor(Math.random()*P.length);if(P[i]===lalu[k])i=(i+1)%P.length;lalu[k]=P[i];stop();let d=0;const n='@'+nama;
-    if(nama&&Math.random()<pn)d+=putar(n,0)+.03;d+=putar(P[i],d);if(k==='goal'&&nama)d+=.12+putar(n,d+.12);A.seru=(A.seru||[]).slice(-20).concat(P[i]);rank=pr;till=t+d;
+  // Rekaman dimuat sekali, di belakang layar dan satu per satu, saat laga pertama dimulai
+  muat(){if(sibuk||bagian>=FILE.length)return;sibuk=1;const e=document.createElement('script'),gagal=()=>sibuk=0;e.src=FILE[bagian];e.onerror=gagal;e.onload=()=>{const S=TK.SUARA,u=atob(S.d),a=new Uint8Array(u.length);for(let i=0;i<u.length;i++)a[i]=u.charCodeAt(i);S.d='';
+      let x=c;try{x=new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,24000)}catch{}if(!x)return gagal();
+      // Tiap browser menambah hening pembuka yang berbeda, jadi awal suara dicari lagi
+      const ok=b=>{const d=b.getChannelData(0);let i=0;while(i<b.sampleRate&&Math.abs(d[i])<.05)i++;const g=i<b.sampleRate?i/b.sampleRate-S.awal:0;for(const k in S.t){const[m,l,n]=S.t[k];RK[k]=[b,Math.max(0,m+g-.02),l+.02,n]}sibuk=0;A.siap=++bagian;A.muat()},p=x.decodeAudioData(a.buffer,ok,gagal);p&&p.catch&&p.catch(()=>{})};document.head.append(e)},
+  // Seruan yang lebih penting memotong yang biasa. nama: pemain yang beraksi. Hasilnya true kalau jadi diputar
+  komen(k,nama){const K=TK.SERU[k];if(!K||!on||!A.opened||!live())return false;const t=c.currentTime,[pr,g,Q,pn]=K,P=Q.filter(x=>RK[x]);if(!P.length||t-(last[k]??-99)<g||t<till&&(pr<rank||pr===rank&&pr<6))return false;last[k]=t;
+    let i=Math.floor(Math.random()*P.length);const U=P.filter(x=>x!==lalu[k]);const f=P[i]===lalu[k]&&U.length?U[Math.floor(Math.random()*U.length)]:P[i];lalu[k]=f;let d=0;
+    // Kalau seruan sebelumnya tinggal ekornya, tunggu sampai selesai supaya tidak terpotong
+    if(till-t>0&&till-t<.6&&pr<9){d=till-t;main=main.slice(-2)}else stop();const n='@'+nama,v=pr?1:.75;
+    if(nama&&Math.random()<pn)d+=putar(n,d)+.03;d+=putar(f,d,v);if(k==='goal'&&nama)d+=.12+putar(n,d+.12);rank=pr;till=t+d;
     // Penonton dikecilkan sebentar supaya komentator terdengar jelas
-    out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(.42,t,.04);out.gain.setTargetAtTime(.7,t+d,.25)},
+    out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(pr?.42:.55,t,.04);out.gain.setTargetAtTime(.7,t+d,.25);return true},
   opened:0,
   start(){if(c)return;try{c=new(window.AudioContext||webkitAudioContext)()}catch{return}
     out=c.createGain();out.gain.value=on?.7:0;out.connect(c.destination);vo=c.createGain();vo.gain.value=.8;vo.connect(c.destination);noise=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const d=noise.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.86+(Math.random()*2-1)*.14;d[i]=l*2.4}
