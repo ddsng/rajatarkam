@@ -3,26 +3,27 @@
 let c,out,crowd,on=true,noise,next=0,ask=-1e9;
 // Browser menahan suara sampai ada sentuhan pertama. Selama ditahan, bunyi dilewati supaya tidak menumpuk lalu meledak bersamaan.
 const live=()=>c&&(c.state==='running'||performance.now()-ask<400);
-// Komentator bapak-bapak berbahasa Jepang yang heboh, memakai suara bicara bawaan perangkat.
-// Tiap seruan: [prioritas, jeda detik, pilihan kalimat]. Kalimat = deretan [Jepang, tulisan latin untuk perangkat tanpa suara Jepang, tempo, nada].
+// Komentator bapak-bapak kampung yang heboh, memakai suara bicara bawaan perangkat supaya tidak ada berkas tambahan.
+// Tiap seruan: [prioritas, jeda detik, pilihan kalimat]. Kalimat = deretan [teks, tempo, nada]; nada naik sepanjang kalimat. @ = nama pemain, # = nama tim.
 const SS=window.speechSynthesis,KOM={
-  shoot:[2,.35,[[['シュート！','Syuuto!',1.25,1.15]],[['打ったー！','Uttaaa!',1.15,1.2]],[['シューート！','Syuuuto!',1.05,1.2]]]],
-  slide:[1,1,[[['スライディングタックル！','Suraidingu takkuru!',1.4,1.05]],[['激しいタックル！','Hagesyii takkuru!',1.3,1.05]]]],
-  kick:[1,2.2,[[['飛び蹴りだー！','Tobigeri daaa!',1.25,1.15]],[['なんと、飛び蹴り！','Nanto, tobigeri!',1.3,1.15]]]],
-  goal:[9,1,[[['ゴール！','Gooru!',1.35,1.15],['ゴーーーーーール！','Goooooooru!',.8,1.3],['決まったー！#！','Kimattaaa! #!',1.15,1.2]],[['入ったー！','Haittaaa!',1.2,1.2],['ゴール！ゴール！ゴーーーール！','Gooru! Gooru! Goooooru!',.95,1.3],['素晴らしい！#！','Subarasyii! #!',1.15,1.15]]]],
-  og:[9,1,[[['ああーっと！','Aaatto!',1,1.2],['オウンゴールだー！','Oun gooru daaa!',1.1,1.1]]]],
-  naga:[6,.5,[[['出たー！','Detaaa!',1.15,1.25],['ドラゴンキックだー！','Doragon kikku daaa!',1.05,1.2]]]],
-  pisang:[6,.5,[[['バナナシュート！','Banana syuuto!',1.15,1.2],['曲がる、曲がるー！','Magaru, magaruuu!',1.25,1.25]]]],
-  lompat:[6,.5,[[['スーパージャンプ！','Suupaa jampu!',1.15,1.2],['飛んだー！','Tondaaa!',1,1.3]]]],
-  tekel:[6,.5,[[['スーパータックル！','Suupaa takkuru!',1.15,1.15],['吹っ飛ばしたー！','Futtobasitaaa!',1.2,1.25]]]],
-  mbah:[8,.5,[[['なんとー！','Nantooo!',1,1.25],['神様が止めたー！','Kamisama ga tometaaa!',1.15,1.2]]]]},last={};let voice,jp=false,primed=0,rank=0,till=0;
-// Suara pria didahulukan. Suara perempuan direndahkan nadanya supaya tetap terdengar seperti bapak-bapak.
-const PRIA=[/otoya|hattori|keita|ichiro|daichi|naoki|takumi/i,/grandpa/i,/reed|rocko|eddy/i,/jac|jad|(^|[^e])male/i],cari=()=>{const V=SS?SS.getVoices():[],L=v=>v.lang.replace('_','-').toLowerCase();for(const k of['ja','id','ms']){const q=V.filter(v=>L(v).startsWith(k));if(!q.length)continue;let p;for(const r of PRIA)if(p=q.find(v=>r.test(v.name)))break;jp=k==='ja';voice=p||q[0];A.pria=!!p;return voice}jp=false;return voice=null};
+  shoot:[2,.35,[[['Tembaaak!',1.15,1.25]],[['@!',1.45,1.05],['Syuuut!',1,1.35]],[['Hajar, @!',1.35,1.25]],[['Tendang!',1.3,1.3]]]],
+  slide:[1,1,[[['Sleding tekel!',1.35,1.15]],[['Awas kakinya!',1.4,1.25]],[['Waduh, @!',1.3,1.1],['Sikat habis!',1.4,1.3]]]],
+  kick:[1,2.2,[[['Kaki melayang!',1.3,1.25]],[['Astaga!',1.2,1.35],['Itu bola apa orang?',1.45,1.15]],[['Woy, @!',1.3,1.3],['Ini bola, bukan silat!',1.5,1.15]]]],
+  goal:[9,1,[[['Gol!',1.5,1.1],['Gol!',1.5,1.25],['Goooooool!',.75,1.45],['@! Luar biasa!',1.25,1.3]],[['Masuk! Masuk!',1.5,1.2],['Goooool!',.8,1.45],['Hidup #!',1.2,1.35]],[['Aduh, mak!',1.2,1.2],['Goooool!',.8,1.45],['Satu kampung joget semua!',1.4,1.25]]]],
+  og:[9,1,[[['Lho, lho, lho!',1.4,1.15],['Gawang sendiri, @!',1.3,1.35],['Malu sama Pak RT!',1.3,1.05]]]],
+  naga:[6,.5,[[['Awas, minggir!',1.5,1.15],['Tendangan nagaaa!',1,1.45]]]],
+  pisang:[6,.5,[[['Tendangan pisang!',1.35,1.2],['Belok! Belok! Beloook!',1.3,1.45]]]],
+  lompat:[6,.5,[[['Loncat dia!',1.4,1.2],['Terbaaang!',.95,1.45]]]],
+  tekel:[6,.5,[[['Super tekel!',1.3,1.25],['Rata semuanya!',1.3,1.4]]]],
+  mbah:[8,.5,[[['Ya ampun!',1.2,1.3],['Diblok Mbah!',1.15,1.45]],[['Tidak jadi gol!',1.45,1.2],['Mbah turun tangan!',1.2,1.4]]]]},last={},lalu={};let voice,primed=0,rank=0,till=0;
+// Suara pria didahulukan. Kalau hanya ada suara perempuan, nadanya direndahkan.
+const PRIA=/ardi|dimas|andika|-ide|-idd|(^|[^e])male|osman/i,cari=()=>{const V=SS?SS.getVoices():[],L=v=>v.lang.replace('_','-').toLowerCase();for(const k of['id','jv','ms']){const q=V.filter(v=>L(v).startsWith(k));if(!q.length)continue;const p=q.find(v=>PRIA.test(v.name));voice=p||q[0];A.pria=!!p;return voice}return voice=null};
 const A=TK.audio={
-  // Seruan yang lebih penting memotong yang biasa, dan tidak bisa dipotong olehnya. tim: nama tim dalam [Jepang, latin].
-  komen(k,tim){if(!SS||!on||!A.opened||!KOM[k])return;const t=performance.now()/1000,[pr,g,P]=KOM[k];if(t-(last[k]??-9)<g||t<till&&pr<rank)return;last[k]=t;if(!voice)cari();
-    const S=P[Math.floor(Math.random()*P.length)];if(SS.speaking||SS.pending)SS.cancel();SS.resume();let d=0;
-    for(const[a,b,r,n]of S){const u=new SpeechSynthesisUtterance((jp?a:b).replace('#',tim?tim[jp?0:1]:''));u.lang=voice?voice.lang:'ja-JP';if(voice)u.voice=voice;u.rate=r;u.pitch=n*(A.pria?.92:.6);u.volume=1;d+=(jp?a.length*.17:b.length*.085)/r+.15;SS.speak(u)}
+  // Seruan yang lebih penting memotong yang biasa, dan tidak bisa dipotong olehnya. o: {p: nama pemain, tim: nama tim}
+  komen(k,o={}){if(!SS||!on||!A.opened||!KOM[k])return;const t=performance.now()/1000,[pr,g,P]=KOM[k];if(t-(last[k]??-9)<g||t<till&&pr<rank)return;last[k]=t;if(!voice)cari();
+    // Kalimat yang sama tidak dipakai dua kali berturut-turut
+    let i=Math.floor(Math.random()*P.length);if(P.length>1&&i===lalu[k])i=(i+1)%P.length;lalu[k]=i;if(SS.speaking||SS.pending)SS.cancel();SS.resume();let d=0;
+    for(const[a,r,n]of P[i]){const u=new SpeechSynthesisUtterance(a.replace('@',o.p||'Bang').replace('#',o.tim||'kampung'));u.lang=voice?voice.lang:'id-ID';if(voice)u.voice=voice;u.rate=r;u.pitch=n*(A.pria?.9:.62);u.volume=1;d+=a.length*.085/r+.15;SS.speak(u)}
     rank=pr;till=t+d;
     // Penonton dikecilkan sebentar supaya komentator terdengar jelas
     if(c&&out){const T=c.currentTime;out.gain.cancelScheduledValues(T);out.gain.setTargetAtTime(.42,T,.04);out.gain.setTargetAtTime(.7,T+d,.25)}},
