@@ -56,15 +56,26 @@ TK.TEAMS = [
     ['Oding',17,1,0,-1,'kencang,geledek','j0020i','Jeram','Tendangan Jeram']]}
 ];
 // Skill jatuh di titik acak di lapangan. Skill menyerang diambil dengan menggiring bola melewatinya, skill bertahan (def) cukup dilewati.
-// s = nama pendek di tombol, c = warna. Petir juga cukup dilewati, tapi baru bisa dipakai saat hujan. Mbah blessing langsung aktif, yang lain ditumpuk sampai tombol skill ditekan.
+// s = nama pendek di tombol, c = warna. Petir juga cukup dilewati, tapi baru bisa dipakai saat hujan. Tiap tim punya tiga slot, satu slot untuk satu skill, dan pemain memilih slot mana yang dipakai.
 TK.POWERS = {
   naga:{n:'Tendangan naga',s:'Dragon',c:'#ff5a1e',t:'Seekor naga melesat lurus ke gawang dan menembus dua orang, tapi berhenti di orang ketiga. Paling ampuh dari tengah lapangan.'},
   pisang:{n:'Tendangan pisang',s:'Banana',c:'#ffd21f',t:'Dari kiri bola melengkung ke kiri, dari kanan ke kanan. Ampuh dari sisi samping, lemah dari tengah lapangan.'},
   lompat:{n:'Super jump',s:'Jump',c:'#35b6ff',t:'Melompat sampai 18 meter melewati lawan sambil membawa bola.'},
-  mbah:{def:1,n:'Mbah blessing',s:'Mbah',c:'#7fd66b',t:'Satu bola yang seharusnya gol diblok Mbah.'},
-  tekel:{def:1,n:'Super tackle',s:'Super',c:'#a35bff',t:'Sleding panjang yang merobohkan lawan dan merebut bola.'},
+  mbah:{def:1,n:'Mbah blessing',s:'Mbah',c:'#7fd66b',t:'Mbah menjaga gawang 10 detik. Bola yang seharusnya gol dipantulkan jauh ke depan.'},
+  tekel:{def:1,n:'Super tackle',s:'Super',c:'#a35bff',t:'Sleding sampai 50 meter yang mengejar bola, merobohkan lawan di jalurnya, dan pasti merebut bola.'},
   petir:{n:'Sambaran petir',s:'Thunder',c:'#4a5bff',t:'Menyambar semua lawan di sekitar pemain dan mengurangi health mereka. Ikonnya jatuh saat hujan, lalu bisa dipakai kapan saja.'}
 };
+// Passive skill: aktif sepanjang laga. Tiga pertama juga keunggulan tim di Kick Off. Di Challenge keenamnya dibeli, lalu diaktifkan sebelum laga.
+TK.PERKS = {
+  baja:{n:'Badan baja',c:'#8fa3b8',t:'Health turun 30% lebih sedikit saat kena tackle.'},
+  angin:{n:'Angin laut',c:'#27c3dd',t:'Lari kencang 25% lebih hemat tenaga.'},
+  batu:{n:'Kepala batu',c:'#b08d62',t:'Lebih sering menang duel udara, sundulan lebih keras.'},
+  alir:{n:'Arus deras',c:'#2f7bff',t:'Operan 40% lebih akurat, bola lebih sulit direbut.'},
+  wasit:{n:'Wasit langganan',c:'#ff8a3d',t:'Pelanggaran timmu lebih sering lolos dari wasit.'},
+  semangat:{n:'Semangat raja',c:'#ff5f8f',t:'Health seluruh tim pulih banyak saat turun minum.'}
+};
+// Jumlah slot skill, lama Mbah menjaga gawang (detik), jangkauan super tackle (meter)
+TK.SLOT = 3; TK.MBAH = 10; TK.SUPER = 50;
 // Jangkauan petir dalam meter
 TK.PETIR = 9;
 // Tempo permainan. 1 = kecepatan penuh, lebih kecil = semuanya sedikit lebih lambat.

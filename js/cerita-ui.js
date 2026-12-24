@@ -1,7 +1,7 @@
 // Layar mode Challenge: buat tim, peta kecamatan, skuad, dan hasil laga. Aturannya ada di cerita.js.
 TK.CeritaUI=env=>{
-const {$,$$,crest,au,show,focus,items,cur,tanding}=env,C=TK.Cerita,KEY='tarkam-cerita';
-let s=null,pilih=0,laga=null,hapus=0,orang='',draf={nama:C.NAMA[0],jersey:0};
+const {$,$$,crest,au,show,focus,items,cur,tanding,badge}=env,C=TK.Cerita,KEY='tarkam-cerita';
+let s=null,pilih=0,laga=null,hapus=0,ps='baja',orang='',draf={nama:C.NAMA[0],jersey:0};
 try{s=C.baca(localStorage.getItem(KEY)||'')}catch{}
 const simpan=()=>{try{localStorage.setItem(KEY,C.tulis(s))}catch{}},rp=n=>n.toLocaleString('id-ID');
 const KOIN='<svg class="koin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 7v10M9 9.500h4.500a2 2 0 0 1 0 4H9.500"/></svg>';
@@ -31,7 +31,7 @@ function kepala(){const t=C.tim(s);for(const e of $$('.ckep'))e.innerHTML=`${cre
 function petaPaint(){/* gambar lapangan lawan yang disorot dimuat dari sekarang, supaya siap saat Tanding ditekan */if(TK.siapkan)TK.siapkan(C.LAWAN[pilih].lap);const t=kepala(),n=s.menang.filter(Boolean).length;$('cp-judul').textContent=n<C.LAWAN.length?`Season 1: ${C.SEASON}`:`Raja Tarkam ${C.SEASON}`;
   $$('[data-lw]').forEach((e,i)=>{const o=C.LAWAN[i],w=s.menang[i]>0,fo=e.classList.contains('f');e.className='tk2'+(fo?' f':'')+(w?' beres':'')+(i===pilih?' sel':'');e.innerHTML=crest(o)+(w?'<u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></u>':'');e.setAttribute('aria-label',`${o.name}, ${o.tempat}${w?', sudah dikalahkan':''}`)});
   const o=C.LAWAN[pilih];
-  $('cp-info').innerHTML=`<div class="ci1" style="--a:${o.a}">${crest(o)}<span><b>${o.name}</b><small>${o.tempat}</small><small>${['Pagi','Sore','Malam'][o.time]}, ${o.rule?'pakai wasit':'tanpa wasit'}</small></span></div><p>${o.ket} <b>${TK.LAPANGAN[o.lap].efek}</b></p><div class="ci2"><span><b>${o.rtg}</b>Rating lawan</span><span><b>${t.rtg}</b>Rating kita</span><span><b>${rp(C.hadiah(s,pilih))}</b>Hadiah</span></div><div class="ci4"><b>Pemain andalan</b>${o.squad.slice(0,11).sort((x,y)=>y.rtg-x.rtg).slice(0,3).map(q=>`<span><i style="background:${q.id?o.a:o.gk}">${TK.face(q,o,{crop:1})}</i><u>${q.rtg}</u>${q.name}</span>`).join('')}</div>`;
+  $('cp-info').innerHTML=`<div class="ci1" style="--a:${o.a}">${crest(o)}<span><b>${o.name}</b><small>${o.tempat}</small><small>${['Pagi','Sore','Malam'][o.time]}, ${o.rule?'pakai wasit':'tanpa wasit'}</small></span></div><p>${o.ket} <b>${TK.LAPANGAN[o.lap].efek}</b></p><div class="ci2"><span><b>${o.rtg}</b>Rating lawan</span><span><b>${t.rtg}</b>Rating kita</span><span><b>${rp(C.hadiah(s,pilih))}</b>Hadiah</span></div><div class="ci5"><b>Passive skill kita</b>${s.aktif.length?s.aktif.map(k=>`<span><img src="${badge(k)}" alt="">${TK.PERKS[k].n}</span>`).join(''):'<span>Belum ada yang aktif</span>'}</div><div class="ci4"><b>Pemain andalan</b>${o.squad.slice(0,11).sort((x,y)=>y.rtg-x.rtg).slice(0,3).map(q=>`<span><i style="background:${q.id?o.a:o.gk}">${TK.face(q,o,{crop:1})}</i><u>${q.rtg}</u>${q.name}</span>`).join('')}</div>`;
   $('b-cmain').textContent=s.menang[pilih]?'Tanding ulang':'Tanding';}
 function hapusPaint(){$('b-chapus').textContent=hapus?'Yakin? Ketuk lagi':'Tim baru';$('b-chapus').classList.toggle('yakin',!!hapus)}
 function peta(i=C.sekarang(s)){laga=null;hapus=0;pilih=i;petaPaint();show('peta');focus(i,false)}
@@ -40,6 +40,12 @@ function sorot(i){if(i===pilih)return;pilih=i;petaPaint()}
 const angka=q=>`<div>${TK.STATS.slice(0,5).map(([k,,n])=>`<span>${n}<b>${q.st[k]}</b></span>`).join('')}</div>`;
 function skuad(){hapus=0;hapusPaint();const t=kepala(),L=[...t.squad,...C.sisa(s)];$('ck-isi').innerHTML=L.map((q,i)=>{const r=s.skuad.find(x=>x.k===q.k).r,p=r>=C.MAKS?100:Math.round(q.xp/C.biaya(r)*100);return({0:'<h3>Pemain inti</h3>',11:'<h3>Cadangan</h3>',14:'<h3>Tidak dibawa</h3>'}[i]||'')+`<div class="kp2" data-nav><i style="background:${q.id?t.a:t.gk}">${TK.face(q,t,{crop:1})}</i><span><b>${q.num} ${q.name}</b><small>${C.POSN[q.pos]}, ${q.julukan}</small>${q.sewa?`<small class="sw">Sewa, sisa ${q.sewa} laga</small>`:`<s title="XP"><u style="width:${p}%"></u></s>`}</span><em>${q.rtg}</em>${angka(q)}</div>`}).join('');
   $('ck-n').textContent=`Pemain yang turun dapat XP penuh, yang lain setengahnya. XP menaikkan rating sampai ${C.MAKS}.`;show('skuad');$('ck-isi').scrollTop=0;focus(items().indexOf($('b-ckembali')),false)}
+// ---------- passive skill ----------
+function skillPaint(){kepala();const n=s.aktif.length;$$('.psk').forEach(e=>{const k=e.dataset.ps,P=TK.PERKS[k],a=s.aktif.includes(k),m=s.pasif.includes(k);e.className='psk'+(a?' aktif':'')+(k===ps?' sel':'')+(e.classList.contains('f')?' f':'');e.setAttribute('aria-pressed',a);e.innerHTML=`<img src="${badge(k)}" alt=""><span><b>${P.n}</b><small>${P.t}</small><em>${a?'Aktif':m?'Tidak aktif':KOIN+rp(C.PASIF[k])}</em></span>`});
+  const b=$('b-cpasif'),a=s.aktif.includes(ps),m=s.pasif.includes(ps),penuh=m&&!a&&n>=C.AKTIF,h=C.PASIF[ps];b.textContent=a?'Matikan':penuh?`Sudah ${C.AKTIF} aktif`:m?'Aktifkan':s.uang<h?'Uang kurang':`Beli ${rp(h)}`;b.disabled=penuh||!m&&s.uang<h;$('cs-n').textContent=`Aktif ${n} dari ${C.AKTIF}, berlaku sepanjang laga`}
+$('cs-isi').innerHTML=Object.keys(C.PASIF).map(k=>`<button class="psk" data-nav data-ps="${k}"></button>`).join('');
+function skill(){ps=s.aktif[0]||Object.keys(C.PASIF).find(k=>!s.pasif.includes(k))||'baja';skillPaint();show('cskill');focus(items().findIndex(e=>e.dataset.ps===ps),false)}
+function pakai(){const beli=!s.pasif.includes(ps);if(!(beli?C.beliPasif(s,ps):C.aktifkan(s,ps))){skillPaint();return au.tick()}simpan();beli?au.coin():au.tick();skillPaint();if(beli)focus(items().findIndex(e=>e.dataset.ps===ps),false)}
 // ---------- bursa ----------
 function bursaPaint(baru){const t=kepala(),L=C.pasar(s);if(!L.some(d=>d.k===orang))orang=(L.find(d=>!d.milik)||L[0]).k;
   if(baru)$('cu-isi').innerHTML=L.map(d=>`<button class="kp2 bu" data-nav data-or="${d.k}"></button>`).join('');
@@ -59,23 +65,27 @@ function hasil(){const r=laga&&laga.rep;if(!r)return peta();const t=kepala();$('
   $('ch-b').innerHTML=r.datang?`<span><b>${r.datang} pemain baru</b> datang ke bursa</span>`:'';$('ch-b').hidden=!r.datang;show('chasil');focus(0,false)}
 // Pindah pilihan ke yang terdekat menurut letaknya di layar
 function arah(c){const o=cur()&&cur().getBoundingClientRect();if(!o)return false;const X=c==='left'||c==='right',s=c==='left'||c==='up'?-1:1,cx=o.left+o.width/2,cy=o.top+o.height/2;let b=-1,v=1e9;items().forEach((e,i)=>{if(e.disabled||e.hidden)return;const r=e.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,m=(X?dx:dy)*s,z=Math.abs(X?dy:dx);if(m<8||z>m*2.6+40)return;const k=m+z*1.7;if(k<v){v=k;b=i}});if(b>=0){focus(b);au.tick()}return true}
-const LAYAR={cbaru:1,peta:1,skuad:1,chasil:1,cbursa:1};
+const LAYAR={cbaru:1,peta:1,skuad:1,chasil:1,cbursa:1,cskill:1};
 return{
   buka(){s?peta():buat()},
   get laga(){return laga},get aktif(){return!!LAYAR[env.layar()]},lepas(){laga=null},catat,hasil,peta:()=>peta(laga?laga.i:undefined),
   ringkas(){return s?`${s.menang.filter(Boolean).length} dari ${C.LAWAN.length} lawan`:'Cerita baru'},
   klik(e){const j=e.target.closest('[data-js]'),l=e.target.closest('[data-lw]');if(j){draf.jersey=+j.dataset.js;focus(items().indexOf(j),false);baruPaint();au.tick();return true}
     if(l){const i=+l.dataset.lw;au.tick();sorot(i);focus(items().indexOf(l),false);return true}
-    const o=e.target.closest('[data-or]');
+    const o=e.target.closest('[data-or]'),k=e.target.closest('[data-ps]');
+    // Yang sudah dibeli langsung diaktifkan atau dimatikan, yang lain hanya disorot
+    if(k){ps=k.dataset.ps;focus(items().indexOf(k),false);if(s.pasif.includes(ps))pakai();else{skillPaint();au.tick()}return true}
+
     if(o){orang=o.dataset.or;focus(items().indexOf(o),false);bursaPaint();au.tick();return true}return false},
-  sorot(){const e=cur();if(!e)return;if(e.dataset.lw)sorot(+e.dataset.lw);else if(e.dataset.or&&e.dataset.or!==orang){orang=e.dataset.or;bursaPaint()}},
+  sorot(){const e=cur();if(!e)return;if(e.dataset.ps&&e.dataset.ps!==ps){ps=e.dataset.ps;skillPaint();return}if(e.dataset.lw)sorot(+e.dataset.lw);else if(e.dataset.or&&e.dataset.or!==orang){orang=e.dataset.or;bursaPaint()}},
   act(a){if(a==='cacak'){let n;do n=C.NAMA[Math.floor(Math.random()*C.NAMA.length)];while(n===draf.nama);draf.nama=inp.value=n;baruPaint()}
     else if(a==='cmulai'){s=C.baru(draf.nama,draf.jersey);simpan();peta()}
-    else if(a==='cmain')main();else if(a==='cskuad')skuad();else if(a==='cbursa')bursa();else if(a==='cbeli')ajak(false);else if(a==='csewa')ajak(true);else if(a==='chasil')hasil();else if(a==='cpeta')peta(!laga?pilih:laga.rep&&laga.rep.pertama?undefined:laga.i);
+    else if(a==='cmain')main();else if(a==='cskuad')skuad();else if(a==='cbursa')bursa();else if(a==='cskill')skill();else if(a==='cpasif')pakai();else if(a==='cbeli')ajak(false);else if(a==='csewa')ajak(true);else if(a==='chasil')hasil();else if(a==='cpeta')peta(!laga?pilih:laga.rep&&laga.rep.pertama?undefined:laga.i);
     else if(a==='chapus'){if(hapus){hapus=0;buat()}else{hapus=1;hapusPaint()}}else return false;return true},
   nav(c){const l=env.layar();if(!LAYAR[l])return false;if(c==='up'||c==='down'||c==='left'||c==='right')return arah(c);
+    if(c==='ok'&&cur()&&cur().dataset.ps&&!s.pasif.includes(ps)){const b=$('b-cpasif');if(!b.disabled)focus(items().indexOf(b),false);au.tick();return true}
     if(c==='ok'&&cur()&&cur().dataset.or){const b=[$('b-cbeli'),$('b-csewa')].find(b=>!b.disabled);if(b&&!b.disabled)focus(items().indexOf(b),false);au.tick();return true}
     if(c==='ok'&&cur()&&cur().dataset.lw){focus(items().indexOf($('b-cmain')),false);au.tick();return true}
-    if(c==='back'){if(l==='skuad'||l==='cbursa')peta(pilih);else if(l==='chasil')this.act('cpeta');else if(l==='cbaru'&&s)peta();else env.pulang();return true}return false},
+    if(c==='back'){if(l==='skuad'||l==='cbursa'||l==='cskill')peta(pilih);else if(l==='chasil')this.act('cpeta');else if(l==='cbaru'&&s)peta();else env.pulang();return true}return false},
   get state(){return s},set state(v){s=v},tim:()=>C.tim(s)}
 };

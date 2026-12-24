@@ -63,7 +63,7 @@
 <section id="peta" class="screen pg">
   <header><h2 id="cp-judul"></h2><div class="ckep"></div></header>
   <div class="cpg"><div class="cpk"><div id="cp-peta"></div></div><div id="cp-info"></div></div>
-  <div class="bar"><button data-nav data-act="cback" id="b-cpkembali">Kembali</button><button data-nav data-act="cskuad" id="b-cskuad">Skuad</button><button data-nav data-act="cbursa" id="b-cbursa">Bursa</button><button data-nav data-act="cmain" id="b-cmain" class="go">Tanding</button></div>
+  <div class="bar"><button data-nav data-act="cback" id="b-cpkembali">Kembali</button><button data-nav data-act="cskuad" id="b-cskuad">Skuad</button><button data-nav data-act="cskill" id="b-cskill">Skill</button><button data-nav data-act="cbursa" id="b-cbursa">Bursa</button><button data-nav data-act="cmain" id="b-cmain" class="go">Tanding</button></div>
 </section>
 
 <section id="skuad" class="screen pg">
@@ -71,6 +71,12 @@
   <div id="ck-isi"></div>
   <p class="note" id="ck-n"></p>
   <div class="bar"><button data-nav data-act="cback" id="b-ckembali">Kembali</button><button data-nav data-act="ctaktik" id="b-ctaktik">Formasi</button><button data-nav data-act="chapus" id="b-chapus">Tim baru</button></div>
+</section>
+
+<section id="cskill" class="screen pg">
+  <header><h2>Passive skill</h2><div class="ckep"></div></header>
+  <div id="cs-isi"></div>
+  <div class="bar"><button data-nav data-act="cback" id="b-cskembali">Kembali</button><span class="inf" id="cs-n"></span><button data-nav data-act="cpasif" id="b-cpasif" class="go">Aktifkan</button></div>
 </section>
 
 <section id="cbursa" class="screen pg">
@@ -153,8 +159,8 @@
   <div id="heat" hidden><b></b><div><u></u></div></div>
   <div class="who" id="w0"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div></div>
   <div class="who r" id="w1"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div></div>
-  <div class="kp" id="kp0" hidden><img alt="" hidden><b></b><small></small></div>
-  <div class="kp r" id="kp1" hidden><img alt="" hidden><b></b><small></small></div>
+  <div class="kp" id="kp0" hidden><em hidden></em><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span></div>
+  <div class="kp r" id="kp1" hidden><em hidden></em><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span></div>
   <div class="pw" id="g0" hidden><b></b><div><u></u></div></div>
   <div class="pw" id="g1" hidden><b></b><div><u></u></div></div>
   <canvas id="map" width="300" height="190" aria-hidden="true"></canvas>
@@ -176,7 +182,7 @@
 <div id="big" aria-hidden="true"></div>
 <div id="touch" hidden>
   <div id="sz"><div id="stick"><i></i></div></div>
-  <div id="tb"><button data-t="jump"></button><button data-t="lob"></button><button data-t="through"></button><button data-t="shoot"></button><button data-t="pass"></button><button data-t="sprint"></button></div>
+  <div id="tb"><button data-t="jump"></button><button data-t="lob"></button><button data-t="through"></button><button data-t="skill2"></button><button data-t="skill3"></button><button data-t="shoot"></button><button data-t="pass"></button><button data-t="sprint"></button></div>
 </div>
 <div id="turn" role="alert" hidden>
   <svg viewBox="0 0 120 120" aria-hidden="true"><g><rect x="37" y="12" width="46" height="96" rx="9"/><path d="M54 98h12"/></g></svg>

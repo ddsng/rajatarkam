@@ -21,7 +21,7 @@ TK.Komentar=class{
   seru(k,p){const ok=!!this.bunyi(k,p&&p.name);if(ok){this.sepi=0;this.tunggu=8+Math.random()*5}return ok}
   on(e,d){const m=this.m,s=(k,p)=>this.seru(k,p);
     if(e==='kick'){if(d.shot){this.tembak={t:d.t,at:m.time};s(d.head?'sundul':'shoot',d.p)}else if(d.cross)s('silang')}
-    else if(e==='slide')s('slide',d.p);else if(e==='swing')s('kick',d.p);else if(e==='power')s(d.k);else if(e==='mbah')s('mbah');
+    else if(e==='slide')s('slide',d.p);else if(e==='swing')s('kick',d.p);else if(e==='power'){if(d.k!=='mbah')s(d.k)}else if(e==='mbah')s('mbah');
     else if(e==='goal')d.og?s('og'):s('goal',d.p);
     else if(e==='riot')s(m.riots>1?'rusuhlagi':'rusuh');else if(e==='invade'){if(m.phase!=='riot')s('serbu')}else if(e==='calm')s('damai');else if(e==='bubar')s('bubar');else if(e==='stage')s('panas');
     else if(e==='save'){this.tembak=null;s(d.slip?'lepas':d.held?'kiper':'tepis')}else if(e==='post'){this.tembak=null;s('tiang')}else if(e==='block')s('blok');

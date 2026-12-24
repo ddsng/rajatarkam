@@ -45,7 +45,7 @@ const A=TK.audio={
   // Pagar kawat bergetar, dan suara tiap skill
   wall(v){const k=Math.min(1,v/22);A.hiss(3400,.3,.35*k);for(let i=0;i<4;i++)A.tone(1500+i*330,i*.035,.16,'triangle',.05*k);A.tone(190,0,.09,'sine',.3*k,90)},
   ready(){[523,659,784,1047].forEach((f,i)=>A.tone(f,i*.07,.16,'triangle',.12))},
-  power(k){if(k==='petir'){A.hiss(5200,.18,.55);A.boom(30);A.thunder()}else if(k==='naga')A.roar();else if(k==='pisang'){A.tone(420,0,.8,'sine',.28,1500);A.tone(1500,.55,.6,'sine',.2,360);A.hiss(2400,1,.3)}else if(k==='lompat'){A.tone(220,0,.5,'square',.12,1400);A.hiss(2600,.5,.3)}else{A.boom(26);A.hiss(700,.6,.6)}},
+  power(k){if(k==='mbah')A.mbah();else if(k==='petir'){A.hiss(5200,.18,.55);A.boom(30);A.thunder()}else if(k==='naga')A.roar();else if(k==='pisang'){A.tone(420,0,.8,'sine',.28,1500);A.tone(1500,.55,.6,'sine',.2,360);A.hiss(2400,1,.3)}else if(k==='lompat'){A.tone(220,0,.5,'square',.12,1400);A.hiss(2600,.5,.3)}else{A.boom(26);A.hiss(700,.6,.6)}},
   slide(){A.hiss(700,.5,1.3);A.hiss(1900,.4,.8);A.tone(150,0,.3,'sine',.4,55)},
   dash(v=1){A.hiss(1500,.2,1.5*v);A.hiss(480,.16,1.5*v)},
   mbah(){A.tone(196,0,2.2,'sine',.4,190);[523,784,1047,1319].forEach((f,i)=>A.tone(f,i*.05,1.5,'sine',.11))},
