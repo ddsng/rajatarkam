@@ -65,15 +65,6 @@ TK.POWERS = {
   tekel:{def:1,n:'Super tackle',s:'Super',c:'#a35bff',t:'Sleding panjang yang merobohkan lawan dan merebut bola.'},
   petir:{n:'Sambaran petir',s:'Thunder',c:'#4a5bff',t:'Menyambar semua lawan di sekitar pemain dan mengurangi health mereka. Ikonnya jatuh saat hujan, lalu bisa dipakai kapan saja.'}
 };
-// Keunggulan yang aktif sepanjang laga. Tiga pertama juga dipakai tim di Kick Off, sisanya hanya di mode Challenge.
-TK.PERKS = {
-  baja:{n:'Badan baja',c:'#8fa3b8',t:'Health turun 30% lebih sedikit saat kena tackle atau tendangan.'},
-  angin:{n:'Angin laut',c:'#27c3dd',t:'Lari kencang 25% lebih hemat tenaga dan sedikit lebih cepat.'},
-  alir:{n:'Arus deras',c:'#2f7bff',t:'Operan 40% lebih akurat dan bola lebih sulit direbut.'},
-  batu:{n:'Kepala batu',c:'#b08d62',t:'Lebih sering menang duel udara, dan sundulannya lebih keras.'},
-  wasit:{n:'Wasit langganan',c:'#ff8a3d',t:'Pelanggaran tim ini separuh lebih jarang ditiup. Tidak berguna di laga tanpa wasit.'},
-  semangat:{n:'Semangat raja',c:'#ff5f8f',t:'Health seluruh tim pulih banyak saat turun minum.'}
-};
 // Jangkauan petir dalam meter
 TK.PETIR = 9;
 // Tempo permainan. 1 = kecepatan penuh, lebih kecil = semuanya sedikit lebih lambat.
@@ -115,10 +106,10 @@ TK.SURFACES = [{id:'rumput',name:'Rumput kampung',dec:4.3,e:.54,acc:23,spd:1,bum
   {id:'semen',name:'Semen street ball',dec:3.9,e:.62,acc:25,spd:1,bump:.12,c1:'#3f7f86',c2:'#4a8c92',c3:'#36727a',patch:'#c9683f',patch2:'#d67a4e',out:'#8d8f8c',dust:'#cfcabd'}];
 TK.surface = s => TK.SURFACES[s.cage?1:0];
 // Enam lapangan mode Challenge. tempat = nama gambar latarnya (js/bg-<tempat>.js, lihat tools/tempat.js).
-// kd: pengaruh bercak rumput tinggi dan bercak gundul pada bola. becek: genangan selalu ada. polos: tanpa rumput. mulus: tanpa bercak, rumputnya dipotong belang.
+// kd: pengaruh bercak rumput tinggi dan bercak gundul pada bola. lubang: tambahan bercak gundul. genang: jumlah genangan saat hujan, letaknya di bercak gundul. polos: tanpa rumput. mulus: tanpa bercak, rumputnya dipotong belang.
 // tanah: warna sekitar lapangan (dasar lalu tiga warna bercak). garis: warna garis. langit: perubahan cahaya dan kabut.
 TK.LAPANGAN = {
-  sawah:{id:'sawah',tempat:'sawah',name:'Lapangan sawah',efek:'Becek, bola cepat berhenti.',dec:5.4,e:.36,acc:19.5,spd:.97,bump:.5,kd:[1.35,1.45],becek:1,c1:'#66783a',c2:'#77894a',c3:'#4f602c',patch:'#6f5234',patch2:'#5f452b',dust:'#8a6a44',tanah:['112,136,62','78,104,42','150,164,78','120,92,54'],tiang:'#c9a65e'},
+  sawah:{...TK.SURFACES[0],id:'sawah',tempat:'sawah',name:'Lapangan sawah',efek:'Rumputnya bolong-bolong. Kalau hujan, banyak genangan.',lubang:46,genang:60},
   pantai:{id:'pantai',tempat:'pantai',name:'Lapangan pantai',efek:'Pasir, lari berat dan bola tidak memantul.',dec:5.9,e:.28,acc:17,spd:.93,bump:.35,kd:[1,1],polos:1,c1:'#b49a6b',c2:'#bda677',c3:'#a78b5b',patch:'#a88d5f',patch2:'#bba475',dust:'#f0dcae',tanah:['180,154,107','165,137,88','193,172,128','158,129,82'],garis:'#1b56b8',tiang:'#c9a65e'},
   hutan:{id:'hutan',tempat:'hutan',name:'Lapangan hutan',efek:'Tanah bergelombang, pantulan bola aneh.',dec:4.7,e:.6,acc:21,spd:.98,bump:1,kd:[1.4,.85],c1:'#556a32',c2:'#66793a',c3:'#415226',patch:'#6a4d30',patch2:'#795a3a',dust:'#8a6a48',tanah:['88,98,48','58,78,34','116,96,58','96,74,44'],tiang:'#a9793f'},
   sekolah:{id:'sekolah',tempat:'sekolah',name:'Lapangan sekolah',efek:'Tanah keras, bola cepat dan memantul tinggi.',dec:3.4,e:.7,acc:21,spd:1.02,bump:.35,kd:[1,1],polos:1,c1:'#94704e',c2:'#9d7a58',c3:'#876444',patch:'#a08362',patch2:'#a98d6c',dust:'#dcb98c',tanah:['148,112,78','132,98,66','163,130,96','122,90,62']},
