@@ -352,7 +352,15 @@ body:not(.brawl):not(.edit) #tb [data-t=through]:not(.full){background:rgba(23,1
 @media(prefers-reduced-motion:reduce){#cut.kc.on .band{animation:none}}
 /* Jam: redup saat berhenti, dan tanda waktu tambahan */
 #clk.stop{color:#b9b3c4}.score #tmb{min-width:0;padding:0 10px;background:var(--sun);color:var(--ink);font-weight:700}.score #tmb[hidden]{display:none}
-/* Pilihan kamera di jeda */
-#p-cam[hidden]{display:none}#p-cam .set{margin-top:14px;grid-template-columns:146px minmax(0,1fr)}#p-cam .sn{font-size:16px;padding:0 10px;gap:9px}#p-cam .sn svg{width:26px}#p-cam .op button{min-height:42px;font-size:16px}
-@media(max-height:500px){#p-cam .set{margin-top:9px}#p-cam .op button{min-height:34px;font-size:15px}}
+/* Menu jeda: semua pilihan, termasuk Camera, memakai kartu yang sama besar dan sama tebal */
+#pause:not(.end) .mid{width:min(660px,100%)}#pause:not(.end) nav,#p-cam{--k:60px}#p-cam[hidden]{display:none}
+#pause:not(.end) nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}#pause:not(.end) nav button:last-child:nth-child(odd){grid-column:1/-1}
+#pause:not(.end) nav button{display:flex;align-items:stretch;min-height:var(--k);padding:0;border:0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 4px var(--ink);color:var(--ink);font:400 18px/1.15 var(--d);text-align:left;transform:none}
+#pause:not(.end) nav button>span:last-child{align-self:center;padding:6px 14px;min-width:0}#pause:not(.end) nav small{display:block;margin-top:3px;font:600 14px/1.2 "Barlow",system-ui,sans-serif;color:var(--soft)}
+.pi{flex:0 0 58px;display:grid;place-items:center;background:var(--c);border-right:4px solid var(--ink)}.pi svg,#p-cam .sn svg{display:block;width:30px;flex:none;fill:#fff;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#p-cam .set{margin-top:14px;min-height:var(--k);grid-template-columns:172px minmax(0,1fr)}#p-cam .sn{font-size:18px;padding:0 12px 0 14px;gap:12px}#p-cam .op button{min-height:0;font-size:16px}
+#pause:not(.end) nav button.f,#pause:not(.end) nav button:hover,#p-cam .set.f{padding-left:0;background:#fff0a8;box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--sun)}
+@media(max-height:500px){#pause:not(.end) nav,#p-cam{--k:46px}#pause:not(.end) nav{gap:11px;margin-top:10px}#pause:not(.end) nav button{font-size:16px}#p-cam .set{margin-top:11px;grid-template-columns:142px minmax(0,1fr)}.pi{flex-basis:46px}.pi svg,#p-cam .sn svg{width:24px}#p-cam .sn{font-size:16px;padding:0 9px 0 11px;gap:9px}#p-cam .op button{font-size:15px}#pause:not(.end) nav small{font-size:13px;margin-top:1px}#pause:not(.end) nav button>span:last-child{padding:3px 11px}#pause:not(.end) .final{margin:0}#pause:not(.end) .final div{display:flex;align-items:center;justify-content:center;gap:9px}#pause:not(.end) .final svg{margin:0;width:25px;height:30px}#pause:not(.end) h2{margin-bottom:3px}#pause:not(.end) .goals{margin:2px 0 0;font-size:13px;line-height:1.2}#pause:not(.end) .goals p{margin:0}}
+@media(max-height:380px){#pause:not(.end) nav,#p-cam{--k:42px}#pause:not(.end) .mid{padding-block:9px 14px}#pause:not(.end) h2{font-size:21px}}
+@media(max-width:520px){#pause:not(.end) nav{grid-template-columns:1fr}}
 @media(max-height:500px) and (min-width:561px) and (max-width:760px){.score:has(#tmb:not([hidden]))~#heat{left:57%}.score #tmb{padding:0 7px}#cut.kc .band{width:206px}}

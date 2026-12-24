@@ -220,10 +220,15 @@ $('b-penuh').hidden=alone||!fsCan&&!iph;$('b-putar').hidden=!(fsCan&&coarse&&win
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fsTxt);
 // HP dan tablet hanya dimainkan mendatar: saat tegak, laga dijeda dan muncul petunjuk memutar layar
 const tall=matchMedia('(orientation:portrait) and (pointer:coarse)'),turn=()=>{$('turn').hidden=!tall.matches;if(tall.matches&&m&&m.human[0])pause()};tall.addEventListener?tall.addEventListener('change',turn):tall.addListener(turn);turn();
+// Gambar dan warna tiap pilihan di menu jeda, segaya dengan baris Camera
+const PI={resume:['#ff7a6b','<path d="M7 4.500v15l12.500-7.500z"/>'],swap:['#ffb35c','<path d="M4 8.500h13M13 4.500l4 4-4 4M20 16H7M11 12l-4 4 4 4" fill="none"/>'],tactic:['#8fd8ff','<rect x="3.500" y="3" width="17" height="18" rx="2"/><path d="M12 7.500h.01M8 12h.01M16 12h.01M12 16.500h.01" stroke-width="3.600"/>'],again:['#ffd21f','<path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M19.500 3v5h-5" fill="none"/>'],setup:['#c9a8ff','<path d="M3 7.500h18M3 16.500h18" fill="none"/><circle cx="9" cy="7.500" r="3"/><circle cx="15.500" cy="16.500" r="3"/>'],quit:['#ffc0d4','<path d="M3.500 11.500 12 4l8.500 7.500M6 10v10h12V10" /><path d="M10 20v-5.500h4V20"/>']};PI.next=PI.resume;
+// Atas dan bawah berpindah ke pilihan terdekat menurut letaknya, karena menunya dua kolom
+function jedaNav(c){if(c!=='up'&&c!=='down')return false;const a=items(),o=cur()&&cur().getBoundingClientRect();if(!o)return false;const s=c==='up'?-1:1,x=o.left+o.width/2;let b=-1,v=1e9;
+  a.forEach((e,i)=>{const r=e.getBoundingClientRect(),dy=(r.top+r.height/2-o.top-o.height/2)*s,dx=Math.max(0,r.left-x,x-r.right);if(dy>6&&dy*3+dx<v){v=dy*3+dx;b=i}});focus(b<0?c==='up'?a.length-1:0:b);au.tick();return true}
 function stats(k='pause'){
   // Pemain sendiri yang paling parah bisa diganti dari sini
   inj=m.p.filter(p=>m.human[p.team]&&!p.gk&&!p.ko&&!m.nunggu(p)&&(p.inj||p.hp<45)&&m.left(p.team)>0).sort((a,b)=>a.hp-b.hp)[0]||null;
-  const TB=[...(inj?[['swap',`Ganti ${inj.name} (${Math.round(inj.hp)}%) dengan ${m.best(inj.team).name}`]]:[]),['tactic','Ubah formasi']];
+  const TB=[...(inj?[['swap',`Ganti ${inj.name}`,`Health ${Math.round(inj.hp)}%, ${m.best(inj.team).name} masuk`]]:[]),['tactic','Ubah formasi']];
   // Setelah laga selesai hanya hasil dan menu besar yang tampil
   const end=/^(over|bubar|fover)$/.test(k);$('pause').classList.toggle('end',end);$('pause').classList.toggle('duel',k==='fover');kind=k;$('vs').classList.remove('on');$('cut').classList.remove('on');const t=m.o.teams,[a,b]=m.score;
   $('p-title').textContent=k==='half'?'Turun minum':'Jeda';$('p-title').hidden=end;$('p-goals').hidden=end;$('p-cam').hidden=!/^(pause|half)$/.test(k);$('p-cam').firstElementChild.hidden=$('p-cam').hidden;paint();
@@ -232,7 +237,7 @@ function stats(k='pause'){
   const baris=(n,x,y)=>`<b class="${x>y?'w':''}">${x}</b><span>${n}</span><b class="${y>x?'w':''}">${y}</b>`;
   $('p-score').innerHTML=end?`<div>${crest(t[0])}${t[0].name}</div><i></i><div>${crest(t[1])}${t[1].name}</div>${solo?'':baris('Pertandingan',a,b)}${k==='fover'?baris('Pertarungan',...fres.ko):''}`:`<div>${crest(t[0])}${t[0].name}</div><strong>${a} – ${b}</strong><div>${crest(t[1])}${t[1].name}</div>`;
   $('p-goals').innerHTML=[0,1].map(i=>`<div>${m.goals.filter(g=>g.team===i).map(g=>`<p>${(g.og?g.by.name+' (bunuh diri)':g.p.name)} ${g.min}′</p>`).join('')}</div>`).join('');
-  $('p-nav').innerHTML=(k==='half'?[['next','Mulai babak kedua'],...TB]:k==='bubar'?[['fight',m.human[0]||m.human[1]?'Pilih jagoan':'Tonton baku hantam'],['quit','Menu utama']]:k==='fpause'?[['resume','Lanjut berantem'],['quit','Menu utama']]:k==='fover'&&solo?[['again','Berantem lagi'],['teams','Ganti tim'],['quit','Menu utama']]:k==='fover'?[['again','Laga baru'],['setup','Ubah laga'],['quit','Menu utama']]:k==='over'?[['again','Tanding ulang'],['fight',m.human[0]||m.human[1]?'Baku hantam':'Tonton baku hantam'],['setup','Ubah laga'],['quit','Menu utama']]:[['resume','Lanjutkan'],...TB,['again','Ulang dari awal'],['setup','Ubah laga'],['quit','Menu utama']]).map(x=>`<button data-nav data-act="${x[0]}" id="p-${x[0]}">${x[1]}</button>`).join('');
+  $('p-nav').innerHTML=(k==='half'?[['next','Mulai babak kedua'],...TB]:k==='bubar'?[['fight',m.human[0]||m.human[1]?'Pilih jagoan':'Tonton baku hantam'],['quit','Menu utama']]:k==='fpause'?[['resume','Lanjut berantem'],['quit','Menu utama']]:k==='fover'&&solo?[['again','Berantem lagi'],['teams','Ganti tim'],['quit','Menu utama']]:k==='fover'?[['again','Laga baru'],['setup','Ubah laga'],['quit','Menu utama']]:k==='over'?[['again','Tanding ulang'],['fight',m.human[0]||m.human[1]?'Baku hantam':'Tonton baku hantam'],['setup','Ubah laga'],['quit','Menu utama']]:[['resume','Lanjutkan'],...TB,['again','Ulang dari awal'],['setup','Ubah laga'],['quit','Menu utama']]).map(x=>`<button data-nav data-act="${x[0]}" id="p-${x[0]}"${end||!PI[x[0]]?'':` style="--c:${PI[x[0]][0]}"`}>${end||!PI[x[0]]?x[1]:`<span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[x[0]][1]}</svg></span><span>${x[1]}${x[2]?`<small>${x[2]}</small>`:''}</span>`}</button>`).join('');
 }
 let inj=null;
 // Kartu kabar tim di pojok kanan atas. Yang punya tombol bisa dijawab tanpa menghentikan laga.
@@ -354,13 +359,15 @@ document.addEventListener('click',e=>{const st=e.target.closest('.st'),b=e.targe
   {const f=e.target.closest('[data-np]');if(f){au.wake();return pickPitch(+f.dataset.np)}}
   if(b&&b.dataset.v&&(screen==='setup'||screen==='pause')){const r=b.closest('.set');au.wake();focus(items().indexOf(r),false);S[r.dataset.k]=+b.dataset.v;save();paint();return au.tick()}
   if(b&&b.dataset.go){au.wake();au.ok();if(b.dataset.go==='controls')homeAt=3;show(b.dataset.go)}else if(b&&b.dataset.act)act1(b.dataset.act);else if(b&&(b.id==='b-jeda'||b.id==='b-jeda2'))pause()});
-document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const r=e.target.closest('[data-nav]');if(r){const i=items().indexOf(r);if(i>=0&&i!==idx)focus(i,false)}});
+// Mouse yang diam tidak boleh merebut pilihan dari keyboard atau controller saat layar berganti di bawahnya
+let mx=-1,my=-1;const geser=e=>{const g=e.clientX!==mx||e.clientY!==my;mx=e.clientX;my=e.clientY;return g};document.addEventListener('pointermove',geser);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!geser(e))return;const r=e.target.closest('[data-nav]');if(r){const i=items().indexOf(r);if(i>=0&&i!==idx)focus(i,false)}});
 function pause(){if(screen==='fight'&&F.phase!=='done')return show('pause','fpause');if(screen==='play'&&!demo&&m.phase!=='half'&&m.phase!=='over')show('pause','pause')}
 function nav(c,by){
   if(inGame()){if(c==='news')return newsGo();if(c==='start'||c==='back'&&inp.seen==='keyboard')pause();return}
   if(screen==='controls'&&(c==='up'||c==='down')){$$('#controls .sheet')[0].scrollBy({top:c==='up'?-120:120,behavior:calm?'auto':'smooth'});return}
   if(screen==='controls'&&(c==='left'||c==='right'||c==='prev'||c==='next')){setCt(ctab+(c==='left'||c==='prev'?-1:1));au.tick();return}
-  if(screen==='menu'&&menuNav(c,by))return;if(screen==='setup'&&setupNav(c))return;if(screen==='tactic'&&tacNav(c))return;if(screen==='pick'&&pickNav(c))return;
+  if(screen==='menu'&&menuNav(c,by))return;if(screen==='setup'&&setupNav(c))return;if(screen==='tactic'&&tacNav(c))return;if(screen==='pick'&&pickNav(c))return;if(screen==='pause'&&jedaNav(c))return;
   const e=cur();if(c==='up')focus(idx-1),au.tick();if(c==='down')focus(idx+1),au.tick();
   if(e&&e.dataset.k){if(c==='left')step(e.dataset.k,-1);if(c==='right'||c==='ok')step(e.dataset.k,1)}else if(e){if(c==='left')focus(idx-1);if(c==='right')focus(idx+1);if(c==='ok')e.click()}
   if(c==='start'){if(screen==='setup')act1('play');else if(screen==='menu')act1('lanjut');else if(screen==='pause'&&/^f?pause$/.test(kind))show(F?'fight':'play')}
