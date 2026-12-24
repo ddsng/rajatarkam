@@ -3,7 +3,7 @@
 const KEY={pass:['KeyJ'],shoot:['KeyK'],lob:['KeyU'],through:['KeyI'],jump:['KeyG','KeyE','KeyF','KeyQ'],sprint:['ShiftLeft','ShiftRight','Space']};
 const PAD={pass:0,shoot:1,lob:2,through:3,jump:6,sprint:7},EDGE=['pass','shoot','lob','through','jump'];
 const down=new Set(),hit=new Set();
-addEventListener('keydown',e=>{if(/^(Arrow|Space|Enter)/.test(e.code)&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();if(!e.repeat){down.add(e.code);hit.add(e.code)}else if(/^Arrow/.test(e.code))hit.add(e.code)});
+addEventListener('keydown',e=>{/* sedang mengetik nama tim */if(e.target.tagName==='INPUT'){if(/^(Enter|NumpadEnter|Escape)$/.test(e.code))e.target.blur();return}if(/^(Arrow|Space|Enter)/.test(e.code)&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();if(!e.repeat){down.add(e.code);hit.add(e.code)}else if(/^Arrow/.test(e.code))hit.add(e.code)});
 addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>down.clear());
 const touch={x:0,z:0,b:{}};
 const raw=()=>{try{return[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.buttons.length>=8)}catch{return[]}};

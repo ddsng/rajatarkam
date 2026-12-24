@@ -11,7 +11,7 @@ const S={mode:0,rule:0,np:1,min:1,lv:1,cam:0,t0:0,t1:1,mute:0,getar:0,v:0};
 try{const o=JSON.parse(localStorage.getItem('tarkam')||'{}');for(const k in S)if(Number.isInteger(o[k])&&o[k]>=0)S[k]=o[k]}catch{}
 for(const k in OPT){const v=OPT[k].v;if(S[k]>=(typeof v==='function'?v():v).length)S[k]=0}if(!LAP.includes(S.np))S.np=S.np===0?1:3;/* kamera bawaan sekarang Siaran, pilihan lama dikembalikan sekali */if(S.v<2){S.cam=0;S.v=2}S.t0%=3;S.t1%=3;if(S.t0===S.t1)S.t1=(S.t0+1)%3;
 // solo: menu Fighting, baku hantam tanpa laga. Semua sebelas pemain bisa dipilih, jadi memakai lapangan besar.
-let solo=false;const SZ=()=>TK.SIZES[solo?3:S.np],N=()=>SZ().n;
+let solo=false;/* CR = laga mode Challenge yang sedang disiapkan atau dimainkan */const CR=()=>CU&&CU.laga,TM=t=>CR()?CR().tim[t]:TK.TEAMS[S['t'+t]],SZ=()=>TK.SIZES[solo||CR()?3:S.np],N=()=>SZ().n;let CU=null;
 const save=()=>{try{localStorage.setItem('tarkam',JSON.stringify(S))}catch{}};
 const crest=t=>`<svg viewBox="0 0 64 74" aria-hidden="true"><path d="M32 2 60 11v28c0 17-13 27-28 33C17 66 4 56 4 39V11z" fill="${t.b}" stroke="#1d1416" stroke-width="2"/><path d="M32 7 55 14.500v24C55 53 44 61 32 66.500 20 61 9 53 9 38.500v-24z" fill="${t.a}"/>${t.style==='garis'?`<path d="M23 10v51l5 4V9zM36 9v56l5-4V10z" fill="${t.b}"/>`:t.style==='selempang'?`<path d="M9 20 53 49l-5 6L9 31z" fill="${t.b}"/>`:`<path d="M9 42 32 30l23 12c0 5-2 9-5 13L32 45 14 55c-3-4-5-8-5-13z" fill="${t.b}"/>`}<circle cx="32" cy="31" r="14.500" fill="#fff" stroke="#1d1416" stroke-width="2"/><text x="32" y="38.200" text-anchor="middle" font-family="Dela Gothic One,Impact,sans-serif" font-size="20" fill="#1d1416">${t.name[0]}</text></svg>`;
 const rowIn=k=>`<span>${OPT[k].n}</span><div><button class="st" data-d="-1" tabindex="-1" aria-label="${OPT[k].n} sebelumnya">‹</button><output></output><button class="st" data-d="1" tabindex="-1" aria-label="${OPT[k].n} berikutnya">›</button></div>`;
@@ -65,7 +65,7 @@ function paint(){
 const needPad=()=>S.mode===1&&!inp.pads().length;
 function note(k=cur()&&(cur().dataset.np?'np':cur().dataset.k)){
   const p=inp.pads().length;let s='';
-  if(k==='rule')s=S.rule?'Wasitnya amatir: banyak pelanggaran lolos, kartu kuning gampang keluar, kartu merah jarang. Penonton cepat marah.':'Bebas main keras. Meter penuh sekali, warga turun ke lapangan. Penuh lagi, laga dihentikan dan lanjut baku hantam.';else if(k==='lv')s=['Lawan lambat bereaksi, cocok untuk pemula.','Lawan seimbang.','Lawan cepat dan jarang salah.'][S.lv];else if(k==='min')s=`90 menit laga dipadatkan jadi ${TK.MINUTES[S.min]} menit. Jam berhenti saat bola keluar, lalu ada waktu tambahan.`;else if(k==='np')s=SZ().cage?`Street ball dalam kurungan ${SZ().L} × ${SZ().W} m. Bola memantul di pagar dan tidak pernah keluar.`:`Lapangan rumput ${SZ().L} × ${SZ().W} m untuk ${N()} orang per tim.`;else if(cur()&&cur().id==='b-strategi')s=`Formasi ${TK.TEAMS[S.t0].name}: ${T4.name(lineup(S.t0))}.`;
+  if(k==='rule')s=S.rule?'Wasitnya amatir: banyak pelanggaran lolos, kartu kuning gampang keluar, kartu merah jarang. Penonton cepat marah.':'Bebas main keras. Meter penuh sekali, warga turun ke lapangan. Penuh lagi, laga dihentikan dan lanjut baku hantam.';else if(k==='lv')s=['Lawan lambat bereaksi, cocok untuk pemula.','Lawan seimbang.','Lawan cepat dan jarang salah.'][S.lv];else if(k==='min')s=`90 menit laga dipadatkan jadi ${TK.MINUTES[S.min]} menit. Jam berhenti saat bola keluar, lalu ada waktu tambahan.`;else if(k==='np')s=SZ().cage?`Street ball dalam kurungan ${SZ().L} × ${SZ().W} m. Bola memantul di pagar dan tidak pernah keluar.`:`Lapangan rumput ${SZ().L} × ${SZ().W} m untuk ${N()} orang per tim.`;else if(cur()&&cur().id==='b-strategi')s=`Formasi ${TM(0).name}: ${T4.name(lineup(TM(0)))}.`;
   {const i=cur()&&cur().dataset.mo;$('mo-n').textContent=i!=='1'?'':p>1?'Pemain 1 memakai controller pertama, pemain 2 controller kedua.':p?'Pemain 1 memakai keyboard, pemain 2 memakai controller.':'Mode ini butuh minimal satu controller. Sambungkan lalu tekan tombol apa saja.'}
   $('note').textContent=s}
 // ---------- adegan ----------
@@ -78,9 +78,9 @@ const src=i=>{const p=inp.pads();if(S.mode!==1)return{kb:i===0,pads:i===0?p:[]};
 // Waktu dan cuaca diundi. Undian di menu dipakai untuk laga berikutnya, jadi latarnya sudah termuat saat kick-off.
 let W={time:Math.floor(Math.random()*3),rain:Math.random()<.35},fresh=true;const roll=()=>{W={time:(W.time+1+Math.floor(Math.random()*2))%3,rain:Math.random()<.35}};
 function make(isDemo){
-  demo=isDemo;F=null;fres=null;fview.hide();const n=N(),size=SZ(),surface=TK.surface(size),teams=[TK.TEAMS[S.t0],TK.TEAMS[S.t1]];
-  m=new Match({size,surface,rain:W.rain,shift:!isDemo,rule:S.rule,teams,lineups:[S.mode===2||!isDemo?lineup(S.t0):T4.cpu(teams[0],n),S.mode===0||isDemo?T4.cpu(teams[1],n):lineup(S.t1)],minutes:isDemo?10:TK.MINUTES[S.min],level:TK.LEVELS[isDemo?1:S.lv],humans:isDemo?[false,false]:HUM(),adu:!isDemo,emit:on});m.rate/=TK.PACE;
-  const k=[size.id,W.time,S.t0,S.t1].join();if(k!==wkey){wkey=k;world.build({size,surface,teams:TK.kits(...teams).map((k,i)=>({...teams[i],a:k.a,b:k.b})),turf:m.turf,time:TK.TIMES[W.time].id,puddles:m.puddles,boxD:m.boxD,boxW:m.boxW});m0=m.puddles;m1=m.turf}else{m.puddles=m0;m.turf=m1}world.wet(m.wet)
+  demo=isDemo;F=null;fres=null;fview.hide();const n=N(),size=SZ(),surface=TK.surface(size),teams=[TM(0),TM(1)],cr=CR();
+  m=new Match({size,surface,rain:W.rain,shift:!isDemo,rule:cr?cr.rule:S.rule,teams,lineups:[S.mode===2||!isDemo?lineup(TM(0)):T4.cpu(teams[0],n),S.mode===0||isDemo?T4.cpu(teams[1],n):lineup(TM(1))],minutes:isDemo?10:cr?4:TK.MINUTES[S.min],level:!isDemo&&cr?cr.level:TK.LEVELS[isDemo?1:S.lv],humans:isDemo?[false,false]:HUM(),adu:!isDemo,emit:on});m.rate/=TK.PACE;/* di Challenge skill tidak jatuh di lapangan */if(cr)m.dropT=1e9;
+  const k=[size.id,W.time,teams[0].id,teams[0].a,teams[0].b,teams[1].id].join();if(k!==wkey){wkey=k;world.build({size,surface,teams:TK.kits(...teams).map((k,i)=>({...teams[i],a:k.a,b:k.b})),turf:m.turf,time:TK.TIMES[W.time].id,puddles:m.puddles,boxD:m.boxD,boxW:m.boxW});m0=m.puddles;m1=m.turf}else{m.puddles=m0;m.turf=m1}world.wet(m.wet)
   world.arena(false);kabar=isDemo?null:new TK.Kabar(m);kom=isDemo?null:new TK.Komentar(m,(k,n)=>au.komen(k,n));const ks=TK.kits(...teams);act.build(m,ks,surface.dust);jt=null;act.jatuh(null);[0,1].forEach(i=>{$('k'+i).style.background=ks[i].a;$('n'+i).textContent=teams[i].code});mkits=ks;
   rec=[];replay=null;hudScore();if(isDemo){m.clock=5;for(let i=0;i<200;i++)m.step(1/60)}
 }
@@ -178,8 +178,9 @@ function hudScore(){$('sc').textContent=m.score.join(' – ')}
 let idx=0,kind='pause';
 const inGame=()=>screen==='play'||screen==='fight';
 const items=()=>inGame()?[]:$$('[data-nav]',$(screen)).filter(e=>!e.hidden),cur=()=>items()[idx];
-function focus(i,scroll=true){const a=items();if(!a.length)return;idx=(i+a.length)%a.length;$$('.f').forEach(e=>e.classList.remove('f'));a[idx].classList.add('f');if(scroll)a[idx].scrollIntoView({block:'nearest'});if(screen==='setup'||screen==='mode')note();if(screen==='pick'&&cur().dataset.f&&+cur().dataset.f!==pk.s){pk.s=+cur().dataset.f;pickStar()}}
+function focus(i,scroll=true){const a=items();if(!a.length)return;idx=(i+a.length)%a.length;$$('.f').forEach(e=>e.classList.remove('f'));a[idx].classList.add('f');if(scroll)a[idx].scrollIntoView({block:'nearest'});if(screen==='setup'||screen==='mode')note();if(screen==='peta')CU.sorot();if(screen==='pick'&&cur().dataset.f&&+cur().dataset.f!==pk.s){pk.s=+cur().dataset.f;pickStar()}}
 function show(s,k){
+  if(s==='home'&&CU)$('h-cs').textContent=CU.ringkas();
   if(k&&demo)return;screen=s;if(s!=='play')document.body.classList.remove('padu','pkiper');$$('.screen').forEach(e=>e.classList.toggle('on',e.id===s));$('hud').hidden=s!=='play';$('fh').hidden=s!=='fight';tbMode(s==='fight'?'fight':'att');lyDrag=null;if(s!=='layout')lyClean();if(s!=='play'&&s!=='pause')runSet(false);if(s!=='play'){PW[0]=PW[1]=null;$('g0').hidden=$('g1').hidden=true}touchUI();if(s==='pause')stats(k);if(!inGame())focus(s==='setup'?LAP.indexOf(S.np):s==='menu'?0:s==='mode'?S.mode:s==='home'?homeAt:0,false);if(s==='controls')setCt(ctab<0?inp.pads().length?1:tch?0:2:ctab);if(s==='tactic')$('tactic').scrollTop=0;if(s==='setup')$('setup').scrollTop=0;if(inGame())$$('.f').forEach(e=>e.classList.remove('f'));if(document.activeElement)document.activeElement.blur()}
 // Tulisan tombol sentuh mengikuti keadaan: menyerang, bertahan, atau baku hantam
 const TBL={edit:{through:'Skill',lob:'Lob',shoot:'Shoot',pass:'Pass',sprint:'Run'},att:{through:'Skill',jump:'',lob:'Lob',shoot:'Shoot',pass:'Pass',sprint:'Run'},def:{through:'Skill',jump:'Flying kick',lob:'Slide',shoot:'Tackle',pass:'',sprint:'Run'},fight:{lob:'Special',through:'Ultimate',shoot:'Kick',pass:'Punch',sprint:'Guard'}};
@@ -245,7 +246,8 @@ function stats(k='pause'){
   const baris=(n,x,y)=>`<b class="${x>y?'w':''}">${x}</b><span>${n}</span><b class="${y>x?'w':''}">${y}</b>`;
   $('p-score').innerHTML=end?`<div>${crest(t[0])}${t[0].name}</div><i></i><div>${crest(t[1])}${t[1].name}</div>${solo?'':baris('Pertandingan',a,b)+(m.adu&&m.adu.juara>=0?baris('Penalti',...m.adu.s):'')}${k==='fover'?baris('Pertarungan',...fres.ko):''}`:`<div>${crest(t[0])}${t[0].name}</div><strong>${a} – ${b}${m.adu?`<small>Penalti ${m.adu.s.join(' – ')}</small>`:''}</strong><div>${crest(t[1])}${t[1].name}</div>`;
   $('p-goals').innerHTML=[0,1].map(i=>`<div>${m.goals.filter(g=>g.team===i).map(g=>`<p>${(g.og?g.by.name+' (bunuh diri)':g.p.name)} ${g.min}′</p>`).join('')}</div>`).join('');
-  $('p-nav').innerHTML=(k==='half'?[['next','Mulai babak kedua'],...TB]:k==='bubar'?[['fight',m.human[0]||m.human[1]?'Pilih jagoan':'Tonton baku hantam'],['quit','Menu utama']]:k==='fpause'?[['resume','Lanjut berantem'],['quit','Menu utama']]:k==='fover'&&solo?[['again','Berantem lagi'],['teams','Ganti tim'],['quit','Menu utama']]:k==='fover'?[['again','Laga baru'],['setup','Ubah laga'],['quit','Menu utama']]:k==='over'?[['again','Tanding ulang'],['fight',m.human[0]||m.human[1]?'Baku hantam':'Tonton baku hantam'],['setup','Ubah laga'],['quit','Menu utama']]:[['resume','Lanjutkan'],...TB,['again','Ulang dari awal'],['setup','Ubah laga'],['quit','Menu utama']]).map(x=>`<button data-nav data-act="${x[0]}" id="p-${x[0]}"${end||!PI[x[0]]?'':` style="--c:${PI[x[0]][0]}"`}>${end||!PI[x[0]]?x[1]:`<span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[x[0]][1]}</svg></span><span>${x[1]}${x[2]?`<small>${x[2]}</small>`:''}</span>`}</button>`).join('');
+  const cr=CR();if(cr){if(k==='over')CU.catat(m,(m.adu?m.adu.juara:a>b?0:1)===0,false);if(k==='fover')CU.catat(m,fres.w===0,true)}
+  $('p-nav').innerHTML=(cr&&k==='pause'?[['resume','Lanjutkan'],...TB,['quit','Kembali ke peta','Laga ini tidak dihitung']]:cr&&k==='bubar'?[['fight','Pilih jagoan'],['chasil','Menyerah']]:cr&&/^f?over$/.test(k)?[['chasil','Lanjut']]:k==='half'?[['next','Mulai babak kedua'],...TB]:k==='bubar'?[['fight',m.human[0]||m.human[1]?'Pilih jagoan':'Tonton baku hantam'],['quit','Menu utama']]:k==='fpause'?[['resume','Lanjut berantem'],['quit','Menu utama']]:k==='fover'&&solo?[['again','Berantem lagi'],['teams','Ganti tim'],['quit','Menu utama']]:k==='fover'?[['again','Laga baru'],['setup','Ubah laga'],['quit','Menu utama']]:k==='over'?[['again','Tanding ulang'],['fight',m.human[0]||m.human[1]?'Baku hantam':'Tonton baku hantam'],['setup','Ubah laga'],['quit','Menu utama']]:[['resume','Lanjutkan'],...TB,['again','Ulang dari awal'],['setup','Ubah laga'],['quit','Menu utama']]).map(x=>`<button data-nav data-act="${x[0]}" id="p-${x[0]}"${end||!PI[x[0]]?'':` style="--c:${PI[x[0]][0]}"`}>${end||!PI[x[0]]?x[1]:`<span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true">${PI[x[0]][1]}</svg></span><span>${x[1]}${x[2]?`<small>${x[2]}</small>`:''}</span>`}</button>`).join('');
 }
 let inj=null;
 // Kartu kabar tim di pojok kanan atas. Yang punya tombol bisa dijawab tanpa menghentikan laga.
@@ -256,7 +258,7 @@ function newsGo(){if(screen!=='play'||!kabar||replay)return;const a=kabar.answer
 $('news').onclick=e=>{e.stopPropagation();newsGo()};
 // ---------- alur menu ----------
 // Kick Off: mode, tim, lapangan, main. Fighting: mode, tim, jagoan, berantem.
-let homeAt=1,LOOK=.6;
+let homeAt=0,LOOK=.6;
 let ctab=-1;const cpIcon=TK.panduan($('cp'),ICO,k=>badge(k));
 // Tab Control: pertama kali dibuka langsung ke alat yang sedang dipakai
 function setCt(i,f=true){ctab=(i+3)%3;$$('[data-ct]').forEach((b,j)=>{b.classList.toggle('sel',j===ctab);b.setAttribute('aria-pressed',j===ctab)});$$('[data-cp]').forEach((b,j)=>b.hidden=j!==ctab);$('b-tata').hidden=ctab!==0;cpIcon();$$('#controls .sheet')[0].scrollTop=0;if(f)focus(ctab,false)}
@@ -271,10 +273,17 @@ function setupNav(c){const a=items(),n=LAP.length,R=a.findIndex(e=>e.dataset.k),
   return c==='up'?to(R+r-1):c==='down'}
 function startMatch(){
   if(needPad())return show('mode');
-  au.wake();au.muat([0,1,3]);au.mute(!!S.mute);if(!fresh)roll();fresh=false;make(false);slowT=0;show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TK.TEAMS[S.t0].name,`lawan ${TK.TEAMS[S.t1].name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${TK.TEAMS[S.t1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
+  au.wake();au.muat([0,1,3]);au.mute(!!S.mute);if(!fresh)roll();fresh=false;if(CR())W={...CR().W};make(false);slowT=0;show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TM(0).name,`lawan ${TM(1).name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${m.o.teams[1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
 function act1(a){
   au.wake();au.mute(!!S.mute);if(a==='soon')return au.tick();au.ok();
   if(a==='full')fsTgl();
+  // ---------- mode Challenge ----------
+  if(a==='cerita'){homeAt=0;solo=false;S.mode=0;paint();return CU.buka()}
+  if(a==='cback')return CU.nav('back');
+  if(a==='ctaktik'){tacCR=true;return openTac()}
+  if(a==='chasil'){CU.catat(m,false,m.bubar);big('');$('vs').classList.remove('on');$('cut').classList.remove('on');roll();fresh=true;make(true);return CU.hasil()}
+  if(CU.act(a))return;
+  if(a==='quit'&&CR()){big('');$('vs').classList.remove('on');$('cut').classList.remove('on');make(true);return CU.peta()}
   if(a==='getar'){S.getar=S.getar?0:1;save();paint();getar([25,40,25],3)}
   if(a==='mute'){/* suara belum sempat terbuka: ketukan ini menyalakannya, bukan mematikan */S.mute=S.mute||sndOff?0:1;sndOff=false;au.mute(!!S.mute);save();paint()}
   if(a==='back')backTo();if(a==='layout'){show('layout');lyMode('m');focus(items().indexOf($('ly-ok')),false)}if(a==='lyreset'){LY[lyM]={};lySave();applyLy();lyPaint()}if(a==='kick')begin(false);if(a==='brawlonly')begin(true);if(a==='lanjut'){if(solo)startSolo();else show('setup')}if(a==='pback'||a==='teams'){roll();fresh=true;make(true);show('menu')}if(a==='tactic')openTac();if(a==='tback')closeTac();if(a==='again'&&solo)startSolo();else if(a==='play'||a==='again'){big('');startMatch()}if(a==='resume')show(F?'fight':'play');if(a==='fight')openPick();if(a==='brawl')pickDone();if(a==='swap'&&inj){const n=inj.name,b=m.pull(inj);if(b&&m.phase!=='half')say(`${b.name} siap masuk menggantikan ${n} begitu bola keluar`,3.2);show('pause',kind)}if(a==='next'){m.second();rec=[];show('play');au.whistle(1)}
@@ -328,16 +337,19 @@ function fightFrame(dt){
 const T4=TK.tac;let LU={};try{LU=JSON.parse(localStorage.getItem('tarkam-formasi')||'{}')||{}}catch{}
 // Yang dipilih hanya formasi; pemain yang paling cocok di tiap garis dipasang otomatis
 const fill=(tm,ids,c)=>T4.fill(tm,ids,c),ALL=[1,2,3,4,5,6,7,8,9,10];
-function lineup(ti,id){const t=TK.TEAMS[ti],k=t.id+N(),F=T4.forms(N()-1);if(id){LU[k]=id;try{localStorage.setItem('tarkam-formasi',JSON.stringify(LU))}catch{}}return fill(t,ALL,(F.find(f=>f.id===LU[k])||F[0]).c)}
+function lineup(t,id){const k=t.id+N(),F=T4.forms(N()-1);if(id){LU[k]=id;try{localStorage.setItem('tarkam-formasi',JSON.stringify(LU))}catch{}}return fill(t,ALL,(F.find(f=>f.id===LU[k])||F[0]).c)}
+// Formasi tim Challenge selalu untuk 11 pemain
+function lineup11(t,id){const k=t.id+11,F=T4.forms(10);if(id){LU[k]=id;try{localStorage.setItem('tarkam-formasi',JSON.stringify(LU))}catch{}}return fill(t,ALL,(F.find(f=>f.id===LU[k])||F[0]).c)}
 let tac={t:0,live:false,L:[]};
-const tTeam=()=>TK.TEAMS[S['t'+tac.t]],tL=()=>tac.L[tac.t],tForms=()=>T4.forms(T4.flat(tL()).length),tOn=()=>items().findIndex(e=>e.dataset.fm===T4.name(tL()));
-function openTac(){tac={t:0,live:!demo,back:kind,L:!demo?m.lines.map(T4.copy):[lineup(S.t0),lineup(S.t1)]};tacPaint();show('tactic');focus(Math.max(0,tOn()),false)}
+let tacCR=false;/* formasi tim Challenge, dibuka dari layar Skuad */const tTeam=()=>tac.live?m.o.teams[tac.t]:tacCR?tac.tim:TK.TEAMS[S['t'+tac.t]],tL=()=>tac.L[tac.t],tForms=()=>T4.forms(T4.flat(tL()).length),tOn=()=>items().findIndex(e=>e.dataset.fm===T4.name(tL()));
+function openTac(){if(!demo)tacCR=false;const cu=tacCR&&CU.tim();tac={t:0,live:!demo,back:kind,tim:cu,L:!demo?m.lines.map(T4.copy):cu?[lineup11(cu)]:[lineup(TM(0)),lineup(TM(1))]};tacPaint();show('tactic');focus(Math.max(0,tOn()),false)}
 function closeTac(){
   if(tac.live){[0,1].forEach(t=>{if(T4.name(tac.L[t])!==T4.name(m.lines[t]))m.setLineup(t,tac.L[t])});show('pause',tac.back);return}
+  if(tacCR){tacCR=false;return CU.act('cskuad')}
   show('setup');focus(items().indexOf($('b-mulai')),false)}
 function setForm(id){const f=tForms().find(f=>f.id===id);if(!f)return;au.tick();
   // Saat laga berjalan pemainnya tetap, hanya posisinya yang berubah
-  tac.L[tac.t]=tac.live?fill(tTeam(),T4.flat(tL()),f.c):lineup(S['t'+tac.t],id);tacPaint();focus(tOn(),false)}
+  tac.L[tac.t]=tac.live?fill(tTeam(),T4.flat(tL()),f.c):tacCR?lineup11(tTeam(),id):lineup(tTeam(),id);tacPaint();focus(tOn(),false)}
 function swapTeam(){au.tick();tac.t=1-tac.t;tacPaint();focus(Math.max(0,tOn()),false)}
 function tacNav(c){
   const e=cur(),a=items();if(c==='back'){closeTac();return true}if((c==='prev'||c==='next')&&S.mode){swapTeam();return true}
@@ -359,6 +371,7 @@ function tacPaint(){
   $('tp').innerHTML=chip(0,50,89)+T4.spots(L).map(s=>chip(s.id,50+s.w*(s.w&&T4.counts(L)[s.l]>5?100:86),[66,39,13][s.l]-(s.u-[.22,.42,.68][s.l])*38)).join('')}
 function step(k,d){if(screen==='layout')return lySize(k==='lyA',d);if(screen==='tactic')return swapTeam();const n=vals(k).length;S[k]=(S[k]+d+n)%n;save();paint();au.tick()}
 document.addEventListener('click',e=>{const st=e.target.closest('.st'),b=e.target.closest('button');if(st){const r=st.closest('[data-k]'),k=r.dataset.k;focus(items().indexOf(r),false);return step(k,+st.dataset.d)}
+  if(CU.klik(e))return;
   {const f=e.target.closest('[data-fm]');if(screen==='tactic'&&f)return setForm(f.dataset.fm)}
   {const f=e.target.closest('[data-f]');if(screen==='pick'&&f)return pickTap(+f.dataset.f)}
   if(b&&b.dataset.ct){au.wake();au.tick();return setCt(+b.dataset.ct)}
@@ -375,7 +388,7 @@ function nav(c,by){
   if(inGame()){if(c==='news')return newsGo();if(c==='start'||c==='back'&&inp.seen==='keyboard')pause();return}
   if(screen==='controls'&&(c==='up'||c==='down')){$$('#controls .sheet')[0].scrollBy({top:c==='up'?-120:120,behavior:calm?'auto':'smooth'});return}
   if(screen==='controls'&&(c==='left'||c==='right'||c==='prev'||c==='next')){setCt(ctab+(c==='left'||c==='prev'?-1:1));au.tick();return}
-  if(screen==='menu'&&menuNav(c,by))return;if(screen==='setup'&&setupNav(c))return;if(screen==='tactic'&&tacNav(c))return;if(screen==='pick'&&pickNav(c))return;if(screen==='pause'&&jedaNav(c))return;
+  if(CU.nav(c))return;if(screen==='menu'&&menuNav(c,by))return;if(screen==='setup'&&setupNav(c))return;if(screen==='tactic'&&tacNav(c))return;if(screen==='pick'&&pickNav(c))return;if(screen==='pause'&&jedaNav(c))return;
   const e=cur();if(c==='up')focus(idx-1),au.tick();if(c==='down')focus(idx+1),au.tick();
   if(e&&e.dataset.k){if(c==='left')step(e.dataset.k,-1);if(c==='right'||c==='ok')step(e.dataset.k,1)}else if(e){if(c==='left')focus(idx-1);if(c==='right')focus(idx+1);if(c==='ok')e.click()}
   if(c==='start'){if(screen==='setup')act1('play');else if(screen==='menu')act1('lanjut');else if(screen==='pause'&&/^f?pause$/.test(kind))show(F?'fight':'play')}
@@ -417,7 +430,7 @@ function hud(){
   [0,1].forEach(t=>{const e=$('j'+t),n=m.mates(t).length;if(e.textContent!==''+n){e.textContent=n;e.setAttribute('aria-label',n+' pemain')}e.classList.toggle('low',n<m.o.size.n)});
   [0,1].forEach(t=>{const w=$('w'+t),p=m.ctrl[t];w.hidden=!m.human[t]||!p;if(w.hidden)return;if(w.pid!==p.q){w.pid=p.q;w.lastElementChild.innerHTML=TK.face(p.q,m.o.teams[t],{crop:1})+`<b>${p.q.rtg}</b>`;w.lastElementChild.style.background=m.o.teams[t].a}w.children[0].textContent=`${p.num}  ${p.name}`;w.children[0].classList.toggle('kng',p.yel>0);const cp=Math.round(p.hp),sm=w.children[1];sm.textContent=`${p.inj?'Cedera':cp<40?'Pincang':cp<75?'Memar':'Bugar'} ${cp}%`;sm.className=cp<40?'low':'';if(w.sid!==p.q){w.sid=p.q;w.children[2].innerHTML=TK.STATS.map(([k,,s])=>`<span>${s}<b>${p.q.st[k]}</b></span>`).join('')}w.children[3].classList.toggle('low',!!p.pant||p.stam<.2);w.children[3].firstChild.style.transform=`scaleX(${p.stam})`;w.children[4].className=hc(cp);w.children[4].firstChild.style.transform=`scaleX(${p.hp/100})`});
   // Skill yang disimpan: di atas panel pemain, atau di tombol skill pada layar sentuh
-  [0,1].forEach(t=>{const e=$('kp'+t);e.hidden=!m.human[t];if(e.hidden)return;const B=m.bag[t],k=m.next(t),w=TK.POWERS[k],g=m.mbah[t],rest=B.slice();rest.splice(B.indexOf(k),1);const id=k+g+B.join(),gt=g>1?`${g} gol akan diblok Mbah`:'gawang dijaga Mbah';if(e.dataset.k!==id+inp.seen){e.dataset.k=id+inp.seen;e.className='kp'+(t?' r':'')+(w?' full':'');e.children[0].src=w?badge(k):g?badge('mbah'):'';e.children[0].hidden=!w&&!g;e.children[1].textContent=w?w.n:g?'Mbah menjaga gawang':'Belum ada jurus';e.children[2].textContent=w?`Tekan ${m.human[1]&&t===1||inp.seen==='pad'?'Y':'I'}${rest.length?', lalu '+TK.POWERS[rest[0]].n.replace('Tendangan ','')+(rest.length>1?` +${rest.length-1}`:''):g?', '+gt:''}`:g?(g>1?g+' gol':'Satu gol')+' akan diblok':'Ambil ikon di lapangan'}
+  [0,1].forEach(t=>{const e=$('kp'+t);e.hidden=!m.human[t];if(e.hidden)return;const B=m.bag[t],k=m.next(t),w=TK.POWERS[k],g=m.mbah[t],rest=B.slice();rest.splice(B.indexOf(k),1);const id=k+g+B.join(),gt=g>1?`${g} gol akan diblok Mbah`:'gawang dijaga Mbah';if(e.dataset.k!==id+inp.seen){e.dataset.k=id+inp.seen;e.className='kp'+(t?' r':'')+(w?' full':'');e.children[0].src=w?badge(k):g?badge('mbah'):'';e.children[0].hidden=!w&&!g;e.children[1].textContent=w?w.n:g?'Mbah menjaga gawang':'Belum ada jurus';e.children[2].textContent=w?`Tekan ${m.human[1]&&t===1||inp.seen==='pad'?'Y':'I'}${rest.length?', lalu '+TK.POWERS[rest[0]].n.replace('Tendangan ','')+(rest.length>1?` +${rest.length-1}`:''):g?', '+gt:''}`:g?(g>1?g+' gol':'Satu gol')+' akan diblok':CR()?'Tim ini belum punya skill':'Ambil ikon di lapangan'}
     if(!t&&tch){tbMode(m.phase==='riot'||m.defending(0)?'def':'att');const b=$$('#tb [data-t=through]')[0],tx=w?w.s:'Skill',tn=B.length>1?B.length:'';b.classList.toggle('full',!!w);if(b.dataset.v!==tx+tn||!b.innerHTML||!!w!==!!$$('img',b)[0]){b.dataset.v=tx+tn;b.style.setProperty('--w',w?w.c:'');b.innerHTML=(w?`<img src="${badge(k)}" alt="">`:tx)+(tn?`<em>${tn}</em>`:'');b.setAttribute('aria-label',tx+(tn?`, ${tn} jurus tersimpan`:''))}$$('#tb [data-t=sprint]')[0].style.setProperty('--v',m.ctrl[0]?m.ctrl[0].stam*100+'%':'0%')}});
   power();
   $('heat').hidden=!!m.adu;aduHud();{const z=m.stage(),h=$('heat');h.className='z'+z;h.firstElementChild.textContent=m.phase==='play'&&m.both()>.4&&z<3?'Dua tim main keras!':'Kerusuhan: '+['adem','mulai panas',m.riots?'hampir bubar':'hampir rusuh','penuh!'][z];h.lastElementChild.firstElementChild.style.transform=`scaleX(${m.heat})`;$('hot').style.opacity=m.phase==='riot'?.9:clamp((m.heat-.5)*1.3,0,.6)}
@@ -476,6 +489,7 @@ function frame(dt){
   v=v||TK.Actors.snap(m);act.draw(v,time,live?dt:0,m,!demo&&!replay&&m.phase!=='goal');bars(!demo&&!replay&&!m.adu&&m.phase!=='goal'?v:null);world.update(time,dt,look.x,look.z,m);camera(dt,v);tail(dt)}
 function tail(dt){
   if(callT>0&&(callT-=dt)<=0)$('call').classList.remove('on')}
+CU=TK.CeritaUI({$,$$,crest,au,calm,focus,items,cur,show,layar:()=>screen,tanding:()=>{big('');startMatch()},pulang(){CU.lepas();show('home');redo(300)}});
 paint();make(true);document.fonts&&document.fonts.load('40px "Dela Gothic One"').then(f=>{if(f.length){TK.fontOK=1}if(f.length&&demo){wkey='';make(true)}}).catch(()=>{});show('home');padTxt();$('load').remove();au.start();au.mute(!!S.mute);cpos.set(10,16,m.L*.5+18);requestAnimationFrame(tick);
-TK.dev={get W(){return W},set W(v){W=v;fresh=true},startFight,openPick,world,get F(){return F},S,R,scene,cam,get m(){return m},frame,startMatch,show,make,paint,set screen(s){screen=s}};
+TK.dev={get CU(){return CU},act1,get W(){return W},set W(v){W=v;fresh=true},startFight,openPick,world,get F(){return F},S,R,scene,cam,get m(){return m},frame,startMatch,show,make,paint,set screen(s){screen=s}};
 }

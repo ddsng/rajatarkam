@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Raja Tarkam</title>
-<meta name="claude:search" content="Raja Tarkam: game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, flying kick, dengan gerak pemain halus. Pemain bisa cedera, penonton bisa turun saat rusuh, dan laga yang terlalu kasar lanjut ke baku hantam. Tiga kampung bertetangga dengan 14 pemain berciri khas, keunggulan tim sendiri, jurus yang jatuh di lapangan, dan pilihan formasi. Cuaca acak. Main 5 lawan 5 street ball dalam kurungan atau 11 lawan 11 di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
+<meta name="claude:search" content="Raja Tarkam: game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, flying kick. Pemain bisa cedera, penonton bisa turun saat rusuh, dan laga yang terlalu kasar lanjut ke baku hantam. Tiga kampung bertetangga dengan 14 pemain berciri khas, keunggulan tim sendiri, jurus, dan pilihan formasi. Mode Challenge: buat tim sendiri dan kalahkan enam tim sampai jadi Raja Tarkam kecamatan. Main 5 lawan 5 street ball atau 11 lawan 11 di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raja Tarkam"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
 <main id="home" class="screen on">
   <h1><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5 34 2 9l14 10L30 3l14 16L58 9l-3 25z"/><path d="M6 34h48"/></svg>Raja Tarkam</h1>
   <nav aria-label="Menu utama">
-    <button data-nav data-act="soon" id="h-challenge" aria-disabled="true">Challenge<small>Segera hadir</small></button>
+    <button data-nav data-act="cerita" id="h-challenge">Challenge<small id="h-cs"></small></button>
     <button data-nav data-act="kick" id="h-kick">Kick Off</button>
     <button data-nav data-act="brawlonly" id="h-fight">Fighting</button>
     <button data-nav data-go="controls" id="h-control">Control</button>
@@ -49,6 +49,34 @@
   <div class="sg"><div id="lp"></div><div id="rows"></div></div>
   <p class="note" id="note" role="status"></p>
   <div class="bar"><button data-nav data-act="back" id="b-kembali">Kembali</button><button data-nav data-act="tactic" id="b-strategi">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Play</button></div>
+</section>
+
+<section id="cbaru" class="screen pg">
+  <header><h2>Buat tim</h2><p>Jadilah Raja Tarkam</p></header>
+  <div class="cbg">
+    <div id="cb-lihat"></div>
+    <div class="cbk"><label for="cb-nama">Nama tim</label><div class="cbn"><input id="cb-nama" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button data-nav data-act="cacak" id="b-cacak">Acak</button></div><p class="cbl">Jersey</p><div id="cb-js"></div></div>
+  </div>
+  <div class="bar"><button data-nav data-act="cback" id="b-cbkembali">Kembali</button><button data-nav data-act="cmulai" id="b-cmulai" class="go">Mulai</button></div>
+</section>
+
+<section id="peta" class="screen pg">
+  <header><h2 id="cp-judul"></h2><div class="ckep"></div></header>
+  <div class="cpg"><div class="cpk"><div id="cp-peta"></div></div><div id="cp-info"></div></div>
+  <div class="bar"><button data-nav data-act="cback" id="b-cpkembali">Kembali</button><button data-nav data-act="chapus" id="b-chapus">Tim baru</button><button data-nav data-act="cskuad" id="b-cskuad">Skuad</button><button data-nav data-act="cmain" id="b-cmain" class="go">Tanding</button></div>
+</section>
+
+<section id="skuad" class="screen pg">
+  <header><h2>Skuad</h2><div class="ckep"></div></header>
+  <div id="ck-isi"></div>
+  <p class="note" id="ck-n"></p>
+  <div class="bar"><button data-nav data-act="cback" id="b-ckembali">Kembali</button><button data-nav data-act="ctaktik" id="b-ctaktik">Formasi</button></div>
+</section>
+
+<section id="chasil" class="screen pg">
+  <header><h2 id="ch-j"></h2><div class="ckep"></div></header>
+  <div class="chg"><div id="ch-a"></div><div id="ch-n"></div><div id="ch-b"></div></div>
+  <div class="bar"><button data-nav data-act="cpeta" id="b-cpeta" class="go">Lanjut</button></div>
 </section>
 
 <section id="tactic" class="screen">
@@ -155,6 +183,7 @@
 <script src="js/art.js"></script>
 <script src="js/tactics.js"></script>
 <script src="js/match.js"></script>
+<script src="js/cerita.js"></script>
 <script src="js/kabar.js"></script>
 <script src="js/komentar.js"></script>
 <script src="js/fight.js"></script>
@@ -166,6 +195,7 @@
 <script src="js/input.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/panduan.js"></script>
+<script src="js/cerita-ui.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ const ballTex=()=>{const W=512,H=256,c=document.createElement('canvas');c.width=
   x.putImageData(d,0,0);x.globalAlpha=.16;x.fillStyle='#8a5a30';for(let i=0;i<26;i++){x.beginPath();x.ellipse((i*197)%W,40+(i*89)%180,4+i%9,3+i%5,i,0,7);x.fill()}return new T.CanvasTexture(c)};
 const lum=c=>{const q=new T.Color(c);return q.r*.3+q.g*.59+q.b*.11};
 TK.lum=lum;TK.Man=Man;
-TK.kits=(A,B)=>{const d=(p,q)=>{p=new T.Color(p);q=new T.Color(q);return Math.hypot(p.r-q.r,p.g-q.g,p.b-q.b)};const k=t=>({a:t.a,b:t.b,shorts:t.shorts,style:t.style,gk:t.gk,spon:TK.SPON[t.id]}),x=k(A),y=k(B);if(d(x.a,y.a)<.5){[y.a,y.b]=[y.b,y.a];y.shorts=y.a;if(d(x.a,y.a)<.4)y.a='#f4f4f0'}return[x,y]};
+TK.kits=(A,B)=>{const d=(p,q)=>{p=new T.Color(p);q=new T.Color(q);return Math.hypot(p.r-q.r,p.g-q.g,p.b-q.b)};const k=t=>({a:t.a,b:t.b,shorts:t.shorts,style:t.style,gk:t.gk,spon:t.spon||TK.SPON[t.id]}),x=k(A),y=k(B);if(d(x.a,y.a)<.5){[y.a,y.b]=[y.b,y.a];y.shorts=y.a;if(d(x.a,y.a)<.4)y.a='#f4f4f0'}return[x,y]};
 
 TK.Actors=class{
   constructor(scene){this.s=scene;this.g=null;

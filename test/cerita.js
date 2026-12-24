@@ -1,0 +1,22 @@
+// node test/cerita.js [laga] : mode Challenge. Tanpa angka hanya memeriksa data dan aturan, dengan angka ikut mensimulasikan laga melawan tiap tim.
+globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path');const R=path.join(__dirname,'../js');for(const f of['config','tactics','match','cerita'])vm.runInThisContext(fs.readFileSync(path.join(R,f+'.js'),'utf8'),f);
+const C=TK.Cerita,ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x)};
+const s=C.baru('  Putra <b>Gang 7 ','3'),t=C.tim(s);
+ok('rating skuad awal 70',t.rtg===70,t.squad.map(q=>q.rtg).join(' '));ok('nama dibersihkan',s.nama==='Putra bGang 7 b'.slice(0,16).trim()||!/[<>&"]/.test(s.nama),s.nama);
+ok('rating lawan naik berurutan',C.LAWAN.every((o,i)=>o.squad.length===14&&(!i||o.rtg>C.LAWAN[i-1].rtg)),C.LAWAN.map(o=>o.name+' '+o.rtg).join(', '));
+{const semua=[...C.LAWAN,t],nama=semua.flatMap(o=>o.squad.map(q=>q.name)),dobel=nama.filter((n,i)=>nama.indexOf(n)!==i),lama=TK.TEAMS.flatMap(o=>o.squad.map(q=>q.name));ok('nama pemain tidak ada yang sama',!dobel.length&&!nama.some(n=>lama.includes(n)),dobel.join(' ')+nama.filter(n=>lama.includes(n)).join(' '));
+ ok('data pemain lengkap',semua.every(o=>o.squad.every((q,i)=>q.id===i&&/^[jpckgmbowt][0-5][0-3][0-2][0-3][-rhisk]$/.test(q.look)&&q.julukan&&q.jurus&&q.sk.length===2&&q.sk.every(k=>TK.SKILLS[k])&&Object.values(q.st).every(v=>v>=20&&v<=99)&&q.spd>=0&&q.spd<=1.2&&q.fis>=.5&&q.fis<=1)));
+ ok('nomor punggung tidak kembar',semua.every(o=>new Set(o.squad.map(q=>q.num)).size===14))}
+ok('kode tiga huruf',['A','Kopi Pahit FC','Garuda','Ñu 7','99'].every(n=>/^[A-Z0-9]{3}$/.test(C.kode(n))),['Kopi Pahit FC','Garuda','Gang Buntu'].map(C.kode).join(' '));
+{const a=C.baru('Tes',0),all=a.skuad.map(q=>q.k).slice(0,11);ok('hanya lawan pertama terbuka',C.terbuka(a,0)&&!C.terbuka(a,1));
+ const k=C.hasil(a,{i:0,menang:false,main:all});ok('kalah tetap dapat XP dan uang, lawan berikutnya tertutup',k.xp>0&&k.uang>0&&a.uang===k.uang&&!C.terbuka(a,1),`${k.xp} XP, uang ${k.uang}`);
+ const m=C.hasil(a,{i:0,menang:true,main:all}),u=C.hasil(a,{i:0,menang:true,main:all});ok('menang pertama membuka lawan berikutnya, ulangan hadiahnya lebih kecil',m.buka===1&&m.pertama&&!u.pertama&&u.uang<=m.uang/2&&u.xp<=m.xp/2&&u.buka===-1,`${m.uang} lalu ${u.uang}`);
+ const d=C.hasil(a,{i:0,menang:true,main:all,rusuh:2,bubar:true});ok('rusuh kena denda',d.denda===150);const z=C.baru('Tes',0);C.hasil(z,{i:0,menang:false,main:all,rusuh:9});ok('uang tidak pernah minus',z.uang===0);
+ const b=C.baca(C.tulis(a));ok('simpanan terbaca utuh',JSON.stringify(b)===JSON.stringify(a));
+ ok('simpanan rusak ditolak atau dirapikan',C.baca('{')===null&&C.baca('null')===null&&C.baca('{"v":1}')===null&&(()=>{const x=C.baca(JSON.stringify({...a,uang:-5,jersey:99,menang:[0,3,3],skuad:[{k:'__proto__',r:99}],nama:'<img>'}));return x.uang===0&&x.menang.every(n=>!n)&&x.skuad.length===14&&x.nama==='img'&&C.tim(x).squad.length===14})())}
+// Perjalanan wajar: kalah sekali dari tiap lawan, lalu menang
+{const a=C.baru('Tes',0),J=[];for(let i=0;i<6;i++){J.push(C.tim(a).rtg);const main=C.tim(a).squad.slice(0,13).map(q=>q.k);C.hasil(a,{i,menang:false,main});C.hasil(a,{i,menang:true,main})}ok('rating tumbuh wajar sepanjang season',J[5]>=75&&J[5]<=79,J.join(' '));
+ for(let i=0;i<200;i++)C.hasil(a,{i:5,menang:true,main:a.skuad.map(q=>q.k)});ok('rating berhenti di batas',a.skuad.every(q=>q.r===C.MAKS)&&C.tim(a).squad.every(q=>Math.abs(q.rtg-C.MAKS)<=1))}
+// Peluang menang kalau dua-duanya dimainkan komputer
+const N=+process.argv[2]||0;if(N){const lawan=(a,b)=>{let w=0,g=[0,0];for(let i=0;i<N;i++){const x=i%2,T=x?[b,a]:[a,b],m=new TK.Match({size:TK.SIZES[3],surface:TK.surface(TK.SIZES[3]),teams:T,lineups:T.map(t=>TK.tac.preset(t,11,'imbang')),minutes:4,rule:1,level:TK.LEVELS[1],humans:[false,false],adu:true,emit:()=>{}});m.dropT=1e9;let k=0;while(m.phase!=='over'&&k++<60*900){m.step(1/60);if(m.phase==='goal'&&m.gt>1)m.afterGoal();if(m.phase==='half')m.second()}const s=m.adu?m.adu.juara:m.score[0]>m.score[1]?0:1;w+=s===x;g[0]+=m.score[x];g[1]+=m.score[1-x]}return`${Math.round(w/N*100)}% (gol ${(g[0]/N).toFixed(1)} lawan ${(g[1]/N).toFixed(1)})`};
+ const i=process.argv[3];for(const j of i===undefined?[0,1,2,3,4,5]:[+i]){const kuat=C.baru('Tes',0);for(const q of kuat.skuad)q.r+=[1,2,3,5,6,8][j];console.log(C.LAWAN[j].name,C.LAWAN[j].rtg,'| skuad awal menang',lawan(t,C.LAWAN[j]),`| skuad ${C.tim(kuat).rtg} menang`,lawan(C.tim(kuat),C.LAWAN[j]))}}
