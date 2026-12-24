@@ -5,7 +5,7 @@ let c,out,crowd,on=true,noise,next=0,ask=-1e9;
 const live=()=>c&&(c.state==='running'||performance.now()-ask<400);
 // Komentator bapak-bapak kampung yang heboh, dari rekaman di suara.js. Berkasnya kecil dan hanya diputar, jadi tidak membebani game.
 // Pilihan seruannya ada di komentar.js. RK: potongan rekaman yang sudah siap, [suara, mulai, panjang, panjang ucapan].
-const RK={},FILE=['js/suara.js','js/suara2.js','js/suara3.js'],punya={},antre=[],last={},lalu={},pos={};let vo,mg,MB=null,mus=null,lagu='',minta=0,sibuk=0,rank=0,till=0,main=[];
+const RK={},FILE=['js/suara.js','js/suara2.js','js/suara3.js','js/suara4.js'],punya={},antre=[],last={},lalu={},pos={};let vo,mg,MB=null,mus=null,lagu='',minta=0,sibuk=0,rank=0,till=0,main=[];
 // Muat satu berkas suara. Tiap browser menambah hening pembuka yang berbeda, jadi awal suara dicari lagi (batas) dan selisihnya dikirim ke jadi()
 const ambil=(src,nama,kanal,laju,batas,jadi,usai)=>{const e=document.createElement('script');e.src=src;e.onerror=usai;e.onload=()=>{const S=TK[nama],u=atob(S.d),a=new Uint8Array(u.length);for(let i=0;i<u.length;i++)a[i]=u.charCodeAt(i);S.d='';let x=c;try{x=new(window.OfflineAudioContext||webkitOfflineAudioContext)(kanal,1,laju)}catch{}if(!x)return usai();
   const ok=b=>{const d=b.getChannelData(0);let i=0;while(i<b.sampleRate&&Math.abs(d[i])<batas)i++;jadi(b,i<b.sampleRate?i/b.sampleRate-S.awal:0,S);usai()},p=x.decodeAudioData(a.buffer,ok,usai);p&&p.catch&&p.catch(()=>{})};document.head.append(e)};
@@ -13,7 +13,7 @@ const stop=()=>{for(const[s,g]of main)try{g.gain.setTargetAtTime(0,c.currentTime
 // Putar satu rekaman setelah w detik; hasilnya panjang ucapan tanpa gema
 const putar=(k,w,v=1)=>{const q=RK[k];if(!q)return 0;const s=c.createBufferSource(),g=c.createGain();s.buffer=q[0];g.gain.value=v;s.connect(g).connect(vo);s.start(c.currentTime+w,q[1],q[2]);main.push([s,g]);return q[3]};
 const A=TK.audio={
-  // Rekaman dimuat sekali, di belakang layar dan satu per satu. Daftar: 0 nama dan seruan utama, 1 jalannya laga, 2 pertarungan
+  // Rekaman dimuat sekali, di belakang layar dan satu per satu. Daftar: 0 nama dan seruan utama, 1 jalannya laga, 2 pertarungan, 3 wasit, petir, dan waktu tambahan
   muat(L){for(const i of L)if(!punya[i]&&!antre.includes(i))antre.push(i);if(sibuk||!antre.length)return;sibuk=1;const i=antre.shift();ambil(FILE[i],'SUARA',1,24000,.05,(b,g,S)=>{for(const k in S.t){const[m,l,n]=S.t[k];RK[k]=[b,Math.max(0,m+g-.02),l+.02,n]}punya[i]=1;A.siap=(A.siap||0)+1},()=>{sibuk=0;A.muat([])})},
   // Musik latar: 'menu', 'gol', atau '' untuk berhenti. Musik menu dilanjutkan dari tempat terakhir
   get lagu(){return lagu},
@@ -42,7 +42,7 @@ const A=TK.audio={
   // Pagar kawat bergetar, dan suara tiap skill
   wall(v){const k=Math.min(1,v/22);A.hiss(3400,.3,.35*k);for(let i=0;i<4;i++)A.tone(1500+i*330,i*.035,.16,'triangle',.05*k);A.tone(190,0,.09,'sine',.3*k,90)},
   ready(){[523,659,784,1047].forEach((f,i)=>A.tone(f,i*.07,.16,'triangle',.12))},
-  power(k){if(k==='naga')A.roar();else if(k==='pisang'){A.tone(420,0,.8,'sine',.28,1500);A.tone(1500,.55,.6,'sine',.2,360);A.hiss(2400,1,.3)}else if(k==='lompat'){A.tone(220,0,.5,'square',.12,1400);A.hiss(2600,.5,.3)}else{A.boom(26);A.hiss(700,.6,.6)}},
+  power(k){if(k==='petir'){A.hiss(5200,.18,.55);A.boom(30);A.thunder()}else if(k==='naga')A.roar();else if(k==='pisang'){A.tone(420,0,.8,'sine',.28,1500);A.tone(1500,.55,.6,'sine',.2,360);A.hiss(2400,1,.3)}else if(k==='lompat'){A.tone(220,0,.5,'square',.12,1400);A.hiss(2600,.5,.3)}else{A.boom(26);A.hiss(700,.6,.6)}},
   slide(){A.hiss(700,.5,.6);A.hiss(2600,.35,.22);A.tone(130,0,.3,'sine',.25,55)},
   dash(v=1){A.hiss(1500,.16,.3*v);A.hiss(420,.12,.45*v)},
   mbah(){A.tone(196,0,2.2,'sine',.4,190);[523,784,1047,1319].forEach((f,i)=>A.tone(f,i*.05,1.5,'sine',.11))},

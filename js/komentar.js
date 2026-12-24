@@ -7,10 +7,10 @@ TK.SERU={
   // Alur permainan
   lewat:[1,3,['lewat1','lewat2'],.5],rebut:[1,6,['rebut1','rebut2'],.4],jurus:[1,6,['jurus1'],.5],ganti:[1,8,['ganti1'],0],bus:[2,20,['bus1'],0],total:[2,20,['total1'],0],bahaya:[2,9,['bahaya1','bahaya2'],0],silang:[2,4,['silang1','silang2'],0],pojok:[2,3,['pojok1'],0],blok:[2,5,['blok1'],0],
   slide:[3,1,['slide1','slide1','slide2','slide3'],.15],kick:[3,2.2,['kick1','kick1','kick2','kick3'],.2],panas:[6,4,['panas1','panas2'],0],
-  shoot:[4,.35,['shoot1','shoot2','shoot3'],.5],sundul:[4,.5,['sundul1','sundul2'],.4],langgar:[4,2,['langgar1'],0],
-  kiper:[5,2,['kiper1','kiper2'],0],tepis:[5,2,['tepis1','kiper2'],0],lepas:[5,2,['lepas1'],0],tiang:[5,1,['tiang1','tiang2'],0],luput:[5,3,['luput1','luput2'],0],hujan:[5,5,['hujan1'],0],mulai:[5,5,['mulai1','mulai2'],0],
+  shoot:[4,.35,['shoot1','shoot2','shoot3'],.5],sundul:[4,.5,['sundul1','sundul2'],.4],langgar:[4,2,['langgar1'],0],buta:[4,9,['buta1','buta2','buta3'],0],
+  kuning:[5,2,['kuning1'],0],kiper:[5,2,['kiper1','kiper2'],0],tepis:[5,2,['tepis1','kiper2'],0],lepas:[5,2,['lepas1'],0],tiang:[5,1,['tiang1','tiang2'],0],luput:[5,3,['luput1','luput2'],0],hujan:[5,5,['hujan1'],0],mulai:[5,5,['mulai1','mulai2'],0],
   // Kejadian besar
-  naga:[6,.5,['naga'],0],pisang:[6,.5,['pisang'],0],lompat:[6,.5,['lompat'],0],tekel:[6,.5,['tekel'],0],pingsan:[7,3,['pingsan1','pingsan2'],.4],penalti:[7,2,['penalti1'],0],serbu:[7,4,['serbu1'],0],mbah:[8,.5,['mbah1','mbah2'],0],damai:[8,3,['damai1','damai2'],0],
+  naga:[6,.5,['naga'],0],pisang:[6,.5,['pisang'],0],lompat:[6,.5,['lompat'],0],tekel:[6,.5,['tekel'],0],petir:[6,.5,['petir1','petir2'],0],takut:[6,3,['takut1'],0],tambah:[6,5,['tambah1'],0],pingsan:[7,3,['pingsan1','pingsan2'],.4],penalti:[7,2,['penalti1'],0],serbu:[7,4,['serbu1'],0],mbah:[8,.5,['mbah1','mbah2'],0],damai:[8,3,['damai1','damai2'],0],
   goal:[9,1,['gol1','gol2','gol3'],0],og:[9,1,['og'],0],rusuh:[9,2,['rusuh1','rusuh1','rusuh2'],0],rusuhlagi:[9,2,['rusuh3'],0],bubar:[10,2,['bubar1'],0],jeda:[10,2,['jeda1'],0],menang:[10,2,['menang1'],0],seri:[10,2,['seri1'],0],
   // Baku hantam
   fisi:[0,6,['fisi1','fisi2','fisi3'],0],ftangkis:[1,5,['ftangkis1'],.3],ftelak:[2,1.6,['ftelak1','ftelak2','ftelak3'],0],fsapu:[2,4,['fsapu1'],0],fupper:[3,3,['fupper1'],0],fkombo:[3,4,['fkombo1','fkombo2'],0],fjebol:[4,3,['fjebol1'],0],foleng:[4,4,['foleng1'],.6],
@@ -27,7 +27,7 @@ TK.Komentar=class{
     else if(e==='save'){this.tembak=null;s(d.slip?'lepas':d.held?'kiper':'tepis')}else if(e==='post'){this.tembak=null;s('tiang')}else if(e==='block')s('blok');
     // Bola keluar di garis gawang setelah tembakan berarti tembakannya melenceng
     else if(e==='restart'){const l=this.tembak;this.tembak=null;if(d.type==='goalkick'&&l&&l.t!==d.team&&m.time-l.at<4)s('luput');else if(d.type==='corner')s('pojok');else if(d.type==='penalty')s('penalti')}
-    else if(e==='foul'){if(!d.pen)s('langgar')}else if(e==='lewat'||e==='evade')s('lewat',d.p);else if(e==='tackle'){if(!d.q&&!d.sup)s('rebut',d.p)}else if(e==='take')s('jurus',d.p);
+    else if(e==='foul'){if(!d.pen)s('langgar')}else if(e==='buta')s('buta');else if(e==='kartu')s(d.takut?'takut':'kuning');else if(e==='tambahan')s('tambah');else if(e==='lewat'||e==='evade')s('lewat',d.p);else if(e==='tackle'){if(!d.q&&!d.sup)s('rebut',d.p)}else if(e==='take')s('jurus',d.p);
     else if(e==='pingsan')s('pingsan',d.q);else if(e==='sub')s('ganti');else if(e==='weather'){if(d.rain)s('hujan')}else if(e==='plan'){if(d.k==='belakang')s('bus');else if(d.k==='depan')s('total')}
     else if(e==='half')s('jeda');else if(e==='over')s(m.score[0]===m.score[1]?'seri':'menang')}
   step(dt){const m=this.m,b=m.b,o=b.owner;if(m.phase!=='play')return;this.sepi+=dt;

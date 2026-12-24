@@ -1,6 +1,6 @@
 // node test/komentar.js [laga per ukuran] : seberapa sering komentator berseru, apakah semua seruan punya rekaman, dan apakah muncul di saat yang tepat
 globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path'),J=f=>vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8'),f);['config','tactics','match','fight','komentar'].forEach(J);
-const ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x)},T={};for(const f of['suara','suara2','suara3']){J(f);Object.assign(T,TK.SUARA.t)}
+const ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x)},T={};for(const f of['suara','suara2','suara3','suara4']){J(f);Object.assign(T,TK.SUARA.t)}
 {const pakai=new Set(Object.values(TK.SERU).flatMap(s=>s[2])),nama=TK.TEAMS.flatMap(t=>t.squad.map(q=>'@'+q.name));ok('semua seruan dan nama punya rekaman',[...pakai,...nama].every(k=>T[k]),`${pakai.size} seruan, ${nama.length} nama`);ok('tidak ada rekaman menganggur',Object.keys(T).every(k=>k[0]==='@'||pakai.has(k)))}
 const mk=(s,rule)=>new TK.Match({size:TK.SIZES[s],surface:TK.surface(TK.SIZES[s]),teams:[TK.TEAMS[0],TK.TEAMS[1]],lineups:[0,1].map(t=>TK.tac.preset(TK.TEAMS[t],TK.SIZES[s].n,'imbang')),minutes:4,rule,level:TK.LEVELS[1],humans:[false,false],emit:()=>{}});
 // Pemutar tiruan dengan aturan yang sama seperti audio.js

@@ -51,8 +51,10 @@ TK.Actors=class{
     // Dua petugas dan tandunya
     this.medic=[0,1].map(i=>{const q=new Man({a:'#ffffff',b:'#e3202c',shorts:'#e3202c',style:'selempang',role:'warga'},'',i*3+4,false,null,90+i);q.root.visible=false;this.g.add(q.root);return q});
     const st=this.tandu=new T.Group(),wood=new T.MeshToonMaterial({color:'#8a5a34',gradientMap:TK.grad}),kain=new T.MeshToonMaterial({color:'#f1a21f',gradientMap:TK.grad});for(const s of[-1,1]){const p=new T.Mesh(new T.BoxGeometry(2.7,.07,.07),wood);p.position.z=s*.33;p.castShadow=true;st.add(p)}const kn=new T.Mesh(new T.BoxGeometry(1.95,.04,.62),kain);kn.castShadow=true;st.add(kn);st.visible=false;this.g.add(st);this.s.add(this.g)}
+  // Pergantian: hanya satu pemain yang dibuat baru. Badan lama dipakai untuk yang berjalan keluar (g).
+  tukar(p,kits,g){if(!this.g)return;const buang=q=>{if(q){this.g.remove(q.root);q.dispose()}},old=this.men[p.id];if(g){buang(this.men[g.id]);this.men[g.id]=old}else buang(old);const q=this.men[p.id]=new Man(kits[p.team],p.num,p.num,false,p.q,p.id);q.root.visible=false;this.g.add(q.root)}
   static snap(m){const b=m.b,play=m.phase==='play'||m.phase==='set'||m.phase==='dead',J=b.cross&&!b.owner&&b.recv?b.landAt-m.time:9;return{it:m.items.map(i=>({id:i.id,k:i.k,x:i.x,z:i.z,t:i.t})),mb:m.mbah.map((g,t)=>g?-m.dir[t]*m.hx:0),gh:m.gh,ri:m.phase==='riot'?1:0,md:m.med?{x:m.med.x,z:m.med.z,h:m.med.h,ph:m.med.ph,sp:m.med.sp,k:m.med.k,t:m.med.t,st:'run'}:null,tg:b.tiger?1:0,mg:b.magic?1:0,b:[b.x,b.y,b.z],bv:b.owner?0:Math.hypot(b.vx,b.vy,b.vz),ref:{...m.ref},f:m.fans.map(f=>({id:f.id,x:f.x,z:f.z,h:f.h,st:f.st,t:f.t,dur:f.dur||1,ph:f.ph,vx:f.vx,vz:f.vz,sp:Math.hypot(f.vx,f.vz),dz:0,hold:0})),
-    p:m.p.map(p=>({id:p.id,team:p.team,vx:p.vx,vz:p.vz,x:p.x,y:p.lift||p.y||0,z:p.z,ko:p.ko?1:0,h:p.h,st:p.st,t:p.t,dur:p.dur||1,ph:p.ph,da:p.dash>m.time||p.st==='tackle'&&p.t<.22?1:p.st==='slide'&&p.sup?2:p.st==='leap'?3:0,hp:p.hp,inj:p.inj,sp:Math.hypot(p.vx,p.vz),dz:p.dz,pw:p.kp,play,own:b.owner===p,jp:b.recv===p&&J<.34&&J>-.1?1-Math.max(0,J)/.34:0,gl:m.phase==='goal'&&m.gInfo&&m.gInfo.team===p.team&&!p.gk,hold:b.owner===p?(m.phase==='set'&&m.setp.type==='throw'?2:p.gk&&p.caught&&(p.st==='run'||p.st==='dive')?1:0):0}))}}
+    p:[...m.p,...m.pergi].map(p=>({id:p.id,team:p.team,vx:p.vx,vz:p.vz,x:p.x,y:p.lift||p.y||0,z:p.z,ko:p.ko?1:0,h:p.h,st:p.st,t:p.t,dur:p.dur||1,ph:p.ph,da:p.dash>m.time||p.st==='tackle'&&p.t<.22?1:p.st==='slide'&&p.sup?2:p.st==='leap'?3:0,hp:p.hp,inj:p.inj,sp:Math.hypot(p.vx,p.vz),dz:p.dz,pw:p.kp,play,own:b.owner===p,jp:b.recv===p&&J<.34&&J>-.1?1-Math.max(0,J)/.34:0,gl:m.phase==='goal'&&m.gInfo&&m.gInfo.team===p.team&&!p.gk,hold:b.owner===p?(m.phase==='set'&&m.setp.type==='throw'?2:p.gk&&p.caught&&(p.st==='run'||p.st==='dive')?1:0):0}))}}
   // Potret di antara dua potret, supaya gerak lambat tetap mulus
   static between(a,b,k){if(!b||k<=0)return a;const L=(x,y)=>x+(y-x)*k,H=(x,y)=>x+TK.angd(y,x)*k,E=(x,y)=>{if(!y||Math.hypot(x.x-y.x,x.z-y.z)>2)return x;const s=x.st===y.st&&y.t>=x.t;return{...x,x:L(x.x,y.x),y:L(x.y||0,y.y||0),z:L(x.z,y.z),h:H(x.h,y.h),ph:L(x.ph,y.ph),t:s?L(x.t,y.t):x.t}},M=(p,q)=>p.map(x=>E(x,q.find(y=>y.id===x.id)));
     return{...a,md:a.md&&b.md?E(a.md,b.md):a.md,b:a.b.map((v,i)=>L(v,b.b[i])),p:M(a.p,b.p),f:M(a.f,b.f),ref:E({...a.ref,st:'run',t:0},{...b.ref,st:'run',t:0})}}
@@ -61,7 +63,7 @@ TK.Actors=class{
   fxInit(){const mat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}),im=(g,m,n)=>{const q=new T.InstancedMesh(g,m,n);q.frustumCulled=false;this.s.add(q);return q};
     this.sl=im(new T.BoxGeometry(1,.028,.028),mat('#ffffff',.5),70);this.sp=[...Array(70)].map(()=>({t:0}));this.si=0;
     this.st=im(new T.OctahedronGeometry(.1),new T.MeshBasicMaterial({color:'#ffd84a'}),30);this.sn=0;
-    this.rg=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.RingGeometry(.9,1,30),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,side:T.DoubleSide,depthWrite:false}));m.visible=false;m.userData.t=1;this.s.add(m);return m});this.ri=0;this.o=new T.Object3D();this.hitInit();this.powInit()}
+    this.rg=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.RingGeometry(.9,1,30),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,side:T.DoubleSide,depthWrite:false}));m.visible=false;m.userData.t=1;this.s.add(m);return m});this.ri=0;this.o=new T.Object3D();this.hitInit();this.powInit();this.petirInit()}
   // ---------- efek kekerasan gaya komik ----------
   // Ledakan tulisan di titik pukulan, angka health yang hilang, dan gumpalan debu tempat orang bergumul
   hitInit(){
@@ -94,11 +96,22 @@ TK.Actors=class{
     const bt={};for(const k in TK.POWERS)bt[k]=tex(TK.skillBadge(k));
     // Skill yang tergeletak: lencana melayang, tiang cahaya, dan lingkaran di rumput
     const g=document.createElement('canvas');g.width=4;g.height=64;const x=g.getContext('2d'),q=x.createLinearGradient(0,0,0,64);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(1,'rgba(255,255,255,.75)');x.fillStyle=q;x.fillRect(0,0,4,64);const bm=tex(g);
-    this.its=[...Array(5)].map(()=>{const n=new T.Group(),b=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,fog:false})),c=new T.Mesh(new T.CylinderGeometry(.75,.75,3.4,20,1,true),new T.MeshBasicMaterial({map:bm,transparent:true,side:T.DoubleSide,depthWrite:false,fog:false})),r=new T.Mesh(new T.RingGeometry(.95,1.25,32),new T.MeshBasicMaterial({transparent:true,opacity:.95,depthWrite:false,fog:false}));b.scale.setScalar(1.5);b.renderOrder=8;c.position.y=1.7;c.renderOrder=6;r.rotation.x=-Math.PI/2;r.position.y=.04;n.add(b,c,r);n.visible=false;this.s.add(n);n.userData={b,c,r,bt};return n});
+    this.its=[...Array(6)].map(()=>{const n=new T.Group(),b=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false,fog:false})),c=new T.Mesh(new T.CylinderGeometry(.75,.75,3.4,20,1,true),new T.MeshBasicMaterial({map:bm,transparent:true,side:T.DoubleSide,depthWrite:false,fog:false})),r=new T.Mesh(new T.RingGeometry(.95,1.25,32),new T.MeshBasicMaterial({transparent:true,opacity:.95,depthWrite:false,fog:false}));b.scale.setScalar(1.5);b.renderOrder=8;c.position.y=1.7;c.renderOrder=6;r.rotation.x=-Math.PI/2;r.position.y=.04;n.add(b,c,r);n.visible=false;this.s.add(n);n.userData={b,c,r,bt};return n});
     // Mbah kecil berjaga di atas mistar selama berkahnya belum terpakai
     this.gd=[0,1].map(()=>sp(bt.mbah));this.op={t:9};
     // jejak cahaya
     this.tr=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false,fog:false}),700);this.tr.instanceColor=new T.InstancedBufferAttribute(new Float32Array(2100),3);this.tr.frustumCulled=false;this.tr.renderOrder=7;this.s.add(this.tr);this.tq=[];this.tc=new T.Color()}
+  // ---------- petir dan kartu ----------
+  petirInit(){const z=[[0,0],[.5,3.1],[-.1,3.4],[.75,6.4],[.1,6.7],[.9,13],[1.7,13],[.85,7.2],[1.35,6.9],[.6,3.9],[1.05,3.6]],shp=k=>{const s=new T.Shape();z.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x*.62*k,y));return new T.ShapeGeometry(s)},A=shp(1),B=shp(1.7);
+    this.pt=[...Array(8)].map(()=>{const n=new T.Group(),f=(g,c,o,zz)=>{const q=new T.Mesh(g,new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:T.DoubleSide,depthWrite:false,fog:false}));q.position.z=zz;q.renderOrder=9;q.userData.o=o;n.add(q)};f(B,'#4a5bff',.45,-.03);f(A,'#fffbd0',1,0);n.visible=false;this.s.add(n);n.userData={t:9};return n});this.pi=0;
+    // Lingkaran jangkauan di sekitar pemain yang siap memakai petir
+    this.jr=[0,1].map(()=>{const m=new T.Mesh(new T.RingGeometry(TK.PETIR-.22,TK.PETIR,56),new T.MeshBasicMaterial({color:'#aab4ff',transparent:true,opacity:.6,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.visible=false;this.s.add(m);return m});
+    const s=this.kr=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false,fog:false,map:this.hitTex('kartu',96,128,x=>{x.rotate(.08);x.fillStyle='#17131c';x.fillRect(14,2,72,108);x.fillStyle='#ffd21f';x.fillRect(22,10,56,92)})}));s.scale.set(.75,1,1);s.visible=false;s.renderOrder=14;s.userData={t:9};this.s.add(s)}
+  petir(x,z){const n=this.pt[this.pi=(this.pi+1)%8];n.position.set(x,.05,z);n.scale.x=this.pi%2?1:-1;n.userData.t=0;n.visible=true;this.ring(x,.06,z,2.4,true,'#fff6a8')}
+  kartu(x,z){this.kr.position.set(x+.45,2.75,z);this.kr.userData.t=0;this.kr.visible=true}
+  petirStep(dt,m,show){for(const n of this.pt){if(!n.visible)continue;const t=n.userData.t+=dt;if(t>.5){n.visible=false;continue}const k=t<.16?1:Math.max(0,1-(t-.16)/.34);for(const q of n.children)q.material.opacity=q.userData.o*k}
+    const s=this.kr;if(s.visible){s.userData.t+=dt;const t=s.userData.t;s.visible=t<2;s.material.opacity=Math.min(1,(2-t)/.3)}
+    this.jr.forEach((q,t)=>{const c=show&&m&&m.rain&&m.human[t]&&m.phase==='play'&&m.next(t)==='petir'&&m.ctrl[t];q.visible=!!c;if(c)q.position.set(c.x,.05,c.z)})}
   // ---------- naga ----------
   // Kepala dari beberapa bentuk sederhana, badan dari bola-bola bersisik yang mengikuti jejak bola
   drInit(){
@@ -162,7 +175,7 @@ TK.Actors=class{
     {const M=v.md;this.tandu.visible=!!M;this.medic.forEach((q,i)=>{q.root.visible=!!M;if(!M)return;const s=i?-1:1,c=Math.cos(M.h),n=Math.sin(M.h);q.pose({x:M.x+c*1.5*s,z:M.z+n*1.5*s,y:0,h:M.h,ph:M.ph+i*1.6,sp:M.sp,vx:c*M.sp,vz:n*M.sp,st:'run',t:M.t,dur:1,big:v.big,play:true,hold:0,dz:0},time,dt)});
       if(M){this.tandu.position.set(M.x,M.k===1?Math.max(.08,Math.min(.55,M.t*1.2)):M.k?.55:.5,M.z);this.tandu.rotation.y=-M.h}}
     const b=this.ball,G=this.bg,ox=G.position.x,oy=G.position.y,oz=G.position.z;G.position.set(v.b[0],v.b[1]+.03,v.b[2]);const dx=v.b[0]-ox,dz=v.b[2]-oz,d=Math.hypot(dx,dz);if(d>.0005&&d<3){b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(dz/d,0,-dx/d),d/.135))}ink.uniforms.as.value=this.as||1.6;
-    this.ref.pose({...v.ref,big:v.big,st:'run',t:0,dur:1},time,dt);this.fx(v,dt);this.hits(v,time,dt,m);this.powers(v,time,dt);
+    this.ref.pose({...v.ref,big:v.big,st:'run',t:0,dur:1},time,dt);this.fx(v,dt);this.hits(v,time,dt,m);this.powers(v,time,dt);this.petirStep(dt,m,show);
     this.mark.forEach((k,t)=>{const c=m&&m.human[t]&&m.ctrl[t];k.visible=!!(show&&c);if(c){k.position.set(c.x,0,c.z);k.rotation.y=-c.h;k.userData.c.position.y=2.24+Math.sin(time*5)*.06}});
     for(let i=0;i<this.N;i++){const q=this.dv[i];if(q[3]<=0)continue;q[3]-=dt;q[1]-=5*dt;this.dp[i*3]+=q[0]*dt;this.dp[i*3+1]+=q[1]*dt;this.dp[i*3+2]+=q[2]*dt;if(q[3]<=0)this.dp[i*3+1]=-50}this.dust.geometry.attributes.position.needsUpdate=true}
 };
