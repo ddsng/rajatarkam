@@ -57,7 +57,10 @@ const A=TK.audio={
   // Tendangan: dentum rendah, lalu bunyi kulit bola di nada tengah supaya tetap terdengar dari speaker HP yang kecil
   kick(v){const k=.3+.7*Math.min(1,v/30);A.tone(190,0,.2,'sine',.9*k,55);A.tone(820,0,.13,'triangle',1.15*k,260);A.hiss(1350,.13,3*k)},
   boom(v){const k=Math.min(1,v/36);A.tone(105,0,.28,'sine',.9*k,32);A.tone(210,0,.07,'square',.18*k,70);A.hiss(900,.16,.55*k);A.hiss(3200,.05,.3*k)},
-  step(v){A.hiss(320,.1,v*6);A.hiss(1000,.1,v*8)},
+  // Langkah kaki: injakan rumput yang empuk dan pelan karena berbunyi terus. Tinggi dan kerasnya sedikit berubah supaya tidak terdengar seperti mesin.
+  step(v){const r=.8+Math.random()*.4;A.hiss(230*r,.07,v*4.2*r);A.hiss(560*r,.05,v*2.8*r)},
+  // Ayunan kaki saat menendang lawan
+  ayun(v){A.hiss(320,.1,v*6);A.hiss(1000,.1,v*8)},
   punch(){A.tone(180,0,.15,'square',.5,48);A.tone(700,0,.13,'triangle',.9,200);A.hiss(1100,.15,2.8);A.tone(1250,.12,.35,'sine',.06,700)},
   post(){A.tone(410,0,.5,'triangle',.5,370);A.tone(980,0,.3,'triangle',.45)},
   cheer(v=.5,d=3){if(!live())return;const a=c.currentTime,g=crowd.gain;g.cancelScheduledValues(a);g.setValueAtTime(g.value,a);g.linearRampToValueAtTime(v,a+.25);g.exponentialRampToValueAtTime(.05,a+d)},
@@ -66,5 +69,5 @@ const A=TK.audio={
   tick(){A.tone(620,0,.05,'triangle',.07)},ok(){A.tone(520,0,.08,'triangle',.1);A.tone(780,.06,.12,'triangle',.1)},
   amb(t){if(!c||t<next)return;next=t+3+Math.random()*5;const b=Math.random()<.5;for(let i=0;i<(b?4:7);i++)A.tone(b?340:240+i%2*70,i*(b?.24:.16),.08,'triangle',.05)}
 };
-for(const k of['wall','power','slide','dash','mbah','roar','thunder','whistle','kick','boom','step','punch','post']){const f=A[k];A[k]=(...a)=>{const q=tuju;tuju=fx||q;try{f(...a)}finally{tuju=q}}}
+for(const k of['wall','power','slide','dash','mbah','roar','thunder','whistle','kick','boom','step','ayun','punch','post']){const f=A[k];A[k]=(...a)=>{const q=tuju;tuju=fx||q;try{f(...a)}finally{tuju=q}}}
 }
