@@ -1,7 +1,7 @@
 // Layar mode Challenge: buat tim, peta kecamatan, skuad, dan hasil laga. Aturannya ada di cerita.js.
 TK.CeritaUI=env=>{
-const {$,$$,crest,au,show,focus,items,cur,tanding,calm}=env,C=TK.Cerita,KEY='tarkam-cerita';
-let s=null,pilih=0,laga=null,hapus=0,draf={nama:C.NAMA[0],jersey:0};
+const {$,$$,crest,au,show,focus,items,cur,tanding,badge}=env,C=TK.Cerita,KEY='tarkam-cerita';
+let s=null,pilih=0,laga=null,hapus=0,sk='tekel',orang='',draf={nama:C.NAMA[0],jersey:0};
 try{s=C.baca(localStorage.getItem(KEY)||'')}catch{}
 const simpan=()=>{try{localStorage.setItem(KEY,C.tulis(s))}catch{}},rp=n=>n.toLocaleString('id-ID');
 const KOIN='<svg class="koin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 7v10M9 9.500h4.500a2 2 0 0 1 0 4H9.500"/></svg>';
@@ -31,38 +31,67 @@ const GEMBOK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4
 function kepala(){const t=C.tim(s);for(const e of $$('.ckep'))e.innerHTML=`${crest(t)}<span><b>${t.name}</b><small>Rating ${t.rtg}</small></span><em>${KOIN}${rp(s.uang)}</em>`;return t}
 function petaPaint(){const t=kepala(),n=s.menang.filter(Boolean).length;$('cp-judul').textContent=n<C.LAWAN.length?`Season 1: ${C.SEASON}`:`Raja Tarkam ${C.SEASON}`;
   $$('[data-lw]').forEach((e,i)=>{const o=C.LAWAN[i],b=C.terbuka(s,i),w=s.menang[i]>0,fo=e.classList.contains('f');e.className='tk2'+(fo?' f':'')+(b?'':' kunci')+(w?' beres':'')+(i===pilih?' sel':'');e.innerHTML=(b?crest(o):GEMBOK)+(w?'<u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></u>':'');e.setAttribute('aria-label',b?`${o.name}, ${o.tempat}${w?', sudah dikalahkan':''}`:`Lawan ${i+1}, terkunci`)});
-  const o=C.LAWAN[pilih],b=C.terbuka(s,pilih);
-  $('cp-info').innerHTML=b?`<div class="ci1" style="--a:${o.a}">${crest(o)}<span><b>${o.name}</b><small>${o.tempat}</small></span></div><p>${o.ket}</p><div class="ci2"><span><b>${o.rtg}</b>Rating lawan</span><span><b>${t.rtg}</b>Rating kita</span><span><b>${rp(C.hadiah(s,pilih))}</b>${s.menang[pilih]?'Hadiah ulangan':'Hadiah menang'}</span></div><p class="ci3">${['Pagi','Sore','Malam'][o.time]}, ${o.rule?'pakai wasit':'tanpa wasit'}</p><div class="ci4"><b>Pemain andalan</b>${o.squad.slice(0,11).sort((x,y)=>y.rtg-x.rtg).slice(0,3).map(q=>`<span><i style="background:${q.id?o.a:o.gk}">${TK.face(q,o,{crop:1})}</i><u>${q.rtg}</u>${q.name}</span>`).join('')}</div>`:`<div class="ci1 tutup">${GEMBOK}<span><b>Masih terkunci</b><small>Lawan ${pilih+1}</small></span></div><p>Kalahkan ${C.LAWAN[pilih-1].name} dulu untuk membuka lawan ini.</p>`;
-  $('b-cmain').disabled=!b;$('b-cmain').textContent=s.menang[pilih]?'Tanding ulang':'Tanding';$('b-chapus').textContent=hapus?'Yakin? Ketuk lagi':'Tim baru';$('b-chapus').classList.toggle('yakin',!!hapus)}
-function peta(i=C.sekarang(s)){laga=null;hapus=0;pilih=i;petaPaint();show('peta');focus(i,false)}
-function sorot(i){if(i===pilih)return;pilih=i;hapus=0;petaPaint()}
+  $('b-cskill').innerHTML='Skill'+(s.skill.length?`<small>${s.bawa.length} dibawa</small>`:'');
+  const o=C.LAWAN[pilih],b=C.terbuka(s,pilih),lw=o.bawa.map(k=>C.SKILL[k]);
+  $('cp-info').innerHTML=b?`<div class="ci1" style="--a:${o.a}">${crest(o)}<span><b>${o.name}</b><small>${o.tempat}</small><small>${['Pagi','Sore','Malam'][o.time]}, ${o.rule?'pakai wasit':'tanpa wasit'}</small></span></div><p>${o.ket}</p><div class="ci2"><span><b>${o.rtg}</b>Rating lawan</span><span><b>${t.rtg}</b>Rating kita</span><span><b>${rp(C.hadiah(s,pilih))}</b>${s.menang[pilih]?'Hadiah ulangan':'Hadiah menang'}</span></div><div class="ci5">${lw.length?`<b>Skill lawan</b>${lw.map(k=>`<span><img src="${badge(k.k)}" alt="">${k.n}</span>`).join('')}`:'<b>Lawan tanpa skill</b>'}</div><div class="ci4"><b>Pemain andalan</b>${o.squad.slice(0,11).sort((x,y)=>y.rtg-x.rtg).slice(0,3).map(q=>`<span><i style="background:${q.id?o.a:o.gk}">${TK.face(q,o,{crop:1})}</i><u>${q.rtg}</u>${q.name}</span>`).join('')}</div>`:`<div class="ci1 tutup">${GEMBOK}<span><b>Masih terkunci</b><small>Lawan ${pilih+1}</small></span></div><p>Kalahkan ${C.LAWAN[pilih-1].name} dulu untuk membuka lawan ini.</p>`;
+  $('b-cmain').disabled=!b;$('b-cmain').textContent=s.menang[pilih]?'Tanding ulang':'Tanding';}
+function hapusPaint(){$('b-chapus').textContent=hapus?'Yakin? Ketuk lagi':'Tim baru';$('b-chapus').classList.toggle('yakin',!!hapus)}
+function peta(i=C.sekarang(s)){if(s.tunda)return hasil();laga=null;hapus=0;pilih=i;petaPaint();show('peta');focus(i,false)}
+function sorot(i){if(i===pilih)return;pilih=i;petaPaint()}
 // ---------- skuad ----------
-function skuad(){const t=kepala();$('ck-isi').innerHTML=t.squad.map((q,i)=>{const b=C.biaya(q.rtg),p=q.rtg>=C.MAKS?100:Math.round(q.xp/C.biaya(s.skuad.find(x=>x.k===q.k).r)*100);return(i===11?'<h3>Cadangan</h3>':i?'':'<h3>Pemain inti</h3>')+`<div class="kp2" data-nav><i style="background:${i?t.a:t.gk}">${TK.face(q,t,{crop:1})}</i><span><b>${q.num} ${q.name}</b><small>${C.POSN[q.pos]}, ${q.julukan}</small><s title="XP"><u style="width:${p}%"></u></s></span><em>${q.rtg}</em><div>${TK.STATS.slice(0,5).map(([k,,n])=>`<span>${n}<b>${q.st[k]}</b></span>`).join('')}</div></div>`}).join('');
-  $('ck-n').textContent=`Pemain yang turun dapat XP penuh, cadangan setengahnya. Rating paling tinggi di season ini ${C.MAKS}.`;show('skuad');$('ck-isi').scrollTop=0;focus(items().indexOf($('b-ckembali')),false)}
+const angka=q=>`<div>${TK.STATS.slice(0,5).map(([k,,n])=>`<span>${n}<b>${q.st[k]}</b></span>`).join('')}</div>`;
+function skuad(){hapus=0;hapusPaint();const t=kepala(),L=[...t.squad,...C.sisa(s)];$('ck-isi').innerHTML=L.map((q,i)=>{const r=s.skuad.find(x=>x.k===q.k).r,p=r>=C.MAKS?100:Math.round(q.xp/C.biaya(r)*100);return({0:'<h3>Pemain inti</h3>',11:'<h3>Cadangan</h3>',14:'<h3>Tidak dibawa</h3>'}[i]||'')+`<div class="kp2" data-nav><i style="background:${q.id?t.a:t.gk}">${TK.face(q,t,{crop:1})}</i><span><b>${q.num} ${q.name}</b><small>${C.POSN[q.pos]}, ${q.julukan}</small>${q.sewa?`<small class="sw">Sewa, sisa ${q.sewa} laga</small>`:`<s title="XP"><u style="width:${p}%"></u></s>`}</span><em>${q.rtg}</em>${angka(q)}</div>`}).join('');
+  $('ck-n').textContent=`Pemain yang turun dapat XP penuh, yang lain setengahnya. XP menaikkan rating sampai ${C.MAKS}.`;show('skuad');$('ck-isi').scrollTop=0;focus(items().indexOf($('b-ckembali')),false)}
+// ---------- skill ----------
+function skillPaint(){kepala();$$('.skc').forEach(e=>{const k=C.SKILL[e.dataset.sk],x=C.status(s,k.k);e.className='skc '+(x||'beli')+(e.dataset.sk===sk?' sel':'')+(e.classList.contains('f')?' f':'');e.setAttribute('aria-pressed',x==='bawa');e.innerHTML=`<img src="${badge(k.k)}" alt=""><b>${k.n}</b><small>${{bawa:'Dibawa',punya:'Tidak dibawa',kunci:'Kalahkan tim '+(k.i+1),'':KOIN+rp(k.harga)}[x]}</small>`});
+  const k=C.SKILL[sk],x=C.status(s,sk),b=$('b-cspakai'),penuh=x==='punya'&&s.bawa.length>=C.BAWA;$('cs-t').innerHTML=`<b>${k.n}</b> ${k.t} <i>${k.jurus?'Sekali pakai tiap laga.':'Aktif sepanjang laga.'}</i>${x==='kunci'?` Kalahkan ${C.LAWAN[k.i].name} dulu.`:''}`;$('cs-n').textContent=`Dibawa ${s.bawa.length} dari ${C.BAWA}`;
+  b.textContent=x==='bawa'?'Jangan dibawa':x==='punya'?penuh?'Sudah bawa tiga':'Bawa':x==='kunci'?'Masih terkunci':s.uang<k.harga?'Uang kurang':`Beli ${rp(k.harga)}`;b.disabled=x==='kunci'||penuh||x===''&&s.uang<k.harga}
+$('cs-isi').innerHTML=[0,1].map(j=>`<h3>${j?'Keunggulan':'Jurus'}</h3>`+C.PASANG.map(p=>`<button class="skc" data-nav data-sk="${p[j]}"></button>`).join('')).join('');
+function skill(){sk=s.bawa[0]||C.PASANG[C.sekarang(s)][0];skillPaint();show('cskill');focus(items().findIndex(e=>e.dataset.sk===sk),false)}
+function pakaiSkill(){const x=C.status(s,sk),ok=x===''?C.beliSkill(s,sk):C.bawa(s,sk);if(!ok)return au.tick();simpan();x===''?au.coin():au.tick();skillPaint();if(x==='')focus(items().findIndex(e=>e.dataset.sk===sk),false)}
+// ---------- bursa ----------
+function bursaPaint(baru){const t=kepala(),L=C.pasar(s);if(!L.some(d=>d.k===orang))orang=(L.find(d=>!d.milik)||L[0]).k;
+  if(baru)$('cu-isi').innerHTML=L.map(d=>`<button class="kp2 bu" data-nav data-or="${d.k}"></button>`).join('');
+  $$('.bu').forEach(e=>{const d=L.find(d=>d.k===e.dataset.or),q=d.q;e.className='kp2 bu'+(d.k===orang?' sel':'')+(d.milik?' milik':'')+(e.classList.contains('f')?' f':'');e.innerHTML=`<i style="background:${q.id?t.a:t.gk}">${TK.face(q,t,{crop:1})}</i><span><b>${q.name}</b><small>${C.POSN[q.pos]}, ${d.tipe}</small><small class="${d.milik||d.sisa?'sw':'hg'}">${d.milik?'Sudah di timmu':d.sisa?`Sewa, sisa ${d.sisa} laga`:KOIN+rp(d.beli)}</small></span><em>${q.rtg}</em>${angka(q)}`});
+  const d=L.find(d=>d.k===orang),n=C.LAWAN[C.sekarang(s)],b=$('b-cbeli'),w=$('b-csewa');$('cu-t').innerHTML=`<b>${d.q.name}, ${d.q.julukan}.</b> ${d.ket}`;$('cu-n').textContent=C.pasar(s).length<C.BURSA.length?`Pemain baru datang setelah ${n.name} kalah`:'Semua pemain sudah datang';
+  b.textContent=d.milik?'Sudah di timmu':`Beli ${rp(d.beli)}`;b.disabled=d.milik||s.uang<d.beli;w.textContent=`Sewa ${C.SEWA} laga ${rp(d.sewa)}`;w.disabled=d.milik||!!d.sisa||s.uang<d.sewa}
+function bursa(){orang='';bursaPaint(1);show('cbursa');$('cu-isi').scrollTop=0;focus(items().findIndex(e=>e.dataset.or===orang),false)}
+function ajak(sewa){if(!C.ajak(s,orang,sewa))return au.tick();simpan();au.coin();bursaPaint();focus(items().findIndex(e=>e.dataset.or===orang),false)}
 // ---------- laga dan hasilnya ----------
 function main(){if(!C.terbuka(s,pilih))return au.tick();const o=C.LAWAN[pilih];laga={i:pilih,tim:[C.tim(s),o],level:C.level(o.lv),rule:o.rule,W:{time:o.time,rain:Math.random()<.25},rep:null};tanding()}
 // Dicatat begitu laga selesai, supaya hasilnya tidak hilang kalau browser ditutup
 function catat(m,menang,bubar){if(!laga||laga.rep)return;const sq=laga.tim[0].squad,id=new Set([...m.p.filter(p=>p.team===0).map(p=>p.rid),...m.gone[0]]);laga.rep=C.hasil(s,{i:laga.i,menang,bubar,rusuh:m.riots,main:[...id].map(i=>sq[i].k)});simpan()}
-function hasil(){const r=laga&&laga.rep;if(!r)return peta();const t=kepala(),o=C.LAWAN[r.i];$('ch-j').textContent=r.juara?`Raja Tarkam ${C.SEASON}!`:r.menang?'Menang':'Kalah';$('ch-j').className=r.menang?'w':'';
-  $('ch-a').innerHTML=`<span>${KOIN}<b>+${rp(r.uang)}</b>Uang</span>${r.denda?`<span class="min"><b>−${rp(r.denda)}</b>Denda rusuh</span>`:''}<span><b>+${rp(r.xp)}</b>XP</span><span><b>${r.rtg[0]===r.rtg[1]?r.rtg[1]:r.rtg[0]+' → '+r.rtg[1]}</b>Rating tim</span>`;
+// Hadiah kemenangan: uang, atau salah satu skill. Layar ini muncul lagi kalau browser ditutup sebelum memilih.
+function hadiahPaint(){const T=s.tunda;$('chasil').classList.toggle('milih',!!T);$('ch-p').hidden=!T;$('b-cpeta').hidden=!!T;$('ch-p').innerHTML='';if(!T)return;
+  $('ch-p').innerHTML=`<h3>Pilih satu hadiah dari ${C.LAWAN[T.i].name}</h3><button data-nav data-hd="uang">${KOIN}<b>Uang ${rp(T.uang)}</b><small>Untuk bursa pemain dan skill</small></button>`+C.pilihan(s,T.i).map(k=>C.SKILL[k]).map(k=>`<button data-nav data-hd="${k.k}"><img src="${badge(k.k)}" alt=""><b>${k.n}</b><small>${k.t}</small><u>${k.jurus?'Sekali pakai tiap laga':'Aktif sepanjang laga'}</u></button>`).join('')}
+function ambil(apa){const penuh=s.bawa.length>=C.BAWA,u=s.tunda&&s.tunda.uang;if(!C.ambil(s,apa))return;simpan();au.coin();if(!laga||!laga.rep)return peta();laga.rep.dapat=apa==='uang'?{uang:u}:{k:apa,penuh};hasil()}
+function hasil(){const r=laga&&laga.rep;if(!r){if(!s.tunda)return peta();kepala();$('ch-j').textContent='Menang';$('ch-j').className='w';$('ch-a').innerHTML=$('ch-n').innerHTML=$('ch-b').innerHTML='';$('ch-b').hidden=true;hadiahPaint();show('chasil');return focus(0,false)}
+  hadiahPaint();const t=kepala(),o=C.LAWAN[r.i],D=r.dapat;$('ch-j').textContent=r.juara?`Raja Tarkam ${C.SEASON}!`:r.menang?'Menang':'Kalah';$('ch-j').className=r.menang?'w':'';
+  $('ch-a').innerHTML=`${D&&D.k?`<span class="dpt"><img src="${badge(D.k)}" alt=""><b>${C.SKILL[D.k].n}</b>${D.penuh?'Atur di layar Skill':'Langsung dibawa'}</span>`:s.tunda?'':`<span>${KOIN}<b>+${rp(r.uang)}</b>Uang</span>`}${r.denda?`<span class="min"><b>−${rp(r.denda)}</b>Denda rusuh</span>`:''}<span><b>+${rp(r.xp)}</b>XP</span><span><b>${r.rtg[0]===r.rtg[1]?r.rtg[1]:r.rtg[0]+' → '+r.rtg[1]}</b>Rating tim</span>`;
   $('ch-n').innerHTML=r.naik.length?r.naik.map(n=>{const q=t.squad.find(x=>x.k===n.k);return q?`<div><i style="background:${q.id?t.a:t.gk}">${TK.face(q,t,{crop:1})}</i><b>${q.name}</b><span>${n.dari} → ${n.ke}</span></div>`:''}).join(''):'<p>Belum ada pemain yang naik rating. XP mereka tetap tersimpan.</p>';
+  if(r.habis.length)$('ch-n').innerHTML+=`<p>Masa sewa habis: ${r.habis.map(k=>C.DATA[k].name).join(', ')}.</p>`;
   $('ch-b').innerHTML=r.buka>=0?`${crest(C.LAWAN[r.buka])}<span><b>${C.LAWAN[r.buka].name}</b> menunggu di ${C.LAWAN[r.buka].tempat.toLowerCase()}</span>`:'';$('ch-b').hidden=r.buka<0;show('chasil');focus(0,false)}
 // Pindah pilihan ke yang terdekat menurut letaknya di layar
-function arah(c){const o=cur()&&cur().getBoundingClientRect();if(!o)return false;const X=c==='left'||c==='right',s=c==='left'||c==='up'?-1:1,cx=o.left+o.width/2,cy=o.top+o.height/2;let b=-1,v=1e9;items().forEach((e,i)=>{if(e.disabled)return;const r=e.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,m=(X?dx:dy)*s,z=Math.abs(X?dy:dx);if(m<8||z>m*2.6+40)return;const k=m+z*1.7;if(k<v){v=k;b=i}});if(b>=0){focus(b);au.tick()}return true}
-const LAYAR={cbaru:1,peta:1,skuad:1,chasil:1};
+function arah(c){const o=cur()&&cur().getBoundingClientRect();if(!o)return false;const X=c==='left'||c==='right',s=c==='left'||c==='up'?-1:1,cx=o.left+o.width/2,cy=o.top+o.height/2;let b=-1,v=1e9;items().forEach((e,i)=>{if(e.disabled||e.hidden)return;const r=e.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,m=(X?dx:dy)*s,z=Math.abs(X?dy:dx);if(m<8||z>m*2.6+40)return;const k=m+z*1.7;if(k<v){v=k;b=i}});if(b>=0){focus(b);au.tick()}return true}
+const LAYAR={cbaru:1,peta:1,skuad:1,chasil:1,cskill:1,cbursa:1};
 return{
   buka(){s?peta():buat()},
   get laga(){return laga},get aktif(){return!!LAYAR[env.layar()]},lepas(){laga=null},catat,hasil,peta:()=>peta(laga?laga.i:undefined),
   ringkas(){return s?`${s.menang.filter(Boolean).length} dari ${C.LAWAN.length} lawan`:'Cerita baru'},
   klik(e){const j=e.target.closest('[data-js]'),l=e.target.closest('[data-lw]');if(j){draf.jersey=+j.dataset.js;focus(items().indexOf(j),false);baruPaint();au.tick();return true}
-    if(l){const i=+l.dataset.lw;au.tick();sorot(i);focus(items().indexOf(l),false);return true}return false},
-  sorot(){const e=cur();if(e&&e.dataset.lw)sorot(+e.dataset.lw)},
+    if(l){const i=+l.dataset.lw;au.tick();sorot(i);focus(items().indexOf(l),false);return true}
+    const h=e.target.closest('[data-hd]'),k=e.target.closest('[data-sk]'),o=e.target.closest('[data-or]');if(h){ambil(h.dataset.hd);return true}
+    // Skill yang sudah dipunya langsung dibawa atau dilepas, yang lain hanya disorot
+    if(k){sk=k.dataset.sk;const x=C.status(s,sk);focus(items().indexOf(k),false);if(x==='bawa'||x==='punya')pakaiSkill();else{skillPaint();au.tick()}return true}
+    if(o){orang=o.dataset.or;focus(items().indexOf(o),false);bursaPaint();au.tick();return true}return false},
+  sorot(){const e=cur();if(!e)return;if(e.dataset.lw)sorot(+e.dataset.lw);else if(e.dataset.sk&&e.dataset.sk!==sk){sk=e.dataset.sk;skillPaint()}else if(e.dataset.or&&e.dataset.or!==orang){orang=e.dataset.or;bursaPaint()}},
   act(a){if(a==='cacak'){let n;do n=C.NAMA[Math.floor(Math.random()*C.NAMA.length)];while(n===draf.nama);draf.nama=inp.value=n;baruPaint()}
     else if(a==='cmulai'){s=C.baru(draf.nama,draf.jersey);simpan();peta()}
-    else if(a==='cmain')main();else if(a==='cskuad')skuad();else if(a==='chasil')hasil();else if(a==='cpeta')peta(laga&&laga.rep?laga.rep.buka>=0?laga.rep.buka:laga.i:pilih);
-    else if(a==='chapus'){if(hapus){hapus=0;buat()}else{hapus=1;petaPaint()}}else return false;return true},
+    else if(a==='cmain')main();else if(a==='cskuad')skuad();else if(a==='cskill')skill();else if(a==='cbursa')bursa();else if(a==='cspakai')pakaiSkill();else if(a==='cbeli')ajak(false);else if(a==='csewa')ajak(true);else if(a==='chasil')hasil();else if(a==='cpeta')peta(laga&&laga.rep?laga.rep.buka>=0?laga.rep.buka:laga.i:pilih);
+    else if(a==='chapus'){if(hapus){hapus=0;buat()}else{hapus=1;hapusPaint()}}else return false;return true},
   nav(c){const l=env.layar();if(!LAYAR[l])return false;if(c==='up'||c==='down'||c==='left'||c==='right')return arah(c);
+    if(c==='ok'&&cur()&&(cur().dataset.or||cur().dataset.sk&&C.status(s,sk)==='')){const b=l==='cbursa'?[$('b-cbeli'),$('b-csewa')].find(b=>!b.disabled):$('b-cspakai');if(b&&!b.disabled)focus(items().indexOf(b),false);au.tick();return true}
     if(c==='ok'&&cur()&&cur().dataset.lw){if(C.terbuka(s,pilih)){focus(items().indexOf($('b-cmain')),false);au.tick()}return true}
-    if(c==='back'){if(l==='skuad')peta(pilih);else if(l==='chasil')this.act('cpeta');else if(l==='cbaru'&&s)peta();else env.pulang();return true}return false},
+    if(c==='back'){if(l==='skuad'||l==='cskill'||l==='cbursa')peta(pilih);else if(l==='chasil'){if(s.tunda)au.tick();else this.act('cpeta')}else if(l==='cbaru'&&s)peta();else env.pulang();return true}return false},
   get state(){return s},set state(v){s=v},tim:()=>C.tim(s)}
 };

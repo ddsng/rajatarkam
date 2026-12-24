@@ -65,6 +65,15 @@ TK.POWERS = {
   tekel:{def:1,n:'Super tackle',s:'Super',c:'#a35bff',t:'Sleding panjang yang merobohkan lawan dan merebut bola.'},
   petir:{n:'Sambaran petir',s:'Thunder',c:'#4a5bff',t:'Menyambar semua lawan di sekitar pemain dan mengurangi health mereka. Ikonnya jatuh saat hujan, lalu bisa dipakai kapan saja.'}
 };
+// Keunggulan yang aktif sepanjang laga. Tiga pertama juga dipakai tim di Kick Off, sisanya hanya di mode Challenge.
+TK.PERKS = {
+  baja:{n:'Badan baja',c:'#8fa3b8',t:'Health turun 30% lebih sedikit saat kena tackle atau tendangan.'},
+  angin:{n:'Angin laut',c:'#27c3dd',t:'Lari kencang 25% lebih hemat tenaga dan sedikit lebih cepat.'},
+  alir:{n:'Arus deras',c:'#2f7bff',t:'Operan 40% lebih akurat dan bola lebih sulit direbut.'},
+  batu:{n:'Kepala batu',c:'#b08d62',t:'Lebih sering menang duel udara, dan sundulannya lebih keras.'},
+  wasit:{n:'Wasit langganan',c:'#ff8a3d',t:'Pelanggaran tim ini separuh lebih jarang ditiup. Tidak berguna di laga tanpa wasit.'},
+  semangat:{n:'Semangat raja',c:'#ff5f8f',t:'Health seluruh tim pulih banyak saat turun minum.'}
+};
 // Jangkauan petir dalam meter
 TK.PETIR = 9;
 // Tempo permainan. 1 = kecepatan penuh, lebih kecil = semuanya sedikit lebih lambat.

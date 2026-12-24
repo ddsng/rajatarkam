@@ -26,7 +26,7 @@ class Match{
     // antre = pergantian yang menunggu bola keluar, pergi = pemain yang sedang berjalan ke luar lapangan
     // lost = menit yang hilang di babak ini, add = waktu tambahan yang diumumkan, ribut = ada kerusuhan di babak ini
     this.antre=[];this.pergi=[];this.gid=0;this.lost=0;this.add=0;this.ribut=false;
-    this.bag=[[],[]];this.mbah=[0,0];this.grudge=[0,0];this.med=null;this.items=[];this.dropT=3*o.minutes;this.itemId=0;this.md=['',''];
+    this.bag=[[],[]];this.mbah=[0,0];/* mode Challenge: jurus yang dibawa terisi satu sejak awal */o.teams.forEach((g,t)=>{for(const k of g.jurus||[])k==='mbah'?this.mbah[t]++:this.bag[t].push(k)});this.grudge=[0,0];this.med=null;this.items=[];this.dropT=3*o.minutes;this.itemId=0;this.md=['',''];
     for(let t=0;t<2;t++){
       const tm=o.teams[t],L=this.lines[t]=TK.tac.copy(o.lineups[t]);
       [{id:0,l:-1,u:.03,w:0},...TK.tac.spots(L)].forEach((h,i)=>this.p.push(this.who({team:t,i,id:this.p.length,gk:i===0,u:h.u,w:h.w,line:h.l,
@@ -111,7 +111,9 @@ class Match{
     let q=null,s=1e9;for(const p of this.mates(t)){if(p.gk||p.st==='fall')continue;const v=val(p);if(v<s){s=v;q=p}}
     if(q&&q!==c&&(!c||c.gk||c.st==='fall'||!this.p.includes(c)||s<val(c)-(loose?.9:1.8))){this.ctrl[t]=q;this.charge[t]=null;this.swT[t]=this.time;this.emit('switch',{t})}}
   // Keunggulan khusus tim: baja (tahan banting), angin (dash dan tenaga), alir (operan rapi)
-  pk(p,k){const g=this.o.teams[p.team];return!!g&&!!g.perk&&g.perk.k===k}
+  pk(p,k){const g=this.o.teams[p.team],P=g&&g.perk;return!!P&&(P.k===k||!!P.l&&P.l.includes(k))}
+  // Kekuatan duel udara: 1 dari bakat pemain, 1 lagi dari keunggulan Kepala batu
+  kepala(p){return(p.sk.sundul?1:0)+(this.pk(p,'batu')?1:0)}
   gy(p){return this.o.teams[p.team].g}
   // Terapkan susunan baru saat laga berjalan. Pemain yang masuk mengambil tempat pemain yang keluar.
   setLineup(t,L,g){
@@ -226,7 +228,7 @@ class Match{
   umum(){this.add=clamp(Math.round(this.lost),1,this.ribut?10:5);this.emit('tambahan',{n:this.add})}
   // Menit untuk dicatat, misalnya 37 atau 90+2
   menit(){const b=this.half===1?45:90,c=Math.floor(this.clock)+1;return c>b?`${b}+${c-b}`:c}
-  second(){this.clearKo();if(this.antre.length)this.tukar(false);this.lost=0;this.add=0;this.ribut=false;this.half=2;this.clock=45;this.dir=[-1,1];for(const p of this.p){p.hp=Math.min(p.inj?45:100,p.hp+10);p.stam=Math.min(1,p.stam+.5)};for(let t=0;t<2;t++)if(!this.human[t])this.rest(t);this.kickoff(1)}
+  second(){this.clearKo();if(this.antre.length)this.tukar(false);this.lost=0;this.add=0;this.ribut=false;this.half=2;this.clock=45;this.dir=[-1,1];for(const p of this.p){const s=this.pk(p,'semangat');p.hp=Math.min(p.inj?s?70:45:100,p.hp+(s?45:10));p.stam=Math.min(1,p.stam+.5)};for(let t=0;t<2;t++)if(!this.human[t])this.rest(t);this.kickoff(1)}
   stepDead(dt){
     const d=this.dead,b=this.b;d.t+=dt;this.taker(d);
     const tk=d.tk,k=hyp(tk.x-d.x,tk.z-d.z);
@@ -538,7 +540,7 @@ class Match{
     const o=hyp(Math.max(0,Math.abs(gx-b.x)-this.boxD),Math.max(0,Math.abs(b.z)-this.boxW)),far=b.far=o>.3?clamp((o+1.6)/5,0,1):0;
     const pen=this.phase==='set'&&this.setp.type==='penalty',sudut=!!sp&&this.phase==='set'&&this.setp.type==='corner';this.release(p,head?'header':'kick');
     const foe=this.near(1-p.team,p.x,p.z),press=foe?clamp(1.6-hyp(foe.x-p.x,foe.z-p.z)*.5,0,1):0;
-    let v=(head?14.5+pw*6:18+pw*18)*(.9+.14*p.S.atk/100)*(fin?.86:1)*(.86+.14*p.hp/100)*(head?p.sk.sundul?1.2:1:p.sk.geledek?1.14:1),err=(.35+dist*.034+press*.55+Math.max(0,pw-.8)*(this.human[p.team]?.9:2.6))*(1.5-.8*p.S.atk/100)*1.3*(1+(this.gw-3)*.32)*(fin?.72:1)*(this.human[p.team]?.85:this.lv.err);if(pen){err*=.5;v*=.72}if(head)err*=p.sk.sundul?.5:.7;if(p.sk.dingin)err*=.62;err*=1+far*.55;
+    let v=(head?14.5+pw*6:18+pw*18)*(.9+.14*p.S.atk/100)*(fin?.86:1)*(.86+.14*p.hp/100)*(head?[1,1.2,1.34][this.kepala(p)]:p.sk.geledek?1.14:1),err=(.35+dist*.034+press*.55+Math.max(0,pw-.8)*(this.human[p.team]?.9:2.6))*(1.5-.8*p.S.atk/100)*1.3*(1+(this.gw-3)*.32)*(fin?.72:1)*(this.human[p.team]?.85:this.lv.err);if(pen){err*=.5;v*=.72}if(head)err*=[.7,.5,.4][this.kepala(p)];if(p.sk.dingin)err*=.62;err*=1+far*.55;
     // Sundulan di dalam kotak penalti: makin dekat gawang makin kencang, makin terarah, dan makin sulit ditahan. hb: 0 di luar kotak, 1 di garis gawang.
     const hb=head&&o<.01?.08+.92*Math.pow(clamp(1-Math.max(0,dist-1.5)/hyp(this.boxD,this.gw),0,1),3):0;v*=1+.3*hb;err*=1-.7*hb;
     // Menembak ke kerumunan parkir bus: sudut tertutup badan orang
@@ -596,7 +598,7 @@ class Match{
     if(this.lihat(q))return this.tiup(p,q,.5);
     this.knock(q,p.h,1.2,3);this.anger(.06,p);this.provoke(q,p,.8);this.buta(p,q)}
   // Wasit amatir: sering kelewatan, apalagi kalau jauh dari kejadian atau kejadiannya di kotak penalti
-  lihat(q){const r=this.ref,d=this.dir[q.team],pen=q.x*d>this.hx-this.boxD&&Math.abs(q.z)<this.boxW;return rnd()<clamp(.62-hyp(r.x-q.x,r.z-q.z)/36-(pen?.14:0),.08,.5)}
+  lihat(q){const r=this.ref,d=this.dir[q.team],pen=q.x*d>this.hx-this.boxD&&Math.abs(q.z)<this.boxW;return rnd()<clamp(.62-hyp(r.x-q.x,r.z-q.z)/36-(pen?.14:0),.08,.5)*(this.pk({team:1-q.team},'wasit')?.5:1)}
   // Pelanggaran jelas tapi tidak ditiup: penonton naik darah, korban dan temannya terpancing
   buta(p,q){this.anger(.05,p);this.gusar(q,p,.15);this.emit('buta',{p,q})}
   gusar(q,p,k){for(const o of this.p)if(o.team===q.team&&o!==q&&!o.ko&&hyp(o.x-q.x,o.z-q.z)<14)this.provoke(o,p,k)}
@@ -825,7 +827,7 @@ class Match{
         this.own(p);p.caught=false;return true}
       // Umpan silang: hanya bisa diduel saat turun; bek yang kalah posisi sering kalah lompat
       if(b.cross&&b.recv){if(b.vy>-.5&&b.y>1.15)continue;
-        if(p.team!==b.recv.team&&b.y>1.15&&d<1.15){const k=hyp(b.recv.x-b.x,b.recv.z-b.z)<2.4?.16+this.lvl(p).tackle*.07:.32;if(rnd()>k*(p.sk.sundul?1.4:1)*(b.recv.sk.sundul?.7:1)){p.noBall=.5;continue}}}
+        if(p.team!==b.recv.team&&b.y>1.15&&d<1.15){const k=hyp(b.recv.x-b.x,b.recv.z-b.z)<2.4?.16+this.lvl(p).tackle*.07:.32;if(rnd()>k*[1,1.4,1.75][this.kepala(p)]*[1,.7,.5][this.kepala(b.recv)]){p.noBall=.5;continue}}}
       if(b.y>=1.15&&b.y<(aim?2.75:2.5)&&d<(aim?1.75:1.15)&&b.vy<3){
         const gd=hyp(this.dir[p.team]*this.hx-p.x,p.z);
         const ch=this.charge[p.team];if(!p.buf&&ch&&this.human[p.team]&&p===this.ctrl[p.team])p.buf={k:ch.k,pw:clamp(ch.t/this.full(ch.k),.25,1),x:0,z:rnd(-.7,.7),t:1},this.charge[p.team]=null;
