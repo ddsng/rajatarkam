@@ -92,7 +92,7 @@ const lines=ms=>{const e=$('sl');e.classList.add('on');clearTimeout(e.t);e.t=set
 function cut(p,title,sub,ms=900){const t=m.o.teams[p.team],e=$('cut');e.innerHTML=`<div class="band" style="--a:${t.a}"><div class="zip"></div>${TK.face(p.q,t)}<p><b></b><small></small></p></div>`;$$('b',e)[0].textContent=title;$$('small',e)[0].textContent=sub;e.className=p.team?'r':'';void e.offsetWidth;e.classList.add('on');clearTimeout(cutH);cutH=setTimeout(()=>e.classList.remove('on'),ms);}
 function on(e,d){
   // Komentator berseru untuk tembakan, sleding, tendangan terbang, skill spesial, dan gol
-  if(!demo){const w=p=>({p:p&&p.name});if(e==='kick'&&d.shot)au.komen('shoot',w(d.p));if(e==='slide')au.komen('slide',w(d.p));if(e==='swing')au.komen('kick',w(d.p));if(e==='power')au.komen(d.k,w(d.p));if(e==='mbah')au.komen('mbah');if(e==='goal')au.komen(d.og?'og':'goal',{p:(d.og?d.by:d.p).name,tim:m.o.teams[d.team].name})}
+  if(!demo){const w=p=>p&&p.name;if(e==='kick'&&d.shot)au.komen('shoot',w(d.p));if(e==='slide')au.komen('slide',w(d.p));if(e==='swing')au.komen('kick',w(d.p));if(e==='power')au.komen(d.k);if(e==='mbah')au.komen('mbah');if(e==='goal')au.komen(d.og?'og':'goal',w(d.og?null:d.p))}
   if(kabar&&!demo)kabar.on(e,d);
   if(e==='kick'){near(d.x,d.z);if(!demo){au.kick(d.v);if(d.shot)au.cheer(.32,2);buzz(d.t,.5+Math.min(.5,d.v/60),160)}
     if(d.cross&&m.human[d.t])say('Umpan silang! Tekan tembak untuk menyundul',1.7)}
@@ -247,7 +247,7 @@ function setupNav(c){const a=items(),n=TK.SIZES.length,R=a.findIndex(e=>e.datase
   return c==='up'?to(R+r-1):c==='down'}
 function startMatch(){
   if(needPad())return show('mode');
-  au.wake();au.mute(!!S.mute);if(!fresh)roll();fresh=false;make(false);slowT=0;show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TK.TEAMS[S.t0].name,`lawan ${TK.TEAMS[S.t1].name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${TK.TEAMS[S.t1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
+  au.wake();au.muat();au.mute(!!S.mute);if(!fresh)roll();fresh=false;make(false);slowT=0;show('play');cpos.set(-m.hx*.6,9,m.hz+16);big(TK.TEAMS[S.t0].name,`lawan ${TK.TEAMS[S.t1].name}. ${TK.TIMES[W.time].name}, ${TK.WEATHER[W.rain?1:0].name.toLowerCase()}`,true);skipKO=2.2;setTimeout(()=>{big('');if(!demo&&!F)say(`${TK.TEAMS[S.t1].name} memakai ${{bus:'parkir bus',total:'total attack'}[T4.mode(m.lines[1])]||T4.name(m.lines[1])}`,3)},2200);au.whistle(1)}
 function act1(a){
   au.wake();au.mute(!!S.mute);if(a==='soon')return au.tick();au.ok();
   if(a==='full')fsTgl();
