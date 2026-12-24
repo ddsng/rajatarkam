@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><body><script src="../vendor/three.min.js"></script><script src="../js/config.js"></script><script src="../js/art.js"></script><script src="../js/world.js"></script><script src="kampung.js"></script>
+<script>
+// Memotret kampung 3D menjadi tiga lapis gambar tembus pandang selebar 96 m. Dijalankan lewat tools/bake-kampung.js.
+const T=THREE,C=h=>new T.Color(h),R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(1);
+// Satu saat yang dibekukan: angin sepoi, sebagian penonton mengangkat tangan
+const uT={value:12.3},uC={value:.12},uW={value:.7};
+const ANGIN='{float an=uW*(.7+.3*sin(uT*.31+position.x*.05));transformed.x+=gk.x*an*(.35+sin(uT*1.5+gk.z)+.4*sin(uT*3.3+gk.z*2.));transformed.z+=gk.x*an*.4*sin(uT*.8+gk.z*1.3);transformed.y+=gk.y*an*sin(uT*3.1+position.x*1.3+position.z*.9);transformed.z+=gk.y*an*.9*cos(uT*2.3+position.x*1.1+gk.z);}';
+const SENDI=`{float A=length(ax);float so=clamp(uC*1.6*(.55+.45*sin(ph.x*7.+uT*.5))+smoothstep(.45,.75,sin(uT*.6+ph.x*5.)),0.,1.);
+  if(A>.001){vec3 K=ax/A,v=transformed-sh;float r=A*(ph.y<0.?sin(uT*-ph.y+ph.x):2.6*so+.3*so*sin(uT*9.+ph.x)+.07*sin(uT*1.7+ph.x));v=v*cos(r)+cross(K,v)*sin(r)+K*dot(K,v)*(1.-cos(r));transformed=sh+v;}
+  if(ph.y>0.){transformed.y+=ph.y*abs(sin(uT*4.2+ph.x))*(.03+.1*so+.28*uC);transformed.x+=position.y*.07*sin(uT*1.5+ph.x);}else if(ph.y<0.)transformed.y+=abs(sin(uT*-ph.y+ph.x))*.04;}`;
+const tulis=(()=>{const c=document.createElement('canvas');c.width=512;c.height=1024;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';[['Warung Kopi','#fff4da','#8a2f22'],['Warung Nasi','#fff4da','#1f6a4c'],['Es Teh','#fff4da','#b06a10'],['Bakso','#ffffff','#1d5f94'],['Es Cendol','#ffffff','#1c7348'],['Sate','#ffffff','#99281c'],['Gorengan','#ffffff','#a86a08'],['','#fff','#fff']].forEach(([t,a,b],i)=>{x.fillStyle=a;x.fillRect(0,i*128,512,128);x.fillStyle=b;x.font='700 84px "Barlow Semi Condensed","Arial Narrow",sans-serif';x.fillText(t,256,i*128+68)});const t=new T.CanvasTexture(c);t.anisotropy=8;return t})();
+const goyang=(m,kode,atr)=>{const c='#include <begin_vertex>';m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT,uC,uW});s.vertexShader='uniform float uT,uC,uW;'+atr+'\n'+s.vertexShader.replace(c,c+'\n'+kode)};return m};
+function bake(id){
+  const k=TK.SKY[id],night=id==='malam',U=TK.Kampung.ubin(night),s=new T.Scene();s.add(new T.HemisphereLight(k.hs,k.hg,k.hi));s.fog=new T.Fog(k.fog,1,2);
+  const sun=new T.DirectionalLight(k.sun,k.si),q=sun.shadow;sun.castShadow=true;q.mapSize.set(2048,2048);q.camera.left=-20;q.camera.right=20;q.camera.top=20;q.camera.bottom=-20;q.camera.near=1;q.camera.far=160;q.bias=-.0008;q.normalBias=.03;s.add(sun,sun.target);
+  const env=()=>goyang(new T.MeshToonMaterial({vertexColors:true,gradientMap:TK.grad,side:T.DoubleSide,color:night?'#7d88b4':'#fff'}),ANGIN,'attribute vec3 gk;'),org=()=>goyang(new T.MeshToonMaterial({vertexColors:true,gradientMap:TK.grad,color:night?'#b4bbdc':'#fff'}),SENDI,'attribute vec3 sh,ax;attribute vec2 ph;');
+  const gl=document.createElement('canvas');gl.width=gl.height=64;{const x=gl.getContext('2d'),g=x.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(255,248,225,1)');g.addColorStop(.25,'rgba(255,222,150,.7)');g.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}const gt=new T.CanvasTexture(gl);
+  // Setiap lapis digambar tiga kali berdampingan supaya tepi kiri dan kanannya menyambung
+  const lapis=(rk,w,h,W,H,z0,z1,kabut)=>{const G=new T.Group();s.add(G);
+    for(const [r,m] of rk){if(!r.p.length)continue;const g=r.geo();for(const d of[-96,0,96]){const q=new T.Mesh(g,m);q.position.x=d;q.castShadow=!m.isMeshBasicMaterial;q.frustumCulled=false;G.add(q);
+        if(r.sg.length){const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(r.sg,3));e.setAttribute('uv',new T.Float32BufferAttribute(r.sv,2));const t=new T.Mesh(e,new T.MeshBasicMaterial({map:tulis,color:night?'#c9c4d6':'#fff'}));t.position.x=d;t.frustumCulled=false;G.add(t)}
+        if(night)for(let i=0;i<r.lampu.length;i+=3){const p=new T.Sprite(new T.SpriteMaterial({map:gt,transparent:true,depthWrite:false}));p.position.set(r.lampu[i]+d,r.lampu[i+1],r.lampu[i+2]+.3);p.scale.setScalar(1.7);G.add(p)}}}
+    if(z0>-20){const p=new T.Mesh(new T.PlaneGeometry(300,30),new T.ShadowMaterial({opacity:.3}));p.rotation.x=-Math.PI/2;p.position.set(48,.004,-5);p.receiveShadow=true;G.add(p)}
+    // kamera sejajar, menunduk 10 derajat seperti kamera laga. y=-0,35 m ada di tepi bawah gambar
+    const a=10*Math.PI/180,o=document.createElement('canvas'),x=o.getContext('2d'),n=16,tw=W/n*2,th=H*2,M=w/n;o.width=W;o.height=H;x.imageSmoothingQuality='high';R.setSize(tw,th);
+    const D=80,yb=-.35,c=new T.OrthographicCamera(-M/2,M/2,h*Math.cos(a)/2,-h*Math.cos(a)/2,1,220);if(kabut){s.fog.near=D+4;s.fog.far=D+kabut}else{s.fog.near=900;s.fog.far=901}
+    for(let i=0;i<n;i++){const X=(i+.5)*M,cy=yb+h/2;c.position.set(X,cy+Math.sin(a)*D,z0+Math.cos(a)*D);c.lookAt(X,cy,z0);c.updateMatrixWorld();sun.target.position.set(X,0,z1);sun.position.copy(sun.target.position).add(new T.Vector3(...k.dir));R.setClearColor(0,0);R.render(s,c);x.drawImage(R.domElement,0,0,tw,th,i*W/n,0,W/n,H)}
+    s.remove(G);return o};
+  const o={},isi=new T.MeshBasicMaterial({vertexColors:true});
+  {const L=lapis([[U.D,org()],[U.P,env()]],96,6,8192,512,0,-1,0),d=document.createElement('canvas');d.width=4096;d.height=1024;const x=d.getContext('2d');x.drawImage(L,0,0);x.drawImage(L,-4096,512);o.depan=d}
+  o.rumah=lapis([[U.R,env()],[U.L,isi],[U.W,org()]],96,12,4096,512,U.zr+1.7,U.zh,0);
+  o.kebun=lapis([[U.K,env()]],96,16,2048,512,U.zh-4,U.zh-12,150);
+  return Object.fromEntries(Object.entries(o).map(([n,c])=>[n,c.toDataURL('image/webp',n==='kebun'?.8:.86)]))}
+</script>

@@ -1,0 +1,6 @@
+// node tools/bake-kampung.js [folder pratinjau] : memotret kampung 3D (tools/kampung.js) ke dalam js/bg-<waktu>.js. Butuh puppeteer-core dan Chrome.
+const P=require(process.env.PUP||'puppeteer-core'),fs=require('fs'),path=require('path'),vm=require('vm'),out=process.argv[2];
+(async()=>{const b=await P.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--allow-file-access-from-files','--use-angle=metal']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error|warn/.test(m.type())&&console.log(m.text().slice(0,300)));
+await p.goto('file://'+path.join(__dirname,'bake-kampung.html'));const c={TK:{}};vm.createContext(c);
+for(const k of['pagi','sore','malam']){const f=path.join(__dirname,`../js/bg-${k}.js`);vm.runInContext(fs.readFileSync(f,'utf8'),c);const o={far:c.TK.BG[k].far,...await p.evaluate(k=>bake(k),k)};fs.writeFileSync(f,`(TK.BG=TK.BG||{}).${k}=${JSON.stringify(o)};\n`);console.log(k,Object.entries(o).map(([n,v])=>n+' '+Math.round(v.length/1024)+' KB').join(', '));if(out)for(const n in o)fs.writeFileSync(path.join(out,`bk-${k}-${n}.webp`),Buffer.from(o[n].split(',')[1],'base64'))}
+await Promise.race([b.close(),new Promise(r=>setTimeout(r,1500))]);process.exit(0)})().catch(e=>{console.log('GAGAL',e.message);process.exit(1)});

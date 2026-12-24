@@ -65,8 +65,8 @@ function note(k=cur()&&(cur().dataset.np?'np':cur().dataset.k)){
   $('note').textContent=s}
 // ---------- adegan ----------
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.5,600),world=new TK.World(scene),act=new TK.Actors(scene),fview=new TK.FightView(scene);let F=null,fres=null;
-if(coarse)world.sun.shadow.mapSize.set(1024,1024);let vw=1,vh=1;const fit=()=>{vw=innerWidth;vh=innerHeight;R.setSize(vw,vh,false);cam.aspect=vw/vh};addEventListener('resize',fit);fit();
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,1.5,600),world=new TK.World(scene),act=new TK.Actors(scene),fview=new TK.FightView(scene);let F=null,fres=null;
+if(coarse)world.sun.shadow.mapSize.set(1024,1024);let vw=1,vh=1;let ubah=false,rasio=R.getPixelRatio();const ukur=()=>{vw=innerWidth;vh=innerHeight;const c=R.domElement,w=Math.floor(vw*rasio),h=Math.floor(vh*rasio);if(c.width!==w||c.height!==h||R.getPixelRatio()!==rasio){R.setDrawingBufferSize(vw,vh,rasio)}cam.aspect=vw/vh},fit=()=>{ubah=true};addEventListener('resize',fit);ukur();
 let m,screen='home',demo=true,time=0,look=new T.Vector3(),cpos=new T.Vector3(0,20,40),shake=0,amp=1,freeze=0,slowT=0,stepK=0,wkey='',rec=[],replay=null,skipKO=0;
 const HUM=()=>[S.mode<2,S.mode===1];
 const src=i=>{const p=inp.pads();if(S.mode!==1)return{kb:i===0,pads:i===0?p:[]};if(p.length>1)return{kb:i===0,pads:[p[i]]};return i===0?{kb:true,pads:[]}:{kb:false,pads:p}};
@@ -413,10 +413,12 @@ let last=0,pt=0;
 function tick(now){
   requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000||.016);last=now;time+=dt;
   for(const c of inp.menu(time))nav(c);if(time>pt){pt=time+1;padTxt()}
-  frame(dt);R.render(scene,cam);pace(dt)}
+  /* Mengganti ukuran gambar menghapus isi layar, jadi selalu dikerjakan sebelum menggambar, tidak pernah sesudahnya */pace(dt);if(ubah){ubah=false;ukur()}frame(dt);R.render(scene,cam)}
 // Kalau perangkat kewalahan, resolusi gambar diturunkan sedikit demi sedikit
-let pr=R.getPixelRatio(),pn=0,ps=0;
-function pace(dt){if(document.hidden||dt>=.05){pn=ps=0;return}ps+=dt;if(++pn<90)return;const a=ps/pn;pn=ps=0;if(a>.0215&&pr>.8){pr=Math.max(.8,pr*.85);R.setPixelRatio(pr);fit()}}
+// Kalau perangkat kewalahan, ketajaman gambar diturunkan sedikit demi sedikit. Jeda panjang sesekali (memuat, pindah aplikasi) tidak dihitung
+let pn=0,ps=0,lambat=0;
+function pace(dt){const d=(performance.now()-pt0)/1000;pt0=performance.now();if(document.hidden||d>.3){pn=ps=0;return}ps+=d;if(++pn<60&&ps<2.5)return;const a=ps/pn;pn=ps=0;/* harus lambat dua kali berturut-turut, supaya jeda saat memuat tidak ikut menurunkan ketajaman */if(a<=.0215){lambat=0;return}if(++lambat>1&&rasio>.75){rasio=Math.max(.75,rasio*(a>.032?.72:.86));ubah=true}}
+let pt0=performance.now();
 function frame(dt){
   // Dangdut di menu dan jeda, versi cepat saat selebrasi gol dan tayangan ulangnya. Saat bertanding musik berhenti
   au.musik(demo||!inGame()?'menu':screen==='play'&&(m.phase==='goal'||replay)?'gol':'');
