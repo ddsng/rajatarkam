@@ -4,12 +4,12 @@ const ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x
 const mk=(s,o={},emit=()=>{})=>{const n=TK.SIZES[s].n,m=new TK.Match({size:TK.SIZES[s],surface:TK.surface(TK.SIZES[s]),teams:[TK.TEAMS[0],TK.TEAMS[1]],lineups:[0,1].map(t=>TK.tac.preset(TK.TEAMS[t],n,'imbang')),minutes:4,rule:1,level:TK.LEVELS[1],humans:[false,false],...o,emit:(e,d)=>emit(e,d,m)});return m};
 const jalan=(m,f=()=>{})=>{let k=0;while(m.phase!=='over'&&k++<60*1200){m.step(1/60);f(m);if(m.phase==='goal'&&m.gt>3)m.afterGoal();if(m.phase==='half')m.second()}return m.phase==='over'};
 // 1. laga penuh dengan wasit
-{let foul=0,buta=0,kartu=0,takut=0,usir=0,tanpaKeluar=0,ganti=0,tandu=0,tanduMain=0,jam=0,add=[],salah=0,selesai=0,N=8;
- for(let i=0;i<N;i++){let riot=false;const m=mk(i%2?3:1,{shift:true},(e,d,m)=>{if(e==='foul')foul++;if(e==='buta')buta++;if(e==='kartu'){kartu++;if(d.takut)takut++}if(e==='riot')riot=true;
+{let foul=0,buta=0,kartu=0,takut=0,merah=0,usir=0,tanpaKeluar=0,ganti=0,tandu=0,tanduMain=0,jam=0,add=[],salah=0,selesai=0,N=8;
+ for(let i=0;i<N;i++){let riot=false;const m=mk(i%2?3:1,{shift:true},(e,d,m)=>{if(e==='foul')foul++;if(e==='buta')buta++;if(e==='kartu'){kartu++;if(d.takut||d.merah)takut++;if(d.merah)merah++}if(e==='usir')usir++;if(e==='riot')riot=true;
    if(e==='sub'&&d.g){ganti++;if(m.phase==='play'&&!m.cage)tanpaKeluar++}if(e==='tandu'){tandu++;if(m.phase==='play'&&!m.cage)tanduMain++}if(e==='tambahan'){add.push(d.n);if(d.n<1||d.n>(riot?10:5))salah++}});
-  let c=m.clock,ph=m.phase,h=1;if(jalan(m,m=>{if(m.half!==h){h=m.half;riot=false}else if(ph!=='play'&&m.phase!=='play'&&m.clock!==c)jam++;c=m.clock;ph=m.phase;usir+=m.out.filter(p=>!p.ko&&p.hp>=10).length}))selesai++}
+  let c=m.clock,ph=m.phase,h=1;if(jalan(m,m=>{if(m.half!==h){h=m.half;riot=false}else if(ph!=='play'&&m.phase!=='play'&&m.clock!==c)jam++;c=m.clock;ph=m.phase;}))selesai++}
  ok('semua laga selesai',selesai===N,`${selesai}/${N}`);ok('wasit sering melewatkan pelanggaran',buta>foul,`ditiup ${foul}, lolos ${buta}`);ok('kartu kuning sering, termasuk yang seharusnya merah',kartu/N>2&&takut>0,`${(kartu/N).toFixed(1)} per laga, ${takut} seharusnya merah`);
- ok('tidak ada pemain diusir',!usir);ok('pergantian hanya saat bola keluar',ganti>0&&!tanpaKeluar,`${ganti} pergantian`);ok('tandu hanya masuk saat bola keluar',tandu>0&&!tanduMain,`${tandu} kali`);ok('jam berhenti saat bola keluar',!jam);ok('waktu tambahan 1 sampai 5, atau 10 kalau rusuh',add.length>0&&!salah,add.join(' '))}
+ ok('setiap kartu merah berakhir dengan pemain diusir',usir===merah,`${merah} merah, ${usir} diusir`);ok('pergantian hanya saat bola keluar',ganti>0&&!tanpaKeluar,`${ganti} pergantian`);ok('tandu hanya masuk saat bola keluar',tandu>0&&!tanduMain,`${tandu} kali`);ok('jam berhenti saat bola keluar',!jam);ok('waktu tambahan 1 sampai 5, atau 10 kalau rusuh',add.length>0&&!salah,add.join(' '))}
 // 2. urutan pergantian: diminta saat bola hidup, terjadi saat bola keluar
 {const E=[];const m=mk(3,{humans:[true,false]},(e,d)=>E.push([e,d]));m.phase='play';const p=m.mates(0).filter(p=>!p.gk)[3],n=p.name;p.x=5;p.z=6;const b=m.pull(p),L=m.left(0);for(let i=0;i<120;i++)m.step(1/60);
  ok('pemain tetap bermain sampai bola keluar',b&&p.name===n&&m.phase==='play'&&!m.pull(p)&&m.left(0)===L,`menunggu ${b&&b.name}`);

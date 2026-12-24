@@ -55,11 +55,13 @@ class Match{
   ganti(p,id,g){const t=p.team,rid=p.rid;if(!this.setLineup(t,TK.tac.swap(this.lines[t],rid,id),g))return false;this.gone[t].push(rid);return true}
   // Titik keluar masuk: garis samping terdekat, atau pintu pagar kalau di kurungan
   tepi(p){return this.cage?{x:(p.x<0?-1:1)*this.hx*.5,z:-this.hz-1.2,in:-this.hz+.6}:{x:clamp(p.x,-this.hx+3,this.hx-3),z:(p.z<0?-1:1)*(this.hz+1.7),in:(p.z<0?-1:1)*(this.hz+1.2)}}
+  // Badan pemain yang sudah tidak ikut bermain dan sedang menuju titik e
+  bayang(p,e){return{id:60+this.gid++%8,team:p.team,q:p.q,num:p.num,gk:false,x:p.x,z:p.z,vx:0,vz:0,h:p.h,ph:p.ph,sp:0,st:'run',t:0,dur:1,inj:p.inj,gx:e.x,gz:e.z,age:0,tiba:0}}
   // Bola sudah keluar: yang diganti berjalan ke garis samping, penggantinya menunggu di sana lalu berlari masuk
   tukar(jalan=true){
     for(const a of this.antre.splice(0)){const p=a.p;if(!this.p.includes(p)||p.ko||p.rid!==a.rid)continue;
       if(jalan&&(this.phase==='set'&&this.setp.tk===p||p.st==='wind'||p.y)){this.antre.push(a);continue}
-      const e=this.tepi(p),g=jalan?{id:60+this.gid++%8,team:p.team,q:p.q,num:p.num,gk:false,x:p.x,z:p.z,vx:0,vz:0,h:p.h,ph:p.ph,sp:0,st:'run',t:0,dur:1,inj:p.inj,gx:e.x,gz:e.z,age:0,tiba:0}:null;
+      const e=this.tepi(p),g=jalan?this.bayang(p,e):null;
       if(!this.ganti(p,a.id,g))continue;this.lost+=.5;if(!g)continue;
       this.pergi.push(g);p.x=e.x+1;p.z=e.in;p.vx=p.vz=0;p.h=Math.atan2(-e.z,0);this.set(p,'run');p.nanti=g;p.noBall=0;p.buf=null;
       if(this.b.owner===p)this.b.owner=null;if(this.b.recv===p)this.b.recv=null;
@@ -598,13 +600,15 @@ class Match{
   // Pelanggaran jelas tapi tidak ditiup: penonton naik darah, korban dan temannya terpancing
   buta(p,q){this.anger(.05,p);this.gusar(q,p,.15);this.emit('buta',{p,q})}
   gusar(q,p,k){for(const o of this.p)if(o.team===q.team&&o!==q&&!o.ko&&hyp(o.x-q.x,o.z-q.z)<14)this.provoke(o,p,k)}
-  // Peluit. Kartu kuning gampang keluar, tapi kartu merah tidak pernah berani dikeluarkan. Itu juga membuat orang marah.
+  // Peluit. Kartu kuning gampang keluar, tapi kartu merah jarang berani dikeluarkan (TK.MERAH). Itu juga membuat orang marah.
   tiup(p,q,kartu){
     this.set(q,'fall');this.hurt(q,11);this.st[p.team].foul++;const d=this.dir[q.team],x=clamp(q.x,-this.hx+1,this.hx-1),z=clamp(q.z,-this.hz+.5,this.hz-.5);
     const pen=x*d>this.hx-this.boxD&&Math.abs(z)<this.boxW;this.emit('foul',{p,q,pen});this.anger(.02,p);this.lost+=.15;
-    if(rnd()<kartu){p.yel++;const takut=p.yel>1;this.emit('kartu',{p,q,n:p.yel,takut});if(takut){this.anger(.1,p);this.gusar(q,p,.35)}}
+    if(rnd()<kartu){p.yel++;const lagi=p.yel>1,merah=lagi&&this.bisaUsir(p)&&rnd()<TK.MERAH,takut=lagi&&!merah;this.emit('kartu',{p,q,n:p.yel,takut,merah});if(merah){p.usir=true;this.antre=this.antre.filter(a=>a.p!==p);this.out.push(p);this.anger(.05,p)}if(takut){this.anger(.1,p);this.gusar(q,p,.35)}}
     if(pen)this.restart('penalty',q.team,d*(this.hx-clamp(this.boxD*.67,5,11)),0);else this.restart('freekick',q.team,x,z);
   }
+  // Kiper tidak diusir, dan tiap tim selalu tersisa minimal dua pemain selain kiper
+  bisaUsir(p){return!p.gk&&!p.ko&&!this.out.includes(p)&&this.mates(p.team).filter(q=>q!==p&&!q.gk&&!q.ko&&!this.out.includes(q)).length>1}
   // ---------- flying kick ----------
   // Pemain hanya bisa menendang sambil terbang (jumpkick); 'punch' tinggal dipakai penonton. Otomatis menerjang lawan atau penonton terdekat di depan.
   foes(p){const f=this.fans.filter(f=>f.st!=='fall'&&!f.leave);return p.team===undefined?[]:[...this.p.filter(o=>o.team!==p.team),...f]}
@@ -706,7 +710,8 @@ class Match{
     p.madT-=dt;const q=p.mad;if(p.madT<0||this.phase!=='play'||!this.p.includes(q)||this.b.owner===p||q.st==='fall'){if(p.madT<0||!this.p.includes(q))p.mad=null;return false}
     const e=hyp(q.x-p.x,q.z-p.z);if(e>9)return false;if(e<1.2&&p.cd<=0&&p.st==='run'){this.flyKick(p);return true}this.go(p,q.x,q.z,dt,true);return true;
   }
-  sendOff(){const T=new Set(this.out.map(p=>p.team));for(const p of this.out){this.gone[p.team].push(p.rid);this.lines[p.team]=this.lines[p.team].map(a=>a.filter(i=>i!==p.rid));this.p=this.p.filter(q=>q!==p);const b=this.b;if(b.owner===p)b.owner=null;if(b.recv===p)b.recv=null;for(const q of this.p)if(q.mad===p)q.mad=null;
+  // Yang diusir berjalan sendiri ke garis samping (pergi), yang ditandu langsung hilang
+  sendOff(){const T=new Set(this.out.map(p=>p.team));for(const p of this.out){if(p.usir&&!p.ko){const e=this.tepi(p),g=this.bayang(p,e);this.pergi.push(g);this.emit('usir',{p,g})}this.gone[p.team].push(p.rid);this.lines[p.team]=this.lines[p.team].map(a=>a.filter(i=>i!==p.rid));this.p=this.p.filter(q=>q!==p);const b=this.b;if(b.owner===p)b.owner=null;if(b.recv===p)b.recv=null;for(const q of this.p)if(q.mad===p)q.mad=null;
       if(this.ctrl[p.team]===p){this.ctrl[p.team]=this.near(p.team,b.x,b.z);this.charge[p.team]=null}}this.out=[];
     // Pelatih komputer menata ulang barisan yang berkurang; pemain manusia memilih formasinya sendiri
     for(const t of T)if(!this.human[t]){const ids=TK.tac.flat(this.lines[t]);if(ids.length)this.setLineup(t,TK.tac.fill(this.o.teams[t],ids,TK.tac.PRE[this.plan[t]||'imbang'].c(ids.length)))}}

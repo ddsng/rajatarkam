@@ -115,3 +115,6 @@ TK.LEVELS = [
   {name:'Sedang', think:.36,spd:1,  tackle:1.6,err:1.0, react:.20},
   {name:'Jagoan', think:.20,spd:1.04,tackle:2.6,err:.65,react:.13}
 ];
+
+// Peluang wasit berani mengeluarkan kartu merah, dihitung setiap kali pemain yang sudah kuning mendapat kartu lagi
+TK.MERAH=.1;

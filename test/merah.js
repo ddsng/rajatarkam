@@ -1,0 +1,14 @@
+// node test/merah.js : peluang kartu merah, pemain yang diusir, dan batasnya
+globalThis.window=globalThis;const fs=require('fs'),vm=require('vm'),path=require('path');const R=path.join(__dirname,'../js');for(const f of['config','tactics','match'])vm.runInThisContext(fs.readFileSync(path.join(R,f+'.js'),'utf8'),f);
+const ok=(n,c,x='')=>{if(!c)process.exitCode=1;console.log(c?'ok   ':'GAGAL',n,x)};
+const mk=(s,emit=()=>{},hum=[true,false])=>{const n=TK.SIZES[s].n;return new TK.Match({size:TK.SIZES[s],surface:TK.surface(TK.SIZES[s]),teams:[TK.TEAMS[0],TK.TEAMS[1]],lineups:[0,1].map(t=>TK.tac.preset(TK.TEAMS[t],n,'imbang')),minutes:4,rule:1,level:TK.LEVELS[1],humans:hum,emit})};
+const luar=(m,t)=>m.mates(t).filter(p=>!p.gk);
+{let N=6000,r=0,r1=0,m=null;for(let i=0;i<N;i++){if(i%200===0)m=mk(3,(e,d)=>{if(e==='kartu'&&d.merah)d.n===1?r1++:r++});const p=luar(m,0)[i%5];m.phase='play';p.yel=1;m.tiup(p,luar(m,1)[0],1);m.out=[];p.usir=false;p.yel=0;if(i%4===0)m.tiup(p,luar(m,1)[0],1);m.out=[]}
+ ok('merah sekitar 10% setelah kuning, tidak pernah pada kartu pertama',Math.abs(r/N-.1)<.015&&!r1,`${(r/N*100).toFixed(1)}%`)}
+const usir=(m,p,q)=>{const k=TK.MERAH;TK.MERAH=1;m.phase='play';p.yel=1;m.tiup(p,q,1);TK.MERAH=k};
+for(const hum of[[true,false],[false,false]])for(const s of[3,1]){const E=[],m=mk(s,(e,d)=>E.push([e,d]),hum),n=m.mates(0).length,p=luar(m,0)[2];p.x=3;p.z=4;m.ctrl[0]=p;m.own(p);usir(m,p,luar(m,1)[1]);let g=null,akhir=0,t=0;for(;t<60*14&&m.phase!=='play';t++){m.step(1/60);if(m.pergi[0]){g=m.pergi[0];akhir=Math.abs(g.z)}}
+ for(let i=0;i<60*20;i++)m.step(1/60);const L=TK.tac.flat(m.lines[0]);
+ ok(`${TK.SIZES[s].n} orang, ${hum[0]?'pemain':'komputer'}: diusir, berjalan keluar, laga lanjut`,E.filter(e=>e[0]==='usir').length===1&&g&&g.tiba&&akhir>m.hz&&!m.p.includes(p)&&m.mates(0).length===n-1&&L.length===n-2&&!L.includes(p.rid)&&m.ctrl[0]!==p&&!m.bench(0).some(q=>q.id===p.rid)&&!m.pergi.length,`sisa ${m.mates(0).length}, bola jalan lagi ${(t/60).toFixed(1)} dtk`)}
+{const m=mk(0);let k=0;for(let i=0;i<8;i++){const p=luar(m,0)[0];usir(m,p,luar(m,1)[0]);m.sendOff();k++}ok('selalu tersisa dua pemain selain kiper',luar(m,0).length===2,`${luar(m,0).length}`);const g=m.gkOf(0);usir(m,g,luar(m,1)[0]);m.sendOff();ok('kiper tidak diusir',m.gkOf(0)===g)}
+{const m=mk(3),p=luar(m,0)[1];usir(m,p,luar(m,1)[0]);m.half=1;m.phase='half';m.second();ok('diusir tepat sebelum turun minum tetap keluar',!m.p.includes(p)&&!m.pergi.length)}
+{const m=mk(3),p=luar(m,0)[1],b=m.pull(p),rid=p.rid;usir(m,p,luar(m,1)[0]);for(let i=0;i<600;i++)m.step(1/60);ok('yang antre diganti tetap berkurang satu, cadangan tidak hilang',m.mates(0).length===10&&m.subs[0]===0&&m.bench(0).length===3&&!m.p.some(q=>q.team===0&&q.rid===rid),`sisa ${m.mates(0).length}, ganti ${m.subs[0]}, cadangan ${m.bench(0).length}, ${b.name}`)}

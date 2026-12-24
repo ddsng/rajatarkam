@@ -18,7 +18,7 @@ TK.Kabar=class{
   on(e,d){
     if(e==='injury'&&!d.out&&!d.nanti&&d.p.S){this.late[d.p.team][d.p.rid]=this.m.clock;this.swap(d.p,this.can(d.p)?`${d.name} cedera, perlu diganti`:`${d.name} cedera`,9,`Health tinggal ${Math.round(d.p.hp)}%.`)}
     if(e==='limp'&&d.q.S){if(d.q.gk)this.add({t:d.q.team,p:d.q,pr:6,bad:1,h:`Kiper ${d.q.name} mulai goyah`,s:`Health ${Math.round(d.q.hp)}%. Jauhkan lawan dari kotak penalti.`});else this.swap(d.q,`${d.q.name} mulai pincang`,7,`Health ${Math.round(d.q.hp)}%, larinya melambat.`)}
-    if(e==='kartu'&&d.takut&&d.p.S)this.add({t:d.p.team,p:d.p,pr:5,bad:1,key:'kuning'+d.p.rid,h:`${d.p.name} sudah ${K[d.n]||d.n} kartu kuning`,s:'Wasit tidak berani mengusir, tapi penonton makin marah.'});
+    if(e==='kartu'&&d.takut&&d.p.S)this.add({t:d.p.team,p:d.p,pr:5,bad:1,key:'kuning'+d.p.rid,h:`${d.p.name} sudah ${K[d.n]||d.n} kartu kuning`,s:'Wasit belum berani mengusir, tapi kartu berikutnya bisa merah.'});
     if(e==='pingsan'){const t=d.q.team,n=this.m.grudge[t];if(n>=16)this.add({t,pr:5,bad:1,key:'panas',h:'Tim sedang panas',s:'Sudah dua teman pingsan. Semua gampang terpancing emosi.'})}
     if(e==='goal'){const t=d.team,k=t+d.p.name;if(!d.og){const g=this.gol[k]=(this.gol[k]||0)+1;if(g===2)this.add({t,p:d.p,pr:4,h:`${d.p.name} sedang tajam`,s:'Sudah dua gol. Terus beri dia bola!'});if(g===3)this.add({t,p:d.p,pr:6,h:`Hattrick ${d.p.name}!`,s:pick(['Traktir satu kampung setelah laga.','Bolanya boleh dibawa pulang.','Pak RT siapkan tumpeng.'])})}
       const l=1-t,s=this.m.score;if(s[t]-s[l]===3)this.tawar({t:l,pr:6,bad:1,key:'bocor',h:'Pertahanan bocor',s:'Tertinggal tiga gol. Sekalian habis-habisan!'},'total');
