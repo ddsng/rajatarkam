@@ -111,7 +111,7 @@ TK.Actors=class{
   kartu(x,z){this.kr.position.set(x+.45,2.75,z);this.kr.userData.t=0;this.kr.visible=true}
   petirStep(dt,m,show){for(const n of this.pt){if(!n.visible)continue;const t=n.userData.t+=dt;if(t>.5){n.visible=false;continue}const k=t<.16?1:Math.max(0,1-(t-.16)/.34);for(const q of n.children)q.material.opacity=q.userData.o*k}
     const s=this.kr;if(s.visible){s.userData.t+=dt;const t=s.userData.t;s.visible=t<2;s.material.opacity=Math.min(1,(2-t)/.3)}
-    this.jr.forEach((q,t)=>{const c=show&&m&&m.rain&&m.human[t]&&m.phase==='play'&&m.next(t)==='petir'&&m.ctrl[t];q.visible=!!c;if(c)q.position.set(c.x,.05,c.z)})}
+    this.jr.forEach((q,t)=>{const c=show&&m&&m.rain&&m.human[t]&&!m.adu&&(m.phase==='play'||m.bolaMati())&&m.bag[t].includes('petir')&&m.ctrl[t];q.visible=!!c;if(c)q.position.set(c.x,.05,c.z)})}
   // ---------- naga ----------
   // Kepala dari beberapa bentuk sederhana, badan dari bola-bola bersisik yang mengikuti jejak bola
   drInit(){

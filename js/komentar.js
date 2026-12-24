@@ -29,8 +29,8 @@ TK.Komentar=class{
     else if(e==='restart'){const l=this.tembak;this.tembak=null;if(d.type==='goalkick'&&l&&l.t!==d.team&&m.time-l.at<4)s('luput');else if(d.type==='corner')s('pojok');else if(d.type==='penalty')s('penalti')}
     else if(e==='foul'){if(!d.pen)s('langgar')}else if(e==='buta')s('buta');else if(e==='kartu')s(d.takut?'takut':'kuning');else if(e==='tambahan')s('tambah');else if(e==='lewat'||e==='evade')s('lewat',d.p);else if(e==='tackle'){if(!d.q&&!d.sup)s('rebut',d.p)}else if(e==='take')s('jurus',d.p);
     else if(e==='pingsan')s('pingsan',d.q);else if(e==='sub')s('ganti');else if(e==='weather'){if(d.rain)s('hujan')}else if(e==='plan'){if(d.k==='belakang')s('bus');else if(d.k==='depan')s('total')}
-    else if(e==='half')s('jeda');else if(e==='over')s(m.score[0]===m.score[1]?'seri':'menang')}
-  step(dt){const m=this.m,b=m.b,o=b.owner;if(m.phase!=='play')return;this.sepi+=dt;
+    else if(e==='half')s('jeda');else if(e==='over')s(m.juara()<0?'seri':'menang');else if(e==='adu')s('penalti');else if(e==='aduHasil'){if(d.ok)s('goal',d.p);else if(this.tembak)s('luput');this.tembak=null}}
+  step(dt){const m=this.m,b=m.b,o=b.owner;if(m.adu)return;/* bola mati ikut dihitung sebagai hening */if(/^(play|dead|set)$/.test(m.phase))this.sepi+=dt;if(m.phase!=='play')return;
     // Pembuka laga; dicoba lagi sebentar kalau rekamannya belum selesai dimuat
     if(!this.buka&&(m.time>5||this.seru('mulai')))this.buka=1;
     // Penyerang membawa bola masuk kotak penalti
