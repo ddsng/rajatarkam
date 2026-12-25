@@ -333,7 +333,8 @@ const SPI=[['Seruduk','<svg viewBox="0 0 48 48" aria-hidden="true"><path class="
 function fbtn(){const f=F.f[0],q=SPI[f.p.club|0],l=$$('#tb [data-t=lob]')[0],u=$$('#tb [data-t=through]')[0];if(!l.querySelector('svg')||l.dataset.c!=f.p.club){l.dataset.c=f.p.club;l.innerHTML=q[1];l.setAttribute('aria-label','Special: '+q[0])}l.classList.toggle('full',f.en>=40);u.classList.toggle('full',f.en>=100)}
 function fightFrame(dt){
   const live=screen==='fight';let k=1;if(slow>0&&live){slow-=dt;k=.3}
-  if(live){const I=[0,1].map(i=>m.human[i]?inp.read(i,src(i)):null),d=dt*k,n=Math.max(1,Math.ceil(d/.017));for(let i=0;i<n;i++){F.step(d/n,I);I.forEach(q=>q&&inp.clearEdges(q))}duel.step(d,F);fview.hud(F);if(tch)fbtn()}
+  // Saat pukulan kena, gerakan berhenti sekejap: tombol baru dibaca setelahnya supaya kombo tidak putus
+  if(live){const d=dt*k,n=Math.max(1,Math.ceil(d/.017));let I=null;for(let i=0;i<n;i++){if(F.stop>0){F.step(d/n,[null,null]);continue}I=I||[0,1].map(i=>m.human[i]?inp.read(i,src(i)):null);F.step(d/n,I);I.forEach(q=>q&&inp.clearEdges(q))}duel.step(d,F);fview.hud(F);if(tch)fbtn()}
   const v=fview.snap(F,m,time);act.draw(v,time,live?dt*k:0,m,false);bars(null);
   world.update(time,dt,0,0,m);camera(dt,v)}
 // ---------- strategi ----------
