@@ -120,7 +120,11 @@ class Match{
     if(!q||q===c)return;
     // Pemain yang sedang menekel atau menendang tetap dipegang, kecuali aksinya sudah tertinggal jauh dari bola
     const bebas=!ada||c.gk||c.st==='fall',sibuk=ada&&c.st!=='run'&&c.st!=='stumble',lp=this.lepas||(this.lepas=[null,null]),/* baru saja dilepas: jangan langsung balik lagi */balik=lp[t]===q&&this.time-sw[t]<1.1;
-    if(bebas||s<val(c)-(sibuk?6:loose?.8:1.1)-(balik?5:0)){lp[t]=c;this.ctrl[t]=q;this.charge[t]=null;sw[t]=this.time;this.emit('switch',{t})}}
+    if(bebas||s<val(c)-(sibuk?6:loose?.8:1.1)-(balik?5:0)){lp[t]=c;this.ctrl[t]=q;if(!this.oper(c,q)){this.charge[t]=null;if(c)c.buf=null}sw[t]=this.time;this.emit('switch',{t})}}
+  // Tembakan langsung: pemain t yang dipegang orang sudah menekan (atau masih menahan) Shoot sebelum bola sampai
+  niat(p){const t=p.team,c=this.charge[t];return this.human[t]&&p===this.ctrl[t]&&!p.gk&&this.phase==='play'&&!!(p.buf&&p.buf.k==='shoot'||c&&c.k==='shoot')}
+  // Niat itu pindah dari pemain a ke q selama bola tidak dikuasai lawan
+  oper(a,q){if(!a||a===q||this.defending(q.team))return false;if(a.buf&&a.buf.k==='shoot'){q.buf=a.buf;a.buf=null}return true}
   // Keunggulan khusus tim: baja (tahan banting), angin (dash dan tenaga), alir (operan rapi)
   pk(p,k){const g=this.o.teams[p.team],P=g&&g.perk;return!!P&&(P.k===k||!!P.l&&P.l.includes(k))}
   // Kekuatan duel udara: 1 dari bakat pemain, 1 lagi dari passive skill Kepala batu
@@ -459,7 +463,7 @@ class Match{
       if(p.hold>2.5&&p.st==='run'){this.charge[p.team]=null;return this.throwOut(p)}
       const d=this.dir[p.team];p.x=d>0?Math.min(p.x,-this.hx+this.boxD-.6):Math.max(p.x,this.hx-this.boxD+.6);p.z=clamp(p.z,-this.boxW+.6,this.boxW-.6)}
     // Penerima umpan otomatis menjemput bola
-    if(!b.owner&&b.recv===p&&(b.cross||m<.25||this.time-b.recvT<.9)){this.chase(p,dt);return}
+    if(!b.owner&&(b.recv===p&&(b.cross||m<.25||this.time-b.recvT<.9||this.niat(p))||!b.recv&&this.niat(p)&&this.meet(p).t<1)){this.chase(p,dt);return}
     const foe=b.owner&&b.owner.team!==p.team;
     const spr=I.sprint&&this.can(p);if(I.sprint&&!p.held&&spr)this.doDash(p);p.held=I.sprint;this.tire(p,spr&&m>.15,dt);
     if(m<.15&&!(p.dash>this.time)){this.move(p,0,0,0,dt);if(!own)this.face(p,b.x,b.z,dt,6);if(!own&&!foe&&!b.owner&&this.phase==='play')this.chase(p,dt);return}
@@ -476,7 +480,7 @@ class Match{
     // Tiga tombol skill, satu untuk tiap slot
     if((this.phase==='play'||this.phase==='set')&&!this.adu)for(let i=0;i<TK.SLOT;i++){const e=I[['through','skill2','skill3'][i]];if(!e||!e.pressed)continue;const k=this.bag[t][i]||'',w=k?this.use(t,c,I.x,I.z,k,i):'kosong';if(!w)return;this.emit('nope',{t,w,k,i})}
     if(I.jump&&I.jump.pressed&&(this.phase==='play'||this.phase==='riot')&&c.st==='run'&&c.cd<=0&&!c.gk){this.flyKick(c);this.charge[t]=null;return}
-    if(foe){this.charge[t]=null;
+    if(foe){this.charge[t]=null;if(c.buf&&c.buf.k==='shoot')c.buf=null;
       // Tekanan yang datang sedikit terlalu cepat (masih jeda atau baru bangun) disimpan sebentar, tidak hilang
       if(I.pass.pressed||I.shoot.pressed)this.want[t]={k:'tackle',c,at:this.time};else if(I.lob.pressed)this.want[t]={k:'slide',c,at:this.time};
       const W=this.want[t],go=W&&W.c===c&&this.time-W.at<.35?W.k:'';
@@ -486,7 +490,7 @@ class Match{
     if(this.phase==='dead'||this.phase==='riot')return;
     for(const k of['pass','lob'])if(I[k].pressed){this.charge[t]=null;const a={k,pw:.5,x:I.x,z:I.z,t:b.cross?1.8:1};if(own)this.act(c,a);else c.buf=a;return}
     if(I.shoot.pressed)this.charge[t]={k:'shoot',t:0};
-    const ch=this.charge[t];if(ch){ch.t+=dt;if(!I.shoot.held||ch.t>this.full()+.1){this.charge[t]=null;const a={k:'shoot',pw:clamp(ch.t/this.full(),.15,1),x:I.x,z:I.z,t:b.cross?1.8:1};if(b.owner===c)this.act(c,a);else c.buf=a}}
+    const ch=this.charge[t];if(ch){ch.t+=dt;if(!I.shoot.held||ch.t>this.full()+.1){this.charge[t]=null;const a={k:'shoot',pw:clamp(ch.t/this.full(),.15,1),x:I.x,z:I.z,t:2.4};if(b.owner===c&&!(c.st==='wind'&&c.umpan))this.act(c,a);else c.buf=a}}
   }
   // Kamera penalti melihat dari belakang penendang: kanan di layar = kanan gawang. Atas dan bawah tetap boleh dipakai.
   sisi(I,d){return Math.abs(I.x)>=Math.abs(I.z)?I.x*d:I.z}
@@ -522,7 +526,7 @@ class Match{
   // ---------- tendangan ----------
   // Ancang-ancang singkat sebelum bola lepas, supaya kaki benar-benar terayun ke bola. Batal kalau bola keburu direbut.
   wind(p,fn,d,a,pw){
-    const s=this.phase==='set'&&this.setp.tk===p;if(p.go||!(this.phase==='play'||s)||this.b.owner!==p||p.gk&&p.hold)return false;
+    const s=this.phase==='set'&&this.setp.tk===p;p.umpan=false;if(p.go||!(this.phase==='play'||s)||this.b.owner!==p||p.gk&&p.hold)return false;
     if(p.st==='wind')return true;if(p.st!=='run')return false;if(s&&this.setp.back>1&&!this.setp.arr){if(!this.setp.run)this.setp.run={fn,p,v:1};return true}this.set(p,'wind',s?d+.12:d);p.fn=fn;p.wa=a;p.kp=clamp(pw,.1,1);return true}
   windStep(p,dt){
     if(p.wa!==undefined&&this.phase!=='set')p.h+=clamp(angd(p.wa,p.h),-15*dt,15*dt);
@@ -542,14 +546,14 @@ class Match{
     b.vx=Math.cos(a)*v;b.vz=Math.sin(a)*v;b.vy=vy;p.kp=lob?Math.max(p.kp||0,.62):clamp(v/42,.1,.41);this.emit('kick',{v,x:b.x,z:b.z,t:p.team});return d/v;
   }
   passTo(p,q,k,pw=.5){
-    if(this.wind(p,()=>this.passTo(p,q,k,pw),k==='lob'?.13:.09,Math.atan2(q.z-p.z,q.x-p.x),k==='lob'?.62:.2+hyp(q.x-p.x,q.z-p.z)*.008))return;
+    if(this.wind(p,()=>this.passTo(p,q,k,pw),k==='lob'?.13:.09,Math.atan2(q.z-p.z,q.x-p.x),k==='lob'?.62:.2+hyp(q.x-p.x,q.z-p.z)*.008)){p.umpan=true;return}
     const b=this.b,d=this.dir[p.team];let x=q.x,z=q.z;
     const ve=k==='through'?5.5+pw*2.5:8.5+pw*4;// Bola diarahkan ke titik temu: tempat penerima berada saat bola tiba, bukan tempatnya sekarang
     for(let i=0;i<3;i++){const e=Math.max(1,hyp(x-b.x,z-b.z)),T=k==='lob'?this.lama(e):this.launch(e,ve).T;const w=this.human[p.team]?.95:.65;x=q.x+q.vx*T*w;z=q.z+q.vz*T*w}
     if(k==='through'){x+=d*(3.5+pw*6);z*=.96}
     x=clamp(x,-this.hx+1,this.hx-1);z=clamp(z,-this.hz+1,this.hz-1);
     this.st[p.team].pass++;this.kickTo(p,x,z,k==='lob',ve);
-    b.recv=q;b.recvT=this.time;b.passBy=p;if(this.human[p.team])this.ctrl[p.team]=q.gk?this.ctrl[p.team]:q;
+    b.recv=q;b.recvT=this.time;b.passBy=p;if(this.human[p.team]&&!q.gk){this.ctrl[p.team]=q;this.oper(p,q)}
   }
   canCross(p,h){const d=this.dir[p.team],typ=this.phase==='set'?this.setp.type:'';if(typ==='corner')return true;if(typ==='throw'||typ==='kickoff')return false;
     return p.x*d>this.hx*.38&&Math.abs(p.z)>this.boxW*.6&&(h===undefined||Math.cos(angd(h,Math.atan2(-p.z,d*this.hx-p.x)))>-.3)}
@@ -558,16 +562,16 @@ class Match{
     const b=this.b,d=this.dir[p.team],sd=Math.sign(b.z)||1,sx=d*(this.hx-6.5),sz=sd*this.gw*(1-pw*2)*.9;let q=null,s=1e9;
     for(const m of this.mates(p.team)){if(m===p||m.gk||m.st==='fall')continue;const e=hyp(m.x-sx,m.z-sz);if(e<s){s=e;q=m}}
     if(!q||s>24)return false;
-    if(this.wind(p,()=>this.cross(p,pw),.14,Math.atan2(sz-b.z,sx-b.x),.7))return true;
+    if(this.wind(p,()=>this.cross(p,pw),.14,Math.atan2(sz-b.z,sx-b.x),.7)){p.umpan=true;return true}
     const T=clamp(.76+hyp(q.x-b.x,q.z-b.z)*.022,1.05,1.8),v0=Math.min(6.2,3.2+hyp(q.vx,q.vz)*.45),k=Math.min(1,T*v0/(s||1)),e=(1.1-p.tek)*(p.sk.silang?.8:2);
     const x=q.x+(sx-q.x)*k+rnd(-e,e),z=q.z+(sz-q.z)*k+rnd(-e,e);this.st[p.team].pass++;this.release(p,'kick',.92);
     b.vx=(x-b.x)/T;b.vz=(z-b.z)/T;b.vy=(2.05-b.y+.5*G*T*T)/T;p.h=Math.atan2(b.vz,b.vx);b.cross=true;b.landAt=this.time+T;b.land=T;b.recv=q;b.recvT=this.time;b.passBy=p;
-    if(this.human[p.team])this.ctrl[p.team]=q;this.emit('kick',{v:hyp(b.vx,b.vz),x:b.x,z:b.z,t:p.team,cross:1});return true;
+    if(this.human[p.team]){this.ctrl[p.team]=q;this.oper(p,q)}this.emit('kick',{v:hyp(b.vx,b.vz),x:b.x,z:b.z,t:p.team,cross:1});return true;
   }
   // Sisi lapangan tempat tendangan pisang ampuh: melebar dari gawang dan sudah melewati tengah lapangan
   wing(t,o){return Math.abs(o.z)>this.boxW*.55&&this.hx-o.x*this.dir[t]<this.L*.42}
   shoot(p,pw,aim,fin,sp=''){
-    if(this.wind(p,()=>this.shoot(p,pw,aim,fin,sp),sp?.3:.15+pw*.05,Math.atan2(aim*this.gw*.88-this.b.z,this.dir[p.team]*this.hx-this.b.x),.6+pw*.4))return;
+    if(this.wind(p,()=>this.shoot(p,pw,aim,fin,sp),sp?.3:this.human[p.team]&&this.phase==='play'&&this.time-(p.terima||-9)<.7?.08:.15+pw*.05,Math.atan2(aim*this.gw*.88-this.b.z,this.dir[p.team]*this.hx-this.b.x),.6+pw*.4))return;
     const b=this.b,d=this.dir[p.team],gx=d*this.hx,dist=hyp(gx-b.x,b.z),head=b.y>1.15&&this.phase==='play';
     // far: 0 di dalam kotak penalti, naik ke 1 sekitar 5 m di luarnya. Makin jauh makin meleset dan makin mudah dibaca kiper.
     const o=hyp(Math.max(0,Math.abs(gx-b.x)-this.boxD),Math.max(0,Math.abs(b.z)-this.boxW)),far=b.far=o>.3?clamp((o+1.6)/5,0,1):0;
@@ -760,10 +764,14 @@ class Match{
   own(p){
     const b=this.b;b.cross=false;if(b.passBy&&p.team===b.passBy.team&&p!==b.passBy){this.st[p.team].passOk++;p.got=this.time}
     const turn=!b.last||b.last.team!==p.team;if(turn){this.turnT=this.time;this.turnB=p.team}b.tiger=b.magic=null;b.owner=p;b.last=p;b.recv=null;b.passBy=null;b.curl=0;p.hold=0;p.think=turn?.3:.15;
-    if(this.human[p.team])this.ctrl[p.team]=p;
+    p.terima=this.time;if(this.human[p.team]){const c=this.ctrl[p.team];if(p.gk){if(c)c.buf=null}else this.oper(c,p);this.ctrl[p.team]=p;this.siapkan(p)}
     const o=1-p.team;if(turn&&this.human[o]){const c=this.ctrl[o];if(!c||c.gk||hyp(c.x-b.x,c.z-b.z)>14)this.ctrl[o]=this.near(o,b.x,b.z)}
     if(p.buf){const a=p.buf;p.buf=null;if(this.human[p.team])this.act(p,a)}
   }
+  // Bola sampai selagi Shoot masih ditahan: langsung ditendang dengan tenaga yang sudah terkumpul. Arahnya ikut stik saat bola disentuh.
+  // Kalau baru ditekan sesaat, pemain mengontrol bola dulu seperti biasa supaya tenaganya masih bisa diisi.
+  siapkan(p){const t=p.team,c=this.charge[t],I=this.inp&&this.inp[t];if(!this.niat(p))return;if(!p.buf&&c.t>=.12){p.buf={k:'shoot',pw:clamp((c.t+.08)/this.full(),.3,1),x:0,z:0,t:1};this.charge[t]=null}
+    if(p.buf&&I&&hyp(I.x,I.z)>.25){p.buf.x=I.x;p.buf.z=I.z}}
   // ---------- bola ----------
   predict(){
     const b=this.b;this.path.length=0;if(b.owner)return;if(b.cross)b.land=b.landAt-this.time;
@@ -859,7 +867,7 @@ class Match{
           this.emit('save',{p,v});p.noBall=.8;return false}
         continue}
       const aim=b.cross&&b.recv===p;if(p.st==='dive'||d>(aim?1.75:1.15))continue;
-      if(d<.78&&(b.y<1.15||b.y<1.8&&v>15&&this.md[p.team]==='bus'&&b.last&&b.last.team!==p.team)){
+      if(d<(b.last&&b.last.team===p.team&&b.last!==p&&this.niat(p)?1.1:.78)&&(b.y<1.15||b.y<1.8&&v>15&&this.md[p.team]==='bus'&&b.last&&b.last.team!==p.team)){
         if(v>17&&b.recv!==p&&this.time-b.shotT<1){ // blok tembakan
           if(d<(this.md[p.team]==='bus'&&b.last.team!==p.team?.76:.5)){const cl=this.md[p.team]==='bus';b.vx=cl?this.dir[p.team]*rnd(9,14):b.vx*-.25;b.vz=b.vz*.3+rnd(-4,4)*(cl?1.6:1);b.vy=rnd(1,4)+(cl?1.5:0);b.last=p;b.recv=null;b.curl=0;p.noBall=.3;this.emit('block',{})}continue}
         this.own(p);p.caught=false;return true}
@@ -868,7 +876,7 @@ class Match{
         if(p.team!==b.recv.team&&b.y>1.15&&d<1.15){const k=hyp(b.recv.x-b.x,b.recv.z-b.z)<2.4?.16+this.lvl(p).tackle*.07:.32;if(rnd()>k*[1,1.4,1.75][this.kepala(p)]*[1,.7,.5][this.kepala(b.recv)]){p.noBall=.5;continue}}}
       if(b.y>=1.15&&b.y<(aim?2.75:2.5)&&d<(aim?1.75:1.15)&&b.vy<3){
         const gd=hyp(this.dir[p.team]*this.hx-p.x,p.z);
-        const ch=this.charge[p.team];if(!p.buf&&ch&&this.human[p.team]&&p===this.ctrl[p.team])p.buf={k:ch.k,pw:clamp(ch.t/this.full(ch.k),.25,1),x:0,z:rnd(-.7,.7),t:1},this.charge[p.team]=null;
+        const ch=this.charge[p.team];if(!p.buf&&ch&&this.human[p.team]&&p===this.ctrl[p.team])p.buf={k:ch.k,pw:clamp(ch.t/this.full(ch.k),.25,1),x:0,z:rnd(-.7,.7),t:1},this.charge[p.team]=null;if(p.buf&&p.buf.k==='shoot')this.siapkan(p);
         if(p.buf&&this.human[p.team]){const a=p.buf;b.last=p;this.act(p,a);return true}
         if(this.human[p.team]&&p===this.ctrl[p.team]){b.vx*=.25;b.vz*=.25;b.vy=-2.5;b.last=p;p.noBall=.12;continue}
         if(gd<13&&rnd()<.85){this.shoot(p,rnd(.2,.6),rnd(-1,1),false);return true}

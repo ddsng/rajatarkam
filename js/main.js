@@ -414,6 +414,8 @@ const PW=[null,null],pv=new T.Vector3(),PN={shoot:'Shoot'};
 function power(){for(let t=0;t<2;t++){const e=$('g'+t),c=m.human[t]&&m.charge[t];
   if(c)PW[t]={gk:m.b.owner===m.ctrl[t]&&!!m.ctrl[t]&&m.kakiKiper(m.ctrl[t]),k:c.k,v:clamp(c.t/m.full(c.k),0,1),p:m.ctrl[t],until:0,o:PW[t]&&!PW[t].until&&PW[t].o};
   else if(PW[t]&&!PW[t].until)PW[t].until=m.b.owner&&m.b.owner.team!==t?time:time+.45;
+  // Tembakan yang menunggu bola: ukurannya tetap terlihat sampai bola disentuh
+  const n=m.human[t]&&m.ctrl[t];if(PW[t]&&PW[t].until&&n&&n.buf&&n.buf.k==='shoot'){PW[t].until=time+.2;PW[t].p=n}
   const q=PW[t];if(!q||q.until&&time>=q.until){PW[t]=null;e.hidden=true;continue}
   e.hidden=false;pv.set(q.p.x,2.6,q.p.z).project(cam);e.style.left=clamp((pv.x+1)/2*vw,90,vw-90)+'px';e.style.top=clamp((1-pv.y)/2*vh,110,vh-20)+'px';
   const over=q.k==='shoot'&&!q.gk&&q.v>.8;if(over&&!q.o&&!t){q.o=1;getar([14,30,14],1)}e.className='pw'+(q.k==='shoot'&&!q.gk?' shoot':'')+(over?' over':'')+(q.until?' done':'');e.firstElementChild.textContent=over?'Terlalu keras':q.gk?'Makin lama makin jauh':PN[q.k];e.lastElementChild.firstElementChild.style.transform=`scaleX(${q.v})`;e.style.setProperty('--p',q.v*100+'%')}}
@@ -481,7 +483,8 @@ function frame(dt){
   if(F){fightFrame(dt);return tail(dt)}
   const live=demo||screen==='play';let v;
   if(live){
-    const I=demo?[null,null]:[0,1].map(i=>m.human[i]?inp.read(i,src(i)):null);
+    // Selama gambar berhenti sekejap laga tidak maju, jadi tombol jangan dibaca dulu: tekanannya disimpan sampai laga jalan lagi
+    const beku=!demo&&!replay&&(skipKO>0||freeze>0),I=demo||beku?[null,null]:[0,1].map(i=>m.human[i]?inp.read(i,src(i)):null);
     if(replay){const skip=I.some(i=>i&&(i.pass.pressed||i.shoot.pressed));replay.t+=dt*.6*TK.PACE;while(replay.i<replay.f.length-1&&replay.f[replay.i+1].at<replay.t)replay.i++;v=TK.Actors.between(replay.f[replay.i],replay.f[replay.i+1],(replay.t-replay.f[replay.i].at)/((replay.f[replay.i+1]||{at:1e9}).at-replay.f[replay.i].at));if(skip||replay.i>=replay.f.length-1){replay=null;rec=[];big('');m.afterGoal();au.whistle(1);cpos.set(0,14,m.hz+18)}}
     else if(skipKO>0&&!demo)skipKO-=dt;
     else if(freeze>0&&!demo){freeze-=dt;dt=.0001}
