@@ -96,10 +96,10 @@ const menangi=s=>s.menang.filter(Boolean).length;
 function baca(teks){let o;try{o=JSON.parse(teks)}catch{return null}if(!o||o.v!==1||!Array.isArray(o.skuad)||!Array.isArray(o.menang))return null;const N=(v,a,b)=>Number.isFinite(v)?clamp(Math.floor(v),a,b):a,s=baru(o.nama,o.jersey),seen=new Set();
   s.uang=N(o.uang,0,1e6);s.main=N(o.main,0,1e5);s.menang=LAWAN.map((_,i)=>N(o.menang[i],0,1e4));
   // Simpanan lama: skill dulu jadi milik tetap. Sekarang diganti uang, sebesar hadiah yang dulu dilepas atau harga belinya.
-  const T=o.tunda;if(T&&Object.hasOwn(LAWAN,T.i)&&s.menang[T.i])s.uang+=N(T.uang,0,LAWAN[T.i].uang);
+  const T=o.tunda;if(T&&Object.prototype.hasOwnProperty.call(LAWAN,T.i)&&s.menang[T.i])s.uang+=N(T.uang,0,LAWAN[T.i].uang);
   if(Array.isArray(o.skill))['tekel baja','pisang angin','lompat batu','petir alir','mbah wasit','naga semangat'].forEach((k,i)=>{const n=k.split(' ').filter(x=>o.skill.includes(x)).length;if(n&&s.menang[i])s.uang+=LAWAN[i].uang*(n*2-(Array.isArray(o.ambil)&&o.ambil[i]?1:0))});
-  const A=(v,ok)=>Array.isArray(v)?[...new Set(v)].filter(k=>typeof k==='string'&&ok(k)):[];s.pasif=A(o.pasif,k=>Object.hasOwn(PASIF,k));s.aktif=A(o.aktif,k=>s.pasif.includes(k)).slice(0,AKTIF);
-  const L=o.skuad.filter(q=>q&&Object.hasOwn(DATA,q.k)&&!seen.has(q.k)&&seen.add(q.k)).map(q=>({k:q.k,r:N(q.r,60,Math.max(MAKS,DATA[q.k].r||0)),xp:N(q.xp,0,2000),...(DATA[q.k].r&&q.sewa?{sewa:N(q.sewa,1,SEWA)}:{})})).filter(q=>!DATA[q.k].r||DATA[q.k].buka<=menangi(s));if(L.length>=14&&L.some(q=>DATA[q.k].pos==='K'))s.skuad=L;return s}
+  const A=(v,ok)=>Array.isArray(v)?[...new Set(v)].filter(k=>typeof k==='string'&&ok(k)):[];s.pasif=A(o.pasif,k=>Object.prototype.hasOwnProperty.call(PASIF,k));s.aktif=A(o.aktif,k=>s.pasif.includes(k)).slice(0,AKTIF);
+  const L=o.skuad.filter(q=>q&&Object.prototype.hasOwnProperty.call(DATA,q.k)&&!seen.has(q.k)&&seen.add(q.k)).map(q=>({k:q.k,r:N(q.r,60,Math.max(MAKS,DATA[q.k].r||0)),xp:N(q.xp,0,2000),...(DATA[q.k].r&&q.sewa?{sewa:N(q.sewa,1,SEWA)}:{})})).filter(q=>!DATA[q.k].r||DATA[q.k].buka<=menangi(s));if(L.length>=14&&L.some(q=>DATA[q.k].pos==='K'))s.skuad=L;return s}
 // Susunan otomatis: kiper terbaik, lalu sepuluh terbaik sesuai kebutuhan posisi, sisanya cadangan
 const BUTUH={B:4,T:3,D:3};
 function urut(s){const A=s.skuad.map(q=>({...q,d:DATA[q.k]})).sort((a,b)=>b.r-a.r||(a.k<b.k?-1:1)),K=A.filter(q=>q.d.pos==='K'),inti=[K[0]];
@@ -126,7 +126,7 @@ function hasil(s,h){const L=LAWAN[h.i],ulang=s.menang[h.i]>0,xp=Math.round(L.xp*
   return{i:h.i,menang:!!h.menang,pertama,xp,uang,denda,naik,habis,rtg:[t0,tim(s).rtg],datang:pasar(s).length-p0,juara:pertama&&menangi(s)===LAWAN.length}}
 // Passive skill: dibeli sekali, lalu diaktifkan sebelum laga. Hanya beberapa yang bisa aktif bersamaan.
 const PASIF={baja:600,wasit:700,angin:800,batu:800,semangat:1000,alir:1200},AKTIF=2;
-function beliPasif(s,k){if(!Object.hasOwn(PASIF,k)||s.pasif.includes(k)||s.uang<PASIF[k])return false;s.uang-=PASIF[k];s.pasif.push(k);if(s.aktif.length<AKTIF)s.aktif.push(k);return true}
+function beliPasif(s,k){if(!Object.prototype.hasOwnProperty.call(PASIF,k)||s.pasif.includes(k)||s.uang<PASIF[k])return false;s.uang-=PASIF[k];s.pasif.push(k);if(s.aktif.length<AKTIF)s.aktif.push(k);return true}
 function aktifkan(s,k){const i=s.aktif.indexOf(k);if(i>=0)s.aktif.splice(i,1);else if(s.pasif.includes(k)&&s.aktif.length<AKTIF)s.aktif.push(k);else return false;return true}
 // Pemain yang sudah datang ke bursa, yang paling baru dan paling bagus di depan
 const pasar=s=>BURSA.filter(d=>d.buka<=menangi(s)).sort((a,b)=>b.r-a.r).map(d=>{const q=s.skuad.find(q=>q.k===d.k);return{k:d.k,q:jadi(d,d.r,d.pos==='K'?0:1),tipe:d.tipe,ket:d.ket,beli:harga(d.r),sewa:ongkos(d.r),milik:!!q&&!q.sewa,sisa:q&&q.sewa||0}});

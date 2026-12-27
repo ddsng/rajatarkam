@@ -14,7 +14,7 @@ class Man{
   constructor(kit,num,idx,gk,q,id=0){
     const L=q?TK.look(q):{h:kit.role==='warga'?FANL[idx%10]:LK[idx%10],hc:HR[idx*3%4],sk:SK[idx*7%5],eye:idx%3,mo:idx%4,ac:kit.role==='warga'&&idx%4===3?'k':'-',...kit.rupa},big=q?q.sk.includes('kuat'):idx%5===4,bd=L.bd??(big?(q&&(q.id+q.num)%3===0?3:2):q?(q.fis<.72?0:1):[0,1,3,1,0,2][idx%6]);
     this.root=new T.Group();this.sc=1;this.gk=gk;const rig=this.rig=new TK.Rig(id*7+idx*13+(num|0)+3),geo=this.geo=TK.bodyGeo();this.lod=0;
-    hairMat=hairMat||TK.manMat({vertexColors:true});const map=TK.atlas({kit,num,name:q?q.name:'',L,gk,bare:kit.role==='warga'||!q&&!kit.role,shoe:kit.role==='warga'?['#2fb2d6','#f05a28','#3d9c57','#23202c'][idx%4]:kit.role==='wasit'?'#23202c':BOOT[((num|0)+(q?q.id:0))%6],role:kit.role,spon:kit.spon,seed:idx+1});
+    hairMat=hairMat||TK.manMat({vertexColors:true});const map=TK.atlas({kit,num,name:q?q.name:'',L,gk,bare:kit.role==='warga'||!q&&!kit.role,shoe:kit.role==='warga'?['#2fb2d6','#f05a28','#3d9c57','#23202c'][idx%4]:kit.role==='wasit'?'#23202c':BOOT[((num|0)+(q?q.id:0))%6],role:kit.role,spon:kit.spon,seed:idx+1});this.map=map;map.pakai++;
     const m=this.mesh=new T.SkinnedMesh(geo[0].g,TK.manMat({map,skinning:true,alphaTest:.45}));m.castShadow=true;m.receiveShadow=true;m.add(rig.b[0]);m.updateMatrixWorld(true);this.sk=new T.Skeleton(rig.b,TK.bodyInv(bd,gk));m.bind(this.sk,new T.Matrix4());
     const o=this.ot=new T.SkinnedMesh(geo[0].t,inkS);o.bind(this.sk,m.bindMatrix);this.root.add(m,o);
     const head=rig.b[TK.BONE.head];
@@ -37,7 +37,7 @@ class Man{
     const u=this.uk||0,l=TK.vrLod??(u>(this.lod?.24:.20)?0:1);if(l!==this.lod){this.lod=l;this.mesh.geometry=this.geo[l].g;this.ot.geometry=this.geo[l].t;if(this.rm){this.rm[0].geometry=this.rb[l].g;this.rm[1].geometry=this.rb[l].t}}
     const Z=v.big?1.255:.95,y=Z*this.sy;this.root.scale.set(y*this.sx,y,y*this.sx);v.gk=this.gk;
     if(v.fight)this.rig.fight(this.root,v,time,dt,y);else this.rig.update(this.root,v,time,dt,y)}
-  dispose(){this.sk.dispose();this.mesh.material.dispose()}
+  dispose(){if(this.map){this.map.pakai--;this.map=null}this.sk.dispose();this.mesh.material.dispose()}
 }
 // Bola kulit 32 panel: dua belas segi lima gelap, dua puluh segi enam putih, dengan jahitan
 const ballTex=()=>{const W=512,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H),g=(1+Math.sqrt(5))/2,F=[];

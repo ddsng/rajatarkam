@@ -9,7 +9,7 @@ let pilihan=[null,null],lawanSiap=false,saya=false,siap=[0,0],tenggat=0,putusAt=
 let layar=null,buf=[],ev=[],off=0,ada=false,goyah=0,tunda=70,datang=0,mulaiW=0,layarAwal='',macet=0,tk=new C.Tombol(),tr=new C.Terima(),kirimAt=0,lambatAt=0,lambatK='',tekanAt=0;
 const kirim=(o,c)=>!!J&&J.kirim(o,c),simpan=o=>{try{o?sessionStorage.setItem('kampung:room',JSON.stringify(o)):sessionStorage.removeItem('kampung:room')}catch{}},lama=()=>{try{const o=JSON.parse(sessionStorage.getItem('kampung:room'));return o&&Date.now()-o.at<6e5?o:null}catch{return null}};
 const link=()=>/^https?:/.test(location.protocol)?`${location.origin}${location.pathname}?room=${kode}`:'';
-const benarSkill=a=>Array.isArray(a)&&a.length===TK.SLOT&&new Set(a).size===TK.SLOT&&a.every(k=>typeof k==='string'&&Object.hasOwn(TK.POWERS,k)),benarSusun=L=>T4.valid(L,11);
+const benarSkill=a=>Array.isArray(a)&&a.length===TK.SLOT&&new Set(a).size===TK.SLOT&&a.every(k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(TK.POWERS,k)),benarSusun=L=>T4.valid(L,11);
 // ---------- layar room ----------
 const tim=i=>TK.TEAMS[i?TK.DEMO.t1:TK.DEMO.t0];
 const kartu=(i,t,s)=>`<div class="rmk" style="--a:${tim(i).a}">${A.crest(tim(i))}<span><b>${tim(i).name}</b><small>${t}</small></span>${s?`<em class="${s==='Siap'?'ya':''}">${s}</em>`:''}</div>`;

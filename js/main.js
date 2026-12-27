@@ -69,7 +69,8 @@ function note(k=cur()&&(cur().dataset.np?'np':cur().dataset.k)){
   {const i=cur()&&cur().dataset.mo;$('mo-n').textContent=i!=='1'?'':p>1?'Pemain 1 memakai controller pertama, pemain 2 controller kedua.':p?'Pemain 1 memakai keyboard, pemain 2 memakai controller.':'Mode ini butuh minimal satu controller. Sambungkan lalu tekan tombol apa saja.'}
   $('note').textContent=s}
 // ---------- adegan ----------
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));
+// Kalau pengaturan terbaik ditolak browser, dicoba lagi yang paling ringan
+const R=(()=>{try{return new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'})}catch{try{return new T.WebGLRenderer({canvas:$('c')})}catch{throw Error('WEBGL')}}})();TK.unggah=t=>R.initTexture(t);$('c').addEventListener('webglcontextrestored',()=>TK.atlasUlang());R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1.5:2));
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,1.5,600),world=new TK.World(scene),act=new TK.Actors(scene),fview=new TK.FightView(scene);let F=null,fres=null;
 if(coarse)world.sun.shadow.mapSize.set(1024,1024);let vw=1,vh=1;let ubah=false,rasio=R.getPixelRatio();const ukur=()=>{vw=innerWidth;vh=innerHeight;const c=R.domElement,w=Math.floor(vw*rasio),h=Math.floor(vh*rasio);if(c.width!==w||c.height!==h||R.getPixelRatio()!==rasio){R.setDrawingBufferSize(vw,vh,rasio)}cam.aspect=vw/vh},fit=()=>{ubah=true};addEventListener('resize',fit);ukur();
 let m,screen='home',demo=true,time=0,look=new T.Vector3(),cpos=new T.Vector3(0,20,40),shake=0,amp=1,freeze=0,slowT=0,stepK=0,wkey='',rec=[],replay=null,skipKO=0;

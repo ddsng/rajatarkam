@@ -2,7 +2,7 @@
 // Tubuh pemain: satu kulit utuh yang ditarik 22 tulang, lengkap dengan jersey, celana, kaus kaki, sepatu, tangan berjari, wajah, dan rambut.
 // Menghadap +x, atas +y, kanan pemain +z. Indeks 0 = kiri, 1 = kanan.
 {
-const T=THREE,{Kit}=TK,PI=Math.PI,low=matchMedia('(pointer:coarse)').matches,mix=(a,b,t)=>TK.mix(hex(a),hex(b),t),hex=c=>'#'+new T.Color(c).getHexString();
+const T=THREE,{Kit}=TK,PI=Math.PI,/* iPad berkibor mengaku sebagai Mac dengan layar sentuh */low=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform),mix=(a,b,t)=>TK.mix(hex(a),hex(b),t),hex=c=>'#'+new T.Color(c).getHexString();
 const seg=n=>low?Math.max(5,n>11?Math.round(n*.175)*4:Math.round(n*.8)):n,TX=low?512:1024;
 // ---------- tulang ----------
 const B={pelvis:0,spine:1,chest:2,neck:3,head:4,ua:[5,6],fa:[7,8],ha:[9,10],fi:[11,12],th:[13,14],sh:[15,16],ft:[17,18],to:[19,20],hem:21};
@@ -168,13 +168,18 @@ TK.vrHair=(L,kit)=>{const k=GY[L.h]||'S',r={vr:null,lama:null,ac:null};if(k!=='0
 let hTex;const hMat={};TK.vrHairMat=c=>{if(!hTex){hTex=new T.CanvasTexture(VRG.rambut);hTex.anisotropy=4;hTex.userData={keep:1}}const h={h:0,s:0,l:0},q=new T.Color(c);q.getHSL(h);q.setHSL(h.h,h.s*(h.l>.35?1.1:.9),Math.min(.92,h.l*1.06+.03));return hMat[c]||(hMat[c]=TK.manMat({map:hTex,color:q,alphaTest:.45,skinning:true,rambut:1}))};
 // ---------- lukisan atlas ----------
 const SPON={asi:'SD INPRES',banteng:'BENGKEL UDIN',kilat:'SOTO BU TINI',kali:'SOUND PAK RW'};
-const atlases=new Map();
+// Seragam digambar di kanvas, diunggah ke kartu grafis (TK.unggah dari main.js), lalu kanvasnya dikosongkan. Safari di iPad membatasi
+// jumlah memori kanvas; kalau batasnya lewat, getContext memberi null dan game berhenti saat dimuat.
+const atlases=new Map(),versi=()=>(TK.fontOK||0)+','+(TK.lambangOK||0),kerja=[document.createElement('canvas'),document.createElement('canvas')];
+const lepas=(k,t)=>{t.dispose();atlases.delete(k)};
+// Kartu grafis kadang direbut sistem saat pindah aplikasi: seragamnya digambar lagi
+TK.atlasUlang=()=>{for(const t of atlases.values()){t.lukis();t.needsUpdate=true;TK.unggah&&TK.unggah(t)}};
 TK.atlas=(o)=>{ // o: {kit, num, name, L, gk, bare, shoe, role, spon, seed}
   const key=JSON.stringify([o.kit.a,o.kit.b,o.kit.shorts,o.kit.style,o.kit.c,o.kit.sock,TK.lambangOK,o.num,o.name,o.L,o.gk,o.bare,o.shoe,o.role,TK.fontOK]);if(atlases.has(key))return atlases.get(key);
-  const c=document.createElement('canvas');c.width=c.height=TX;const x=c.getContext('2d');x.scale(TX/1024,TX/1024);const {kit,L}=o,a=hex(kit.a),b=hex(kit.b),sh=hex(kit.shorts),sk=L.sk,skD=mix(sk,'#7a2432',.3),skL=mix(sk,'#fff0dc',.28),INK='#17131c',lumi=q=>TK.lum(q)>.55;let sd=o.seed*7919+13;const r=(p=1,q)=>{sd=(sd*16807)%2147483647;const v=sd/2147483647;return q===undefined?v*p:p+v*(q-p)};
+  const c=document.createElement('canvas'),lukis=()=>{c.width=c.height=TX;const x=c.getContext('2d');x.scale(TX/1024,TX/1024);const {kit,L}=o,a=hex(kit.a),b=hex(kit.b),sh=hex(kit.shorts),sk=L.sk,skD=mix(sk,'#7a2432',.3),skL=mix(sk,'#fff0dc',.28),INK='#17131c',lumi=q=>TK.lum(q)>.55;let sd=o.seed*7919+13;const r=(p=1,q)=>{sd=(sd*16807)%2147483647;const v=sd/2147483647;return q===undefined?v*p:p+v*(q-p)};
   const box=(k,f)=>{const[X,Y,W,H]=A[k];x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.translate(X,Y);f(W,H);x.restore()},GB=VRG;
   // gambar abu-abu dari model diwarnai, bentuk tembus pandangnya dipertahankan
-  const warnai=(k,im,col,f)=>{const[X,Y,W,H]=A[k],c=document.createElement('canvas'),s=TX/1024;c.width=W*s;c.height=H*s;const y=c.getContext('2d');y.scale(s,s);y.imageSmoothingQuality='high';y.drawImage(im,0,0,W,H);y.globalCompositeOperation='multiply';y.fillStyle=col;y.fillRect(0,0,W,H);y.globalCompositeOperation='destination-in';y.drawImage(im,0,0,W,H);y.globalCompositeOperation='source-over';if(f)f(y,W,H);x.drawImage(c,X,Y,W,H)};
+  const warnai=(k,im,col,f)=>{const[X,Y,W,H]=A[k],c=kerja[0],s=TX/1024;c.width=W*s;c.height=H*s;const y=c.getContext('2d');y.scale(s,s);y.imageSmoothingQuality='high';y.drawImage(im,0,0,W,H);y.globalCompositeOperation='multiply';y.fillStyle=col;y.fillRect(0,0,W,H);y.globalCompositeOperation='destination-in';y.drawImage(im,0,0,W,H);y.globalCompositeOperation='source-over';if(f)f(y,W,H);x.drawImage(c,X,Y,W,H)};
   // lipatan kain: guratan meruncing, gelap di satu sisi dan terang di sisi lain
   const fold=(x0,y0,x1,y1,w,al=.17,cx=0)=>{const mx=(x0+x1)/2+cx,my=(y0+y1)/2;for(const[k,col]of[[1,`rgba(18,8,40,${al})`],[-1,`rgba(255,255,255,${al*.85})`]]){x.fillStyle=col;x.beginPath();x.moveTo(x0,y0);x.quadraticCurveTo(mx+w*k,my+w*.4,x1,y1);x.quadraticCurveTo(mx+w*.12*k,my,x0,y0);x.fill()}};
   const mud=(W,y0,y1,n)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(122,78,40,${r(.12,.5)})`;x.beginPath();x.ellipse(r(W),r(y0,y1),r(1.5,7),r(1.5,5),r(3),0,7);x.fill()}};
@@ -229,10 +234,13 @@ TK.atlas=(o)=>{ // o: {kit, num, name, L, gk, bare, shoe, role, spon, seed}
     if(L.ac==='s'){x.strokeStyle='#8c2a34';x.lineWidth=3.5;x.beginPath();x.moveTo(M+84,H*.66);x.lineTo(M+112,H*.72);x.moveTo(M+90,H*.71);x.lineTo(M+106,H*.67);x.stroke()}
     if(L.ac==='r')for(const e of[-1,1]){x.save();x.translate(M+e*100,H*.70);x.rotate(e*.25);x.fillStyle='#fbfbf6';x.strokeStyle=INK;x.lineWidth=2;x.fillRect(-9,-11,18,22);x.strokeRect(-9,-11,18,22);x.restore()}
     if(o.seed%4===2&&L.ac!=='k'){x.fillStyle=gl;for(let i=0;i<4;i++){x.globalAlpha=.05;const d=i*5;x.beginPath();x.moveTo(M-150+d*2,H*.70+d);x.quadraticCurveTo(M-70,my+4+d,M-28,my+9+d*.6);x.quadraticCurveTo(M,my+5+d,M+28,my+9+d*.6);x.quadraticCurveTo(M+70,my+4+d,M+150-d*2,H*.70+d);x.lineTo(M+130,H);x.lineTo(M-130,H);x.fill()}x.globalAlpha=1}});
-  {const ir=mix(L.hc,['#a8622a','#8a5a3a','#6d5a78'][L.eye]||'#a8622a',.72);warnai('iris',GB.iris,mix(ir,'#ffffff',.18),(y,W,H)=>y.drawImage(GB.kilau,0,0,W,H));x.drawImage(GB.white,...A.white);warnai('line',GB.line,'#2a1a20');warnai('lash',GB.lash,'#2a1a20');const br=L.h==='o'?INK:mix(L.hc,'#0a0612',.45);warnai('brow',GB.brow,br,(y,W,H)=>{if(L.eye!==2){y.globalCompositeOperation='source-over';for(const d of[1.6,-1.2]){const c=document.createElement('canvas');c.width=W;c.height=H;const z=c.getContext('2d');z.drawImage(GB.brow,0,d,W,H);z.globalCompositeOperation='source-in';z.fillStyle=br;z.fillRect(0,0,W,H);y.drawImage(c,0,0,W,H)}}})}
+  {const ir=mix(L.hc,['#a8622a','#8a5a3a','#6d5a78'][L.eye]||'#a8622a',.72);warnai('iris',GB.iris,mix(ir,'#ffffff',.18),(y,W,H)=>y.drawImage(GB.kilau,0,0,W,H));x.drawImage(GB.white,...A.white);warnai('line',GB.line,'#2a1a20');warnai('lash',GB.lash,'#2a1a20');const br=L.h==='o'?INK:mix(L.hc,'#0a0612',.45);warnai('brow',GB.brow,br,(y,W,H)=>{if(L.eye!==2){y.globalCompositeOperation='source-over';for(const d of[1.6,-1.2]){const c=kerja[1];c.width=W;c.height=H;const z=c.getContext('2d');z.drawImage(GB.brow,0,d,W,H);z.globalCompositeOperation='source-in';z.fillStyle=br;z.fillRect(0,0,W,H);y.drawImage(c,0,0,W,H)}}})}
   const col={sole:lumi(hex(o.shoe))?'#2a2632':'#f2f0ea',glove:mix(kit.b,'#ffffff',.86),skin:sk,skin2:mix(sk,skD,.55),dark:'#23202c',hem:mix(a,'#12082c',.5),trim:o.role==='wasit'?mix(a,'#ffffff',.1):o.role==='warga'?mix(a,'#12082c',.2):b,short:sh,lace:'#fff',ear:skD,hand:o.gk?mix(kit.b,'#ffffff',.86):sk};if(o.role==='warga')col.sole=hex(o.shoe);
   Object.keys(SW).forEach(k=>{x.fillStyle=col[k];x.fillRect(SW[k][0]-22,SW[k][1]-28,44,56)});
-  const t=new T.CanvasTexture(c);t.anisotropy=4;t.userData={keep:1};if(atlases.size>90){for(const[k,v]of atlases){v.dispose();atlases.delete(k);if(atlases.size<50)break}}atlases.set(key,t);return t};
+  };lukis();const t=new T.CanvasTexture(c),v=versi();t.anisotropy=4;t.lukis=lukis;t.versi=v;t.pakai=0;t.onUpdate=()=>{c.width=c.height=1};
+  // Yang tidak dipakai siapa pun dilepas: yang digambar sebelum huruf atau lambang siap, dan yang terlama kalau sudah terlalu banyak
+  for(const[k,q]of atlases)if(!q.pakai&&(q.versi!==v||atlases.size>70))lepas(k,q);
+  atlases.set(key,t);TK.unggah&&TK.unggah(t);return t};
 // Cel shading khusus pemain: empat tingkat terang, bayangan sedikit ungu, dan cahaya tepi tipis
 const ramp=new T.DataTexture(new Uint8Array([138,138,138,176,176,176,236,236,236,255,255,255].concat([255,255,255,255,255,255,255,255,255,255,255,255])),8,1,T.RGBFormat);ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
 TK.manMat=({rambut,...o})=>{const m=new T.MeshToonMaterial({gradientMap:ramp,...o});if(rambut)m.defines={...m.defines,RAMBUT:1};m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/receiveShadow/g,'(receiveShadow&&!muka)')).replace('void main() {','void main() {\nbool muka=false;\n#if defined(USE_MAP)&&!defined(RAMBUT)\nmuka=vUv.x<.4375&&vUv.y<.5312&&vUv.y>.094;\n#endif\n');s.fragmentShader=s.fragmentShader.replace('#include <tonemapping_fragment>','{float q=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);float up=smoothstep(-.25,.6,normal.y);gl_FragColor.rgb+=diffuseColor.rgb*smoothstep(.62,.74,q)*up*.26;}\n#include <tonemapping_fragment>')};return m};

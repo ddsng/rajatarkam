@@ -38,7 +38,7 @@ TK.World=class{
     this.hemi=new T.HemisphereLight();this.sun=new T.DirectionalLight();this.sun.castShadow=true;const s=this.sun.shadow;s.mapSize.set(2048,2048);s.camera.left=-52;s.camera.right=52;s.camera.top=40;s.camera.bottom=-40;s.camera.near=1;s.camera.far=140;s.bias=-.0006;s.normalBias=.03;
     scene.add(this.hemi,this.sun,this.sun.target);this.cheer=0}
   build(o){
-    if(this.g){this.scene.remove(this.g);this.g.traverse(m=>{m.geometry&&m.geometry.dispose();if(m.material){m.material.map&&!m.material.map.keep&&m.material.map.dispose();m.material.dispose()}})}
+    if(this.g){this.scene.remove(this.g);this.g.traverse(m=>{m.geometry&&m.geometry.dispose();if(m.material){const t=m.material.map;if(t&&!t.keep){t.dispose();/* kanvas lapangan lama langsung dikosongkan */if(t.image&&t.image.getContext&&t.image.width>=1024)t.image.width=t.image.height=1}m.material.dispose()}})}
     seed=o.size.L*31+7;const g=this.g=new T.Group(),{L,W}=o.size,hx=L/2,hz=W/2,sf=o.surface,k={...SKY[o.time],...sf.langit},night=o.time==='malam';
     this.o=o;this.k=k;
     this.scene.fog=new T.Fog(k.fog,k.dekat||75,k.jauh||290);this.tm=[];this.wk=-1;this.rm=null;
