@@ -1,5 +1,6 @@
 // Penghubung: layar, HUD, kamera, tayangan ulang, dan putaran utama.
-{
+// Dibungkus fungsi, bukan blok { }: di Safari lama, fungsi di dalam blok paling luar tidak bisa melihat const di blok itu
+(()=>{
 const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)],T=THREE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches;let tch=coarse;
 const {clamp,Match,audio:au,input:inp}=TK;
 // ---------- pilihan ----------
@@ -598,4 +599,4 @@ ON=TK.Online({$,$$,S,au,show,crest,paint,focus,items,say,on,ulang,bisaJeda,make:
   lanjut(babak,turun){if(turun)return show('pause','half');if(screen==='tactic'&&tac.live)closeTac();if(babak){rec=[];au.whistle(1)}show('play')}});
 paint();make(true);document.fonts&&document.fonts.load('40px "Dela Gothic One"').then(f=>{if(f.length){TK.fontOK=1}if(f.length&&demo){wkey='';make(true)}}).catch(()=>{});show('home');padTxt();$('load').remove();au.start();au.mute(!!S.mute);cpos.set(10,16,m.L*.5+18);requestAnimationFrame(tick);
 TK.dev={get CU(){return CU},get ON(){return ON},get screen(){return screen},get kind(){return kind},get replay(){return replay},act1,get W(){return W},set W(v){W=v;fresh=true},startFight,openPick,world,get F(){return F},S,R,scene,cam,get m(){return m},frame,startMatch,show,make,paint,set screen(s){screen=s}};
-}
+})();

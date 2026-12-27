@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raja Tarkam"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=ad9b5235">
-<link rel="stylesheet" href="css/kampung.css?v=ad9b5235">
+<link rel="stylesheet" href="css/style.css?v=1f9d9afa">
+<link rel="stylesheet" href="css/kampung.css?v=1f9d9afa">
 </head>
 <body>
 <canvas id="c" aria-label="Lapangan pertandingan"></canvas>
@@ -229,13 +229,13 @@ window.MUAT=(function(){
       if(ada())gagal(/WEBGL|WebGL/.test(salah)?'Browser ini tidak mengizinkan gambar 3D (WebGL). Tutup tab lain, lalu muat ulang. Di iPad, cek juga Mode Penguncian (Lockdown Mode).':'Game gagal dijalankan. Tutup tab lain, lalu muat ulang. Kalau tetap gagal, kirim tulisan ini: '+(salah||'tidak ada keterangan')+' · '+(navigator.userAgent.match(/(Version|Chrome|Firefox)\/[\d.]+/)||[''])[0]);else try{sessionStorage.removeItem('kampung:muat')}catch(x){}},400)}}
 })();
 </script>
-<script src="js/demo-awal.js?v=ad9b5235"></script>
+<script src="js/demo-awal.js?v=1f9d9afa"></script>
 <script src="vendor/three.min.js"></script>
-<script src="js/vroid-data.js?v=ad9b5235"></script>
-<script src="js/gerak-data.js?v=ad9b5235"></script>
+<script src="js/vroid-data.js?v=1f9d9afa"></script>
+<script src="js/gerak-data.js?v=1f9d9afa"></script>
 <script>
 // Gambar kulit harus siap dulu, baru game dimuat. Ganti V tiap kali ada perubahan, supaya browser tidak memakai simpanan lama.
-{const V='ad9b5235',G={},TUA='Browser di device ini terlalu lama untuk game ini. Perbarui dulu lewat Settings, General, Software Update. Di iPad butuh iPadOS 14 atau lebih baru.',muat=()=>{const D=['js/config.js', 'js/gambar.js', 'js/latar.js', 'js/art.js', 'js/tactics.js', 'js/match.js', 'js/cerita.js', 'js/kabar.js', 'js/wasit.js', 'js/komentar.js', 'js/fight.js', 'js/world.js', 'js/body.js', 'js/anim.js', 'js/actors.js', 'js/fightview.js', 'js/input.js', 'js/audio.js', 'js/panduan.js', 'js/cerita-ui.js', 'js/jaring.js', 'js/cermin.js', 'js/online.js', 'js/main.js', 'js/demo.js'];MUAT.mulai(D.length);D.forEach(s=>{const e=document.createElement('script');e.src=s+'?v='+V;e.async=false;e.onload=MUAT.maju;document.body.append(e)})},K=Object.keys((window.VRD||{g:{}}).g).filter(k=>k!=='dasar');
+{const V='1f9d9afa',G={},TUA='Browser di device ini terlalu lama untuk game ini. Perbarui dulu lewat Settings, General, Software Update. Di iPad butuh iPadOS 14 atau lebih baru.',muat=()=>{const D=['js/config.js', 'js/gambar.js', 'js/latar.js', 'js/art.js', 'js/tactics.js', 'js/match.js', 'js/cerita.js', 'js/kabar.js', 'js/wasit.js', 'js/komentar.js', 'js/fight.js', 'js/world.js', 'js/body.js', 'js/anim.js', 'js/actors.js', 'js/fightview.js', 'js/input.js', 'js/audio.js', 'js/panduan.js', 'js/cerita-ui.js', 'js/jaring.js', 'js/cermin.js', 'js/online.js', 'js/main.js', 'js/demo.js'];MUAT.mulai(D.length);D.forEach(s=>{const e=document.createElement('script');e.src=s+'?v='+V;e.async=false;e.onload=MUAT.maju;document.body.append(e)})},K=Object.keys((window.VRD||{g:{}}).g).filter(k=>k!=='dasar');
 if(MUAT.tua())MUAT.gagal(TUA);else if(!window.VRD||!window.THREE)MUAT.gagal('Sebagian game gagal diunduh. Cek internetmu, lalu muat ulang.');else{Promise.all(K.map(k=>new Promise((ok,no)=>{const i=G[k]=new Image();i.onload=ok;i.onerror=()=>no(k);i.src=VRD.g[k]}))).then(()=>{window.VRG=G;muat()}).catch(k=>MUAT.gagal(MUAT.tua()?TUA:'Gambar pemain gagal dimuat ('+k+'). Coba muat ulang.'))}}
 </script>
 </body>

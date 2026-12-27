@@ -1,5 +1,6 @@
 // Mode Challenge: perjalanan sebuah klub kampung menjadi Raja Tarkam. Berisi data lawan, skuad awal, XP, uang, dan simpanan. Tanpa DOM, jadi bisa dites sendiri.
-{
+// Dibungkus fungsi, bukan blok { }: di Safari lama, fungsi di dalam blok paling luar tidak bisa melihat const di blok itu
+(()=>{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Angka acak yang selalu sama untuk pemain yang sama
 const acak=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return(a=1)=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;return((h>>>0)%10007)/10007*a}};
@@ -132,4 +133,4 @@ function aktifkan(s,k){const i=s.aktif.indexOf(k);if(i>=0)s.aktif.splice(i,1);el
 const pasar=s=>BURSA.filter(d=>d.buka<=menangi(s)).sort((a,b)=>b.r-a.r).map(d=>{const q=s.skuad.find(q=>q.k===d.k);return{k:d.k,q:jadi(d,d.r,d.pos==='K'?0:1),tipe:d.tipe,ket:d.ket,beli:harga(d.r),sewa:ongkos(d.r),milik:!!q&&!q.sewa,sisa:q&&q.sewa||0}});
 function ajak(s,k,sewa){const d=BURSA.find(d=>d.k===k),q=s.skuad.find(q=>q.k===k),h=d&&(sewa?ongkos(d.r):harga(d.r));if(!d||d.buka>menangi(s)||q&&(sewa||!q.sewa)||s.uang<h)return false;s.uang-=h;if(q)delete q.sewa;else s.skuad.push({k,r:d.r,xp:0,...(sewa?{sewa:SEWA}:{})});return true}
 TK.Cerita={BEDA,PASIF,AKTIF,beliPasif,aktifkan,SEWA,BURSA,pasar,ajak,sisa,harga,LAWAN:tims,JERSEY,NAMA,DATA,POSN,MAKS,NMAKS,SEASON:'Kecamatan',level,baru,baca,bersih,kode,tim,biaya,sekarang,hadiah,hasil,jadi,tulis:s=>JSON.stringify(s)};
-}
+})();

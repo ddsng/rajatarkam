@@ -1,5 +1,6 @@
 // Strategi: siapa main dan di garis mana. L = [belakang, tengah, depan], isinya id pemain (1 sampai 10). Kiper selalu id 0.
-{
+// Dibungkus fungsi, bukan blok { }: di Safari lama, fungsi di dalam blok paling luar tidak bisa melihat const di blok itu
+(()=>{
 const LINES=['Belakang','Tengah','Depan'];
 // pola: k = jumlah pemain lapangan
 const PRE={
@@ -50,4 +51,4 @@ function spots(L){
 const mode=L=>{const n=flat(L).length;return L[0].length===n?'bus':L[2].length===n?'total':''};
 function cpu(team,n){const r=Math.random(),k=r<.55?'imbang':team.id==='kilat'?(r<.9?'serang':'depan'):team.id==='banteng'?(r<.8?'tahan':'serang'):r<.78?'tahan':'serang';return preset(team,n,k)}
 TK.tac={LINES,mode,counter,PRE,forms,preset,fill,which,valid,counts,flat,copy,lineOf,move,swap,resize,spots,cpu,name:L=>counts(L).join('-')};
-}
+})();
