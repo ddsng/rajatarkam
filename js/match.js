@@ -21,7 +21,7 @@ class Match{
     // Lapangan bolong-bolong: tambahan bercak gundul, dan genangannya mengisi bercak itu
     for(let i=0;i<(s.lubang||0);i++)this.turf.push({x:rnd(-.47,.47)*this.L,z:rnd(-.46,.46)*this.W,r:rnd(.8,2.7),tall:0});
     const lb=s.genang?this.turf.filter(p=>!p.tall&&Math.abs(p.x)<this.hx-3):[];for(let i=0;i<(s.genang||6);i++){const p=lb.length&&lb.splice(Math.floor(rnd(lb.length)),1)[0];this.puddles.push(p?{x:p.x,z:p.z,r:p.r*1.15+.3}:{x:rnd(-.44,.44)*this.L,z:rnd(-.42,.42)*this.W,r:rnd(1,2.4)})}
-    this.lv=o.level;this.human=o.humans;this.emit=o.emit||(()=>{});
+    this.lv=o.level;/* human = tim yang dimainkan di layar ini, orang = tim yang dimainkan manusia (main online: keduanya) */this.human=o.humans;this.orang=o.orang||o.humans;this.emit=o.emit||(()=>{});
     this.dir=[1,-1];this.score=[0,0];this.goals=[];this.half=1;this.clock=0;this.time=0;this.rate=90/(o.minutes*60);
     this.st=[0,1].map(()=>({shots:0,on:0,pass:0,passOk:0,foul:0,corner:0,poss:0,hit:0}));
     this.b={x:0,y:R,z:0,vx:0,vy:0,vz:0,curl:0,owner:null,last:null,recv:null,recvT:0,shotT:-9,passBy:null};
@@ -56,8 +56,8 @@ class Match{
   best(t){return this.bench(t).sort((a,c)=>(this.wear[t][c.id]??100)+c.fis*20-(this.wear[t][a.id]??100)-a.fis*20)[0]}
   injure(p){
     if(p.gk||p.ko||p.inj||!this.p.includes(p))return;const t=p.team,can=this.left(t)>0,name=p.name;p.inj=true;
-    if(!this.human[t]&&can&&rnd()<.7){const b=this.pull(p);this.emit('injury',{p,name,nanti:b.name});return}
-    this.emit('injury',{p,name,ask:this.human[t]&&can})}
+    if(!this.orang[t]&&can&&rnd()<.7){const b=this.pull(p);this.emit('injury',{p,name,nanti:b.name});return}
+    this.emit('injury',{p,name,ask:this.orang[t]&&can})}
   // Minta pergantian. Pemainnya baru benar-benar berganti saat bola keluar, sebelum itu ia tetap bermain. Hasilnya nama cadangan yang siap masuk.
   pull(p){const t=p.team,b=this.best(t);if(!b||this.left(t)<1||this.antre.some(a=>a.p===p))return false;
     this.antre.push({t,p,rid:p.rid,id:b.id,at:this.time});if(this.phase==='half')this.tukar(false);return b}
@@ -129,7 +129,7 @@ class Match{
     const bebas=!ada||c.gk||c.st==='fall',sibuk=ada&&c.st!=='run'&&c.st!=='stumble',lp=this.lepas||(this.lepas=[null,null]),/* baru saja dilepas: jangan langsung balik lagi */balik=lp[t]===q&&this.time-sw[t]<1.1;
     if(bebas||s<val(c)-(sibuk?6:loose?.8:1.1)-(balik?5:0)){lp[t]=c;this.ctrl[t]=q;if(!this.oper(c,q)){this.charge[t]=null;if(c)c.buf=null}sw[t]=this.time;this.emit('switch',{t})}}
   // Tembakan langsung: pemain t yang dipegang orang sudah menekan (atau masih menahan) Shoot sebelum bola sampai
-  niat(p){const t=p.team,c=this.charge[t];return this.human[t]&&p===this.ctrl[t]&&!p.gk&&this.phase==='play'&&!!(p.buf&&p.buf.k==='shoot'||c&&c.k==='shoot')}
+  niat(p){const t=p.team,c=this.charge[t];return this.orang[t]&&p===this.ctrl[t]&&!p.gk&&this.phase==='play'&&!!(p.buf&&p.buf.k==='shoot'||c&&c.k==='shoot')}
   // Niat itu pindah dari pemain a ke q selama bola tidak dikuasai lawan
   oper(a,q){if(!a||a===q||this.defending(q.team))return false;if(a.buf&&a.buf.k==='shoot'){q.buf=a.buf;a.buf=null}return true}
   // Keunggulan khusus tim: baja (tahan banting), angin (dash dan tenaga), alir (operan rapi)
@@ -209,7 +209,7 @@ class Match{
     if(this.pergi.length||this.p.some(p=>p.nanti))this.stepPergi(dt);
     if(this.out.length)this.sendOff();
     if(this.phase==='play'&&!this.cekHenti())this.isiSkill(dt);
-    if(this.phase==='play'&&(this.coachT-=dt)<0){this.coachT=1;for(let t=0;t<2;t++)if(!this.human[t])this.coach(t)}
+    if(this.phase==='play'&&(this.coachT-=dt)<0){this.coachT=1;for(let t=0;t<2;t++)if(!this.orang[t])this.coach(t)}
     this.referee(dt);this.predict();this.lostPass();this.stepMed(dt);if(this.fans.length)this.stepFans(dt);this.stepSapi(dt);
     if(this.phase==='play'){this.mood(dt);this.heat=Math.max(0,this.heat-.002*this.hk*dt);if(this.heat>=.985)this.startRiot()}else if(this.phase==='riot')this.stepRiot(dt);
     this.still=this.phase==='play'&&!b.owner&&hyp(b.vx,b.vz)<1?(this.still||0)+dt:0;this.jurus(dt);this.weather(dt);if(this.phase==='dead')this.stepDead(dt);
@@ -255,7 +255,7 @@ class Match{
     this.add=n;this.emit('tambahan',{n});if(k)this.zalim(k==='lama'?l:1-l,k,{n})}
   // Menit untuk dicatat, misalnya 37 atau 90+2
   menit(){const b=this.half===1?45:90,c=Math.floor(this.clock)+1;return c>b?`${b}+${c-b}`:c}
-  second(){this.clearKo();if(this.antre.length)this.tukar(false);this.lost=0;this.add=0;this.ribut=false;this.half=2;this.clock=45;this.dir=[-1,1];for(const p of this.p){const s=this.pk(p,'semangat');p.hp=Math.min(p.inj?s?70:45:100,p.hp+(s?45:10));p.stam=Math.min(1,p.stam+.5)};for(let t=0;t<2;t++)if(!this.human[t])this.rest(t);this.kickoff(1)}
+  second(){this.clearKo();if(this.antre.length)this.tukar(false);this.lost=0;this.add=0;this.ribut=false;this.half=2;this.clock=45;this.dir=[-1,1];for(const p of this.p){const s=this.pk(p,'semangat');p.hp=Math.min(p.inj?s?70:45:100,p.hp+(s?45:10));p.stam=Math.min(1,p.stam+.5)};for(let t=0;t<2;t++)if(!this.orang[t])this.rest(t);this.kickoff(1)}
   // ---------- sapi lepas ----------
   // Sesekali sapi warga masuk dari garis seberang dan menyeruduk siapa pun yang membawa bola. Larinya kencang tapi beloknya lebar, jadi bisa dihindari dengan belok tajam, mengoper, atau melompat.
   sapiMasuk(){const c=this.cage,x=c?(rnd()<.5?-1:1)*this.hx*.5:clamp(this.b.x+rnd(-14,14),-this.hx+2,this.hx-2),z=-this.hz-(c?2.8:4);
@@ -271,7 +271,7 @@ class Match{
     s.h+=clamp(angd(Math.atan2(z-s.z,x-s.x),s.h),-bl*dt,bl*dt);s.sp+=clamp(v-s.sp,-9*dt,7*dt);s.vx=Math.cos(s.h)*s.sp;s.vz=Math.sin(s.h)*s.sp;s.x=clamp(s.x+s.vx*dt,-this.hx-3,this.hx+3);s.z=clamp(s.z+s.vz*dt,-this.hz-4.2,this.hz+2);s.ph+=s.sp*dt*2.1;
     if(!q)return;const dx=q.x-s.x,dz=q.z-s.z,D=hyp(dx,dz);
     // Pemain komputer yang sadar diincar cepat-cepat mengoper
-    if(D<5&&!(this.human[q.team]&&this.ctrl[q.team]===q)&&q.st==='run'&&rnd()<dt*.5){const m=this.bestPass(q,25);if(m.q){this.passTo(q,m.q,'pass');return}}
+    if(D<5&&!(this.orang[q.team]&&this.ctrl[q.team]===q)&&q.st==='run'&&rnd()<dt*.5){const m=this.bestPass(q,25);if(m.q){this.passTo(q,m.q,'pass');return}}
     if(D<1.65&&s.cd<=0&&this.hurtable(q)&&Math.abs(angd(Math.atan2(dz,dx),s.h))<1.1){s.n++;s.cd=1.5;const h=s.h;this.knock(q,h,1.7,7);this.emit('seruduk',{q,x:q.x,z:q.z,h})}}
   // ---------- penalti ----------
   // Sampai bola ditendang hanya penendang dan kiper lawannya yang boleh ada di kotak penalti. Yang lain berbaris di luar kotak, di kiri dan kanan jalur lari penendang.
@@ -341,7 +341,7 @@ class Match{
   isiSkill(dt){for(let t=0;t<2;t++)this.bag[t].forEach((k,i)=>{if(k==='mbah'&&this.mbah[t]>0)return;this.naikIsi(t,i,dt*this.isiK/TK.POWERS[k].isi)})}
   naikIsi(t,i,v){const a=this.isi[t][i];if(a>=1)return;const n=this.isi[t][i]=Math.min(1,a+v);if(n>=1)this.emit('siap',{t,k:this.bag[t][i],i})}
   tambahIsi(t,v){this.bag[t].forEach((k,i)=>this.naikIsi(t,i,v*this.isiK))}
-  jurus(dt){if(this.phase!=='play')return;for(let t=0;t<2;t++){if(this.mbah[t]>0)this.mbah[t]=Math.max(0,this.mbah[t]-dt);if(!this.human[t]&&this.punya(t).length&&rnd()<dt*4)this.aiSkill(t)}}
+  jurus(dt){if(this.phase!=='play')return;for(let t=0;t<2;t++){if(this.mbah[t]>0)this.mbah[t]=Math.max(0,this.mbah[t]-dt);if(!this.orang[t]&&this.punya(t).length&&rnd()<dt*4)this.aiSkill(t)}}
   guardK(k){return k==='mbah'||k==='tekel'}
   penuh(t,k){return this.isi[t][this.bag[t].indexOf(k)]>=1}
   // Skill yang sudah penuh dan boleh dipakai
@@ -406,9 +406,9 @@ class Match{
   bless(t,s){const b=this.b,d=this.dir[t],D=this.L*.58,T=this.lama(D),g=this.gkOf(t);this.mbah[t]=0;if(b.owner){b.owner.noBall=.7;b.owner=null}b.tiger=b.magic=null;b.cross=false;b.curl=0;b.cx=0;b.shooter=null;
     this.emit('mbah',{t,x:s*this.hx,z:b.z,y:b.y});b.x=s*(this.hx-.35);b.y=clamp(b.y,R,2);let x=b.x+d*D,z=clamp(b.z+rnd(-9,9),-this.hz+4,this.hz-4),q=null,e=16;
     for(const p of this.mates(t)){if(p.gk||p.ko||p.nanti)continue;const v=hyp(p.x-x,p.z-z);if(v<e){e=v;q=p}}if(q){x+=(q.x-x)*.6;z+=(q.z-z)*.6}
-    b.vx=(x-b.x)/T;b.vz=(z-b.z)/T;b.vy=G*T/2-(b.y-R)/T;b.recv=q;b.recvT=this.time;b.passBy=null;if(g)b.last=g;if(q&&this.human[t])this.ctrl[t]=q}
+    b.vx=(x-b.x)/T;b.vz=(z-b.z)/T;b.vy=G*T/2-(b.y-R)/T;b.recv=q;b.recvT=this.time;b.passBy=null;if(g)b.last=g;if(q&&this.orang[t])this.ctrl[t]=q}
   // Pengambil bola mati yang keburu keluar lapangan digantikan teman terdekat
-  taker(s){if(this.p.includes(s.tk))return;const q=this.near(s.tk.team,s.x,s.z)||this.gkOf(s.tk.team);s.tk=q;if(this.phase==='set'){q.x=s.x;q.z=s.z;this.set(q,'run');this.b.owner=q;if(this.human[q.team])this.ctrl[q.team]=q}}
+  taker(s){if(this.p.includes(s.tk))return;const q=this.near(s.tk.team,s.x,s.z)||this.gkOf(s.tk.team);s.tk=q;if(this.phase==='set'){q.x=s.x;q.z=s.z;this.set(q,'run');this.b.owner=q;if(this.orang[q.team])this.ctrl[q.team]=q}}
   stepSet(dt){
     const s=this.setp;s.t+=dt;this.taker(s);const r=s.type==='kickoff'?0:Math.min(6,this.W*.14);
     if(s.type!=='penalty')for(const p of this.p)if(p.team!==s.team){const dx=p.x-s.x,dz=p.z-s.z,d=hyp(dx,dz)||1;if(d<r){p.x+=dx/d*4*dt;p.z+=dz/d*4*dt}}
@@ -417,8 +417,8 @@ class Match{
       if(D>.6){r.v=Math.min(7.4,r.v+15*dt);const k=Math.min(r.v*dt,D-.55);p.vx=dx/D*r.v;p.vz=dz/D*r.v;p.x+=dx/D*k;p.z+=dz/D*k;p.h+=clamp(angd(Math.atan2(dz,dx),p.h),-12*dt,12*dt)}
       else{s.run=null;s.arr=true;p.vx=p.vz=0;r.fn()}return}
     if(s.tk.st==='wind')return;
-    if(!s.ptr&&s.t>1&&this.bolaMati()){s.ptr=1;for(let t=0;t<2;t++)if(!this.human[t])this.aiPetir(t)}
-    const wait=this.human[s.team]?9:s.type==='kickoff'?.8:1.5;
+    if(!s.ptr&&s.t>1&&this.bolaMati()){s.ptr=1;for(let t=0;t<2;t++)if(!this.orang[t])this.aiPetir(t)}
+    const wait=this.orang[s.team]?9:s.type==='kickoff'?.8:1.5;
     if(s.t>wait&&!(s.t<6&&this.sibuk()))this.aiRestart(s);
   }
   aiRestart(s){
@@ -446,7 +446,7 @@ class Match{
   top(p,sprint){
     let v=(sprint&&p.stam>.03?7.5+p.run*2:5.7)*(.94+.1*p.S.spd/100)*this.sf.spd*(.88+.12*Math.min(1,p.stam*3));
     if(p.dash>this.time)v*=this.pk(p,'angin')?1.27:1.22;if(p.inj)v*=.66;if(p.sk.hujan)v*=1+.09*this.wet;if(this.md[p.team]==='total'&&this.b.owner&&this.b.owner.team!==p.team)v*=this.cage?.9:1.08;
-    if(this.b.owner===p)v*=.89+.08*p.S.atk/100;if(!this.human[p.team])v*=this.lv.spd;return v*(.78+.22*p.hp/100);
+    if(this.b.owner===p)v*=.89+.08*p.S.atk/100;if(!this.orang[p.team])v*=this.lv.spd;return v*(.78+.22*p.hp/100);
   }
   // Sentakan pendek di awal lari kencang
   doDash(p){if(p.stam<.14||p.inj||p.gk||p.st!=='run'||p.dash>this.time-.9)return false;p.stam-=.07;p.run=1;p.dash=this.time+(this.pk(p,'angin')?.42:.34);this.emit('dash',{p});return true}
@@ -526,7 +526,7 @@ class Match{
     if(p.st==='fall'||p.st==='stumble')return;
     const m=hyp(a.x,a.z),h=m>.25?Math.atan2(a.z,a.x):p.h,d=this.dir[p.team];p.buf=null;
     const typ=this.phase==='set'?this.setp.type:'';
-    if(typ==='penalty'&&this.human[p.team]){if(a.k!=='shoot')return;return this.shoot(p,a.pw,m>.2?clamp(this.sisi(a,d)*1.15,-1,1):rnd(-.3,.3),a.fin)}
+    if(typ==='penalty'&&this.orang[p.team]){if(a.k!=='shoot')return;return this.shoot(p,a.pw,m>.2?clamp(this.sisi(a,d)*1.15,-1,1):rnd(-.3,.3),a.fin)}
     if(a.k!=='pass'&&this.kakiKiper(p))return this.jauh(p,a.k==='lob'?.3:a.pw,a.x,a.z);
     if(a.k==='shoot'&&typ!=='goalkick'&&typ!=='throw'&&typ!=='kickoff')return this.shoot(p,a.pw,m>.2?clamp(a.z*1.15,-1,1):rnd(-.3,.3),a.fin);
     if(a.k==='lob'&&this.canCross(p,h)&&this.cross(p,a.pw))return;
@@ -547,7 +547,7 @@ class Match{
     let x=clamp(b.x+Math.cos(h)*D*d,-this.hx+4,this.hx-4),z=clamp(b.z+Math.sin(h)*D,-this.hz+3,this.hz-3),q=null,s=1e9;
     for(const m of this.mates(p.team)){if(m===p||m.gk||m.ko||m.nanti)continue;const e=hyp(m.x+m.vx*T*.6-x,m.z+m.vz*T*.6-z);if(e<s){s=e;q=m}}
     if(q&&s<13){x+=(q.x+q.vx*T*.6-x)*.6;z+=(q.z+q.vz*T*.6-z)*.6}
-    this.st[p.team].pass++;this.kickTo(p,x,z,true);if(q){b.recv=q;b.recvT=this.time;b.passBy=p;if(this.human[p.team])this.ctrl[p.team]=q}
+    this.st[p.team].pass++;this.kickTo(p,x,z,true);if(q){b.recv=q;b.recvT=this.time;b.passBy=p;if(this.orang[p.team])this.ctrl[p.team]=q}
     if(!b.owner){const t=(b.vy+Math.sqrt(b.vy*b.vy+2*G*Math.max(0,b.y-R)))/G;this.emit('jatuh',{x:b.x+b.vx*t,z:b.z+b.vz*t,T:t,p})}}
   // Lama bola lambung melayang untuk jarak d
   lama(d){return clamp(.5+d*.028,.65,2.5)}
@@ -566,7 +566,7 @@ class Match{
   }
   kickTo(p,x,z,lob,vend=7){
     if(this.wind(p,()=>this.kickTo(p,x,z,lob,vend),lob?.13:.09,Math.atan2(z-p.z,x-p.x),lob?.7:.3))return;
-    const b=this.b,thr=this.release(p,b.y>1.2&&!p.gk&&this.phase==='play'?'header':'kick'),e=(1.05-p.tek)*(p.sk.umpan?.45:1)*(this.pk(p,'alir')?.6:1)*(1.5-.5*p.hp/100)*(this.human[p.team]?.45:this.lv.err*.8)*.22;
+    const b=this.b,thr=this.release(p,b.y>1.2&&!p.gk&&this.phase==='play'?'header':'kick'),e=(1.05-p.tek)*(p.sk.umpan?.45:1)*(this.pk(p,'alir')?.6:1)*(1.5-.5*p.hp/100)*(this.orang[p.team]?.45:this.lv.err*.8)*.22;
     const dx=x-b.x,dz=z-b.z,d=Math.max(1,hyp(dx,dz)),a=Math.atan2(dz,dx)+rnd(-e,e)*.5;p.h=a;
     let v,vy;if(lob){const T=this.lama(d);v=d/T;vy=(G*T)/2-(b.y-R)/T}
     else if(thr){const T=clamp(d/13,.35,1);v=d/T;vy=(G*T)/2-1.6/T}
@@ -577,11 +577,11 @@ class Match{
     if(this.wind(p,()=>this.passTo(p,q,k,pw),k==='lob'?.13:.09,Math.atan2(q.z-p.z,q.x-p.x),k==='lob'?.62:.2+hyp(q.x-p.x,q.z-p.z)*.008)){p.umpan=true;return}
     const b=this.b,d=this.dir[p.team],mati=this.phase==='set'?this.setp.type:'';let x=q.x,z=q.z;
     const ve=k==='through'?5.5+pw*2.5:8.5+pw*4;// Bola diarahkan ke titik temu: tempat penerima berada saat bola tiba, bukan tempatnya sekarang
-    for(let i=0;i<3;i++){const e=Math.max(1,hyp(x-b.x,z-b.z)),T=k==='lob'?this.lama(e):this.launch(e,ve).T;const w=this.human[p.team]?.95:.65;x=q.x+q.vx*T*w;z=q.z+q.vz*T*w}
+    for(let i=0;i<3;i++){const e=Math.max(1,hyp(x-b.x,z-b.z)),T=k==='lob'?this.lama(e):this.launch(e,ve).T;const w=this.orang[p.team]?.95:.65;x=q.x+q.vx*T*w;z=q.z+q.vz*T*w}
     if(k==='through'){x+=d*(3.5+pw*6);z*=.96}
     x=clamp(x,-this.hx+1,this.hx-1);z=clamp(z,-this.hz+1,this.hz-1);
     this.st[p.team].pass++;this.kickTo(p,x,z,k==='lob',ve);
-    b.recv=q;b.recvT=this.time;b.passBy=p;this.offs=this.posisi(p,q,mati);if(this.human[p.team]&&!q.gk){this.ctrl[p.team]=q;this.oper(p,q)}
+    b.recv=q;b.recvT=this.time;b.passBy=p;this.offs=this.posisi(p,q,mati);if(this.orang[p.team]&&!q.gk){this.ctrl[p.team]=q;this.oper(p,q)}
   }
   canCross(p,h){const d=this.dir[p.team],typ=this.phase==='set'?this.setp.type:'';if(typ==='corner')return true;if(typ==='throw'||typ==='kickoff')return false;
     return p.x*d>this.hx*.38&&Math.abs(p.z)>this.boxW*.6&&(h===undefined||Math.cos(angd(h,Math.atan2(-p.z,d*this.hx-p.x)))>-.3)}
@@ -594,18 +594,18 @@ class Match{
     const T=clamp(.76+hyp(q.x-b.x,q.z-b.z)*.022,1.05,1.8),v0=Math.min(6.2,3.2+hyp(q.vx,q.vz)*.45),k=Math.min(1,T*v0/(s||1)),e=(1.1-p.tek)*(p.sk.silang?.8:2);
     const x=q.x+(sx-q.x)*k+rnd(-e,e),z=q.z+(sz-q.z)*k+rnd(-e,e);this.st[p.team].pass++;this.offs=this.posisi(p,q,this.phase==='set'?this.setp.type:'');this.release(p,'kick',.92);
     b.vx=(x-b.x)/T;b.vz=(z-b.z)/T;b.vy=(2.05-b.y+.5*G*T*T)/T;p.h=Math.atan2(b.vz,b.vx);b.cross=true;b.landAt=this.time+T;b.land=T;b.recv=q;b.recvT=this.time;b.passBy=p;
-    if(this.human[p.team]){this.ctrl[p.team]=q;this.oper(p,q)}this.emit('kick',{v:hyp(b.vx,b.vz),x:b.x,z:b.z,t:p.team,cross:1});return true;
+    if(this.orang[p.team]){this.ctrl[p.team]=q;this.oper(p,q)}this.emit('kick',{v:hyp(b.vx,b.vz),x:b.x,z:b.z,t:p.team,cross:1});return true;
   }
   // Sisi lapangan tempat tendangan pisang ampuh: melebar dari gawang dan sudah melewati tengah lapangan
   wing(t,o){return Math.abs(o.z)>this.boxW*.55&&this.hx-o.x*this.dir[t]<this.L*.42}
   shoot(p,pw,aim,fin,sp=''){
-    if(this.wind(p,()=>this.shoot(p,pw,aim,fin,sp),sp?.3:this.human[p.team]&&this.phase==='play'&&this.time-(p.terima||-9)<.7?.08:.15+pw*.05,Math.atan2(aim*this.gw*.88-this.b.z,this.dir[p.team]*this.hx-this.b.x),.6+pw*.4))return;
+    if(this.wind(p,()=>this.shoot(p,pw,aim,fin,sp),sp?.3:this.orang[p.team]&&this.phase==='play'&&this.time-(p.terima||-9)<.7?.08:.15+pw*.05,Math.atan2(aim*this.gw*.88-this.b.z,this.dir[p.team]*this.hx-this.b.x),.6+pw*.4))return;
     const b=this.b,d=this.dir[p.team],gx=d*this.hx,dist=hyp(gx-b.x,b.z),head=b.y>1.15&&this.phase==='play';
     // far: 0 di dalam kotak penalti, naik ke 1 sekitar 5 m di luarnya. Makin jauh makin meleset dan makin mudah dibaca kiper.
     const o=hyp(Math.max(0,Math.abs(gx-b.x)-this.boxD),Math.max(0,Math.abs(b.z)-this.boxW)),far=b.far=o>.3?clamp((o+1.6)/5,0,1):0;
     const pen=this.phase==='set'&&this.setp.type==='penalty',sudut=!!sp&&this.phase==='set'&&this.setp.type==='corner';this.release(p,head?'header':'kick');
     const foe=this.near(1-p.team,p.x,p.z),press=foe?clamp(1.6-hyp(foe.x-p.x,foe.z-p.z)*.5,0,1):0;
-    let v=(head?14.5+pw*6:18+pw*18)*(.86+.2*p.S.pow/100)*(fin?.86:1)*(.86+.14*p.hp/100)*(head?[1,1.2,1.34][this.kepala(p)]:p.sk.geledek?1.11:1),err=(.35+dist*.034+press*.55+Math.max(0,pw-.8)*(this.human[p.team]?.9:2.6))*(1.5-.8*p.S.atk/100)*1.3*(1+(this.gw-3)*.32)*(fin?.72:1)*(this.human[p.team]?.85:this.lv.err);if(pen){err*=.5;v*=.72}if(head)err*=[.7,.5,.4][this.kepala(p)];if(p.sk.dingin)err*=.62;err*=1+far*.55;
+    let v=(head?14.5+pw*6:18+pw*18)*(.86+.2*p.S.pow/100)*(fin?.86:1)*(.86+.14*p.hp/100)*(head?[1,1.2,1.34][this.kepala(p)]:p.sk.geledek?1.11:1),err=(.35+dist*.034+press*.55+Math.max(0,pw-.8)*(this.orang[p.team]?.9:2.6))*(1.5-.8*p.S.atk/100)*1.3*(1+(this.gw-3)*.32)*(fin?.72:1)*(this.orang[p.team]?.85:this.lv.err);if(pen){err*=.5;v*=.72}if(head)err*=[.7,.5,.4][this.kepala(p)];if(p.sk.dingin)err*=.62;err*=1+far*.55;
     // Sundulan di dalam kotak penalti: makin dekat gawang makin kencang, makin terarah, dan makin sulit ditahan. hb: 0 di luar kotak, 1 di garis gawang.
     const hb=head&&o<.01?.08+.92*Math.pow(clamp(1-Math.max(0,dist-1.5)/hyp(this.boxD,this.gw),0,1),3):0;v*=1+.3*hb;err*=1-.7*hb;
     // Menembak ke kerumunan parkir bus: sudut tertutup badan orang
@@ -630,8 +630,8 @@ class Match{
     p.kp=clamp(.5+pw*.5,0,1);this.emit('kick',{v,x:b.x,z:b.z,t:p.team,shot:1,head,p});
   }
   // Kiper yang dimainkan orang terbang ke arah stik yang ditahan saat bola ditendang; tanpa arah, kiper menebak sendiri
-  tebak(g,d){const I=this.inp&&this.inp[g.team];if(this.human[g.team]&&I&&hyp(I.x,I.z)>.35)return Math.sign(this.sisi(I,d))||1;return rnd()<.5?-1:1}
-  lvl(p){return this.human[p.team]?TK.LEVELS[1]:this.lv}
+  tebak(g,d){const I=this.inp&&this.inp[g.team];if(this.orang[g.team]&&I&&hyp(I.x,I.z)>.35)return Math.sign(this.sisi(I,d))||1;return rnd()<.5?-1:1}
+  lvl(p){return this.orang[p.team]?TK.LEVELS[1]:this.lv}
   // ---------- merebut bola ----------
   slide(p,quick){this.set(p,'slide');p.sup=false;p.cd=p.sk.sleding?1:1.6;p.won=false;p.hit=false;const b=this.b,o=quick&&b.owner,T=o?Math.min(.45,hyp(b.x-p.x,b.z-p.z)/11):0,a=Math.atan2(b.z+(o?o.vz*T:0)-p.z,b.x+(o?o.vx*T:0)-p.x);if(Math.abs(angd(a,p.h))<(quick?2:1.1))p.h=a;p.vx=Math.cos(p.h)*11;p.vz=Math.sin(p.h)*11;this.emit('slide',{x:p.x,z:p.z,p});this.anger(.02,p)}
   // Merebut bola: terjangan pendek ke arah bola, sekilas seperti dash
@@ -659,7 +659,7 @@ class Match{
   slideHit(p){
     if(p.hit||this.phase!=='play'||p.t>.6||this.b.owner&&this.b.owner.st==='leap')return;const b=this.b,o=b.owner,fx=p.x+Math.cos(p.h)*.7,fz=p.z+Math.sin(p.h)*.7,reach=p.sk.sleding?1.25:1;
     if(b.y<.6&&hyp(b.x-fx,b.z-fz)<reach&&!(o&&(o.team===p.team||o.gk&&o.hold||o.st==='wind'))){// Peluang sleding di bawah tackle biasa. Kalau gagal, lawan melompatinya atau tetap kena kakinya sambil mempertahankan bola.
-      const hu=this.human[p.team];if(o&&rnd()>clamp((hu?.52:.19)+(p.S.def-o.S.atk)*.006+(p.sk.sleding?.08:0),hu?.2:.12,.64)){p.hit=true;if(rnd()<.5)this.emit('evade',{p:o,q:p});else{this.set(o,'stumble',.25);this.hurt(o,5);this.emit('kena',{p,q:o})}return}p.hit=true;p.won=true;b.owner=null;b.last=p;b.recv=null;b.vx=Math.cos(p.h)*8+rnd(-2,2);b.vz=Math.sin(p.h)*8+rnd(-2,2);b.vy=rnd(1.5);
+      const hu=this.orang[p.team];if(o&&rnd()>clamp((hu?.52:.19)+(p.S.def-o.S.atk)*.006+(p.sk.sleding?.08:0),hu?.2:.12,.64)){p.hit=true;if(rnd()<.5)this.emit('evade',{p:o,q:p});else{this.set(o,'stumble',.25);this.hurt(o,5);this.emit('kena',{p,q:o})}return}p.hit=true;p.won=true;b.owner=null;b.last=p;b.recv=null;b.vx=Math.cos(p.h)*8+rnd(-2,2);b.vz=Math.sin(p.h)*8+rnd(-2,2);b.vy=rnd(1.5);
       if(o){o.noBall=1.1;this.set(o,'fall',1.1);o.vx=Math.cos(p.h)*7;o.vz=Math.sin(p.h)*7;this.hurt(o,8+p.fis*6)}p.noBall=.3;this.tambahIsi(p.team,.04);this.emit('tackle',{t:p.team,p,x:b.x,z:b.z,q:o,sl:1});if(o)this.palsu(p,o);return}
     for(const q of this.p)if(q.team!==p.team&&q.st!=='fall'&&hyp(q.x-fx,q.z-fz)<.62){p.hit=true;q===o&&(b.owner=null,b.vx=q.vx,b.vz=q.vz);if(q===o||rnd()<.5)this.foul(p,q,rnd()<.65?1:0);else{this.set(q,'stumble');this.hurt(q,3)}return}
   }
@@ -680,7 +680,7 @@ class Match{
   zalim(t,k,d={}){const r=this.ref,w=(d.anulir?1.6:BOBOT[k]||.8)*(d.pen?1.5:1);this.salah[t]++;this.tambahIsi(t,.05*w);this.harga(t,-.9*w);this.anger(.015*w);
     const A=this.mates(t).filter(p=>!p.gk&&!p.ko&&!p.nanti&&!(this.dead&&this.dead.tk===p)&&hyp(p.x-r.x,p.z-r.z)<26).sort((a,c)=>hyp(a.x-r.x,a.z-r.z)-hyp(c.x-r.x,c.z-r.z));
     if(w>.7&&this.time>this.protesT+9){this.protes=t;this.protesT=this.time+4;this.ngeluh=A.slice(0,3)}
-    if(!this.human[t]&&w>.7&&this.salah[t]>2){let c=null,s=0;for(const p of A){const T=this.tmp(p),v=T*T*rnd(.5,1)*(.6+.9*this.will[t]);if(v>s){s=v;c=p}}if(c&&rnd()<s*.16)c.madW=this.time+6}
+    if(!this.orang[t]&&w>.7&&this.salah[t]>2){let c=null,s=0;for(const p of A){const T=this.tmp(p),v=T*T*rnd(.5,1)*(.6+.9*this.will[t]);if(v>s){s=v;c=p}}if(c&&rnd()<s*.16)c.madW=this.time+6}
     this.emit('curang',{t,k,w,...d})}
   // Pelanggaran jelas tapi tidak ditiup: penonton naik darah, korban dan temannya terpancing
   buta(p,q){this.anger(.05,p);this.gusar(q,p,.15);if(!this.awas())return;this.dosa={t:p.team,k:'langgar',at:this.time};this.salah[q.team]++;this.harga(q.team,-.25);this.tambahIsi(q.team,.03);this.emit('buta',{p,q})}
@@ -730,7 +730,7 @@ class Match{
   // Satu sasaran di depan sampai 6,5 meter, lebih jauh dari jangkauan tackle. Pembawa bola didahulukan. Wasit ikut dihitung kalau pemainnya dikendalikan orang dan menghadap ke arahnya.
   bidik(p){
     let q=null,s=1e9;const hidup=this.phase==='play'||this.phase==='riot';if(hidup)for(const o of this.foes(p))if(this.hurtable(o)&&!o.ko){const x=o.x-p.x,z=o.z-p.z,e=hyp(x,z),g=Math.abs(angd(Math.atan2(z,x),p.h));if(e>6.5||e>2.5&&g>1.9)continue;const v=e+g*1.3-(o===this.b.owner?2:0);if(v<s){s=v;q=o}}
-    const r=this.ref;if(this.human[p.team]&&this.phase!=='riot'&&this.hurtable(r)){const x=r.x-p.x,z=r.z-p.z,e=hyp(x,z),g=Math.abs(angd(Math.atan2(z,x),p.h));if(e<6.5&&(g<1.1||e<1.6||!hidup)&&e+g*1.3+.5<s)q=r}
+    const r=this.ref;if(this.orang[p.team]&&this.phase!=='riot'&&this.hurtable(r)){const x=r.x-p.x,z=r.z-p.z,e=hyp(x,z),g=Math.abs(angd(Math.atan2(z,x),p.h));if(e<6.5&&(g<1.1||e<1.6||!hidup)&&e+g*1.3+.5<s)q=r}
     return q}
   flyKick(p,q=this.bidik(p)){
     // Menendang orang berarti melepas bola
@@ -760,7 +760,7 @@ class Match{
     for(const q of this.foes(p)){if(!this.hurtable(q))continue;const dx=q.x-p.x,dz=q.z-p.z;if(hyp(dx,dz)>1.5||Math.abs(angd(Math.atan2(dz,dx),p.h))>1)continue;
       p.hit=true;p.won=true;const fan=q.team===undefined;this.st[p.team].hit++;const seen=!fan&&this.phase==='play'&&this.lihat(p,q);
       // Flying kick paling menyakitkan, tapi paling jarang membuat bola lepas
-      const f=9*(p.sk.gelut?1.3:1)*(.7+.45*p.S.pow/100);if(seen)this.hurt(q,f);else if(q===this.b.owner&&rnd()>(this.human[p.team]?.45:.2)){this.set(q,'stumble',.5);q.safe=this.time+1.4;this.hurt(q,f*2.2)}else this.knock(q,p.h,2.1,f);if(!fan){this.anger(.08,p);this.provoke(q,p,.6);this.harga(p.team,.6);this.harga(q.team,-.8);this.tambahIsi(p.team,.03)}
+      const f=9*(p.sk.gelut?1.3:1)*(.7+.45*p.S.pow/100);if(seen)this.hurt(q,f);else if(q===this.b.owner&&rnd()>(this.orang[p.team]?.45:.2)){this.set(q,'stumble',.5);q.safe=this.time+1.4;this.hurt(q,f*2.2)}else this.knock(q,p.h,2.1,f);if(!fan){this.anger(.08,p);this.provoke(q,p,.6);this.harga(p.team,.6);this.harga(q.team,-.8);this.tambahIsi(p.team,.03)}
       this.emit('punch',{p,q,seen,fan,x:q.x,z:q.z});if(seen)this.tiup(p,q,2);else if(!fan&&this.phase==='play'&&!this.balik(p,q))this.buta(p,q);return}
   }
   knock(q,h,dur,force){
@@ -789,7 +789,7 @@ class Match{
   incar(t){const o=this.b.owner,r=this.role?this.role[t]:{};let B=null,s=0;for(const p of this.mates(t)){if(p.gk||p===o||p===r.chase||p.st!=='run'||p.mad||p.cd>0)continue;for(const q of this.mates(1-t)){if(q.gk||q.ko||!this.hurtable(q))continue;const e=hyp(q.x-p.x,q.z-p.z);if(e>9)continue;const v=this.tmp(p)*8+(q.q.rtg-75)*.25+(q===o?3:0)-e*.6+rnd(3);if(!B||v>s){s=v;B=[p,q]}}}if(B){B[0].mad=B[1];B[0].madT=3.5}}
   mood(dt){
     for(let t=0;t<2;t++)this.ruf[t]=Math.max(0,this.ruf[t]-this.ruf[t]*.055*dt);if((this.hardT-=dt)>0)return;this.hardT=.5;
-    for(let t=0;t<2;t++){const M=this.mates(t),tp=M.reduce((s,p)=>s+this.tmp(p),0)/(M.length||1),def=this.score[1-t]-this.score[t],hu=this.human[t],w=this.will[t]=this.nafsu(t)*(hu?.55:1);
+    for(let t=0;t<2;t++){const M=this.mates(t),tp=M.reduce((s,p)=>s+this.tmp(p),0)/(M.length||1),def=this.score[1-t]-this.score[t],hu=this.orang[t],w=this.will[t]=this.nafsu(t)*(hu?.55:1);
       const k=w>.54?'ribut':w<.46?'bola':this.siasat[t]||'bola';if(!hu&&this.clock>1&&k!==this.siasat[t]){const a=this.siasat[t];this.siasat[t]=k;this.emit('siasat',{t,k,a,def})}
       if(!hu&&k==='ribut'&&(this.buruT[t]-=.5)<0){this.buruT[t]=rnd(14,22)/(.4+w);this.incar(t)}
       const to=clamp(Math.max(0,w-.14)*.95+Math.min(1,this.ruf[1-t])*tp*.38,0,1);this.hard[t]+=(to-this.hard[t])*.25;
@@ -848,7 +848,7 @@ class Match{
   }
   temper(p,dt){ // makin panas, makin sering menendang lawan
     if(this.phase!=='play'||p.cd>0||p.st!=='run'||p.gk||this.b.owner===p)return false;const g=this.agg(p);if(g<.12)return false;
-    for(const q of this.p)if(q.team!==p.team&&!q.gk&&this.hurtable(q)&&hyp(q.x-p.x,q.z-p.z)<1.8){if(rnd()<(g-.08)*(this.human[p.team]?.35:.46)*Math.min(1.1,this.gy(p).hit)*(q===this.b.owner?1.5:1)*dt){this.flyKick(p);return true}break}
+    for(const q of this.p)if(q.team!==p.team&&!q.gk&&this.hurtable(q)&&hyp(q.x-p.x,q.z-p.z)<1.8){if(rnd()<(g-.08)*(this.orang[p.team]?.35:.46)*Math.min(1.1,this.gy(p).hit)*(q===this.b.owner?1.5:1)*dt){this.flyKick(p);return true}break}
     return false;
   }
   revenge(p,dt){ // korban mengejar pelaku sebentar
@@ -859,7 +859,7 @@ class Match{
   sendOff(){const T=new Set(this.out.map(p=>p.team));for(const p of this.out){if(p.usir&&!p.ko){const e=this.tepi(p),g=this.bayang(p,e);this.pergi.push(g);this.emit('usir',{p,g})}this.gone[p.team].push(p.rid);this.lines[p.team]=this.lines[p.team].map(a=>a.filter(i=>i!==p.rid));this.p=this.p.filter(q=>q!==p);const b=this.b;if(b.owner===p)b.owner=null;if(b.recv===p)b.recv=null;for(const q of this.p)if(q.mad===p)q.mad=null;
       if(this.ctrl[p.team]===p){this.ctrl[p.team]=this.near(p.team,b.x,b.z);this.charge[p.team]=null}}this.out=[];
     // Pelatih komputer menata ulang barisan yang berkurang; pemain manusia memilih formasinya sendiri
-    for(const t of T)if(!this.human[t]){const ids=TK.tac.flat(this.lines[t]);if(ids.length)this.setLineup(t,TK.tac.fill(this.o.teams[t],ids,TK.tac.PRE[this.plan[t]||'imbang'].c(ids.length)))}}
+    for(const t of T)if(!this.orang[t]){const ids=TK.tac.flat(this.lines[t]);if(ids.length)this.setLineup(t,TK.tac.fill(this.o.teams[t],ids,TK.tac.PRE[this.plan[t]||'imbang'].c(ids.length)))}}
   referee(dt){const r=this.ref,b=this.b,riot=this.phase==='riot';r.t+=dt;if(r.tp>0)r.tp-=dt;/* tp: sisa waktu meniup peluit sambil menunjuk */this.stepCeletuk(dt);if(r.off||r.lift)return;
     if(r.st==='fall'){const k=Math.exp(-3.5*dt);r.vx*=k;r.vz*=k;r.x=clamp(r.x+r.vx*dt,-this.hx-2,this.hx+2);r.z=clamp(r.z+r.vz*dt,-this.hz-2,this.hz+2);if(r.t>r.dur)this.bangunWasit();return}
     const tx=riot?this.hx+2:b.x*.82+5,tz=riot?-this.hz-2:b.z*.6-6,e=hyp(tx-r.x,tz-r.z),sp=e>2?Math.min(7,(e-1.5)*1.4):0;r.sp+=(sp-r.sp)*Math.min(1,dt*5);r.vx=r.vz=0;if(e>.1){r.vx=(tx-r.x)/e*r.sp;r.vz=(tz-r.z)/e*r.sp;r.x+=r.vx*dt;r.z+=r.vz*dt}r.ph+=this.stride(r.sp)*dt;
@@ -867,10 +867,10 @@ class Match{
   own(p){
     const b=this.b;b.cross=false;if(b.passBy&&p.team===b.passBy.team&&p!==b.passBy){this.st[p.team].passOk++;p.got=this.time;this.tambahIsi(p.team,.015)}
     const turn=!b.last||b.last.team!==p.team;if(turn){this.turnT=this.time;this.turnB=p.team}b.tiger=b.magic=null;b.owner=p;b.last=p;b.recv=null;b.passBy=null;b.curl=0;p.hold=0;p.think=turn?.3:.15;
-    p.terima=this.time;if(this.human[p.team]){const c=this.ctrl[p.team];if(p.gk){if(c)c.buf=null}else this.oper(c,p);this.ctrl[p.team]=p;this.siapkan(p)}
-    const o=1-p.team;if(turn&&this.human[o]){const c=this.ctrl[o];if(!c||c.gk||hyp(c.x-b.x,c.z-b.z)>14)this.ctrl[o]=this.near(o,b.x,b.z)}
+    p.terima=this.time;if(this.orang[p.team]){const c=this.ctrl[p.team];if(p.gk){if(c)c.buf=null}else this.oper(c,p);this.ctrl[p.team]=p;this.siapkan(p)}
+    const o=1-p.team;if(turn&&this.orang[o]){const c=this.ctrl[o];if(!c||c.gk||hyp(c.x-b.x,c.z-b.z)>14)this.ctrl[o]=this.near(o,b.x,b.z)}
     if(this.dosa&&p.team!==this.dosa.t)this.dosa=null;if(this.cekOff(p))return;
-    if(p.buf){const a=p.buf;p.buf=null;if(this.human[p.team])this.act(p,a)}
+    if(p.buf){const a=p.buf;p.buf=null;if(this.orang[p.team])this.act(p,a)}
   }
   // Bola sampai selagi Shoot masih ditahan: langsung ditendang dengan tenaga yang sudah terkumpul. Arahnya ikut stik saat bola disentuh.
   // Kalau baru ditekan sesaat, pemain mengontrol bola dulu seperti biasa supaya tenaganya masih bisa diisi.
@@ -983,9 +983,9 @@ class Match{
         if(p.team!==b.recv.team&&b.y>1.15&&d<1.15){const k=hyp(b.recv.x-b.x,b.recv.z-b.z)<2.4?.16+this.lvl(p).tackle*.07:.32;if(rnd()>k*[1,1.4,1.75][this.kepala(p)]*[1,.7,.5][this.kepala(b.recv)]){p.noBall=.5;continue}}}
       if(b.y>=1.15&&b.y<(aim?2.75:2.5)&&d<(aim?1.75:1.15)&&b.vy<3){if(this.cekOff(p))return true;
         const gd=hyp(this.dir[p.team]*this.hx-p.x,p.z);
-        const ch=this.charge[p.team];if(!p.buf&&ch&&this.human[p.team]&&p===this.ctrl[p.team])p.buf={k:ch.k,pw:clamp(ch.t/this.full(ch.k),.25,1),x:0,z:rnd(-.7,.7),t:1},this.charge[p.team]=null;if(p.buf&&p.buf.k==='shoot')this.siapkan(p);
-        if(p.buf&&this.human[p.team]){const a=p.buf;b.last=p;this.act(p,a);return true}
-        if(this.human[p.team]&&p===this.ctrl[p.team]){b.vx*=.25;b.vz*=.25;b.vy=-2.5;b.last=p;p.noBall=.12;continue}
+        const ch=this.charge[p.team];if(!p.buf&&ch&&this.orang[p.team]&&p===this.ctrl[p.team])p.buf={k:ch.k,pw:clamp(ch.t/this.full(ch.k),.25,1),x:0,z:rnd(-.7,.7),t:1},this.charge[p.team]=null;if(p.buf&&p.buf.k==='shoot')this.siapkan(p);
+        if(p.buf&&this.orang[p.team]){const a=p.buf;b.last=p;this.act(p,a);return true}
+        if(this.orang[p.team]&&p===this.ctrl[p.team]){b.vx*=.25;b.vz*=.25;b.vy=-2.5;b.last=p;p.noBall=.12;continue}
         if(gd<13&&rnd()<.85){this.shoot(p,rnd(.2,.6),rnd(-1,1),false);return true}
         if(p.x*this.dir[p.team]<-this.hx*.4){this.kickTo(p,p.x+this.dir[p.team]*13,p.z+rnd(-8,8),true);return true}
         b.vx*=.25;b.vz*=.25;b.vy=-2.5;b.last=p;p.noBall=.12}
@@ -1104,7 +1104,7 @@ class Match{
       const gx=-d*this.hx-b.x,l=hyp(gx,b.z)||1,D=hyp(b.x-p.x,b.z-p.z),k=D>4?2.4:.25;
       this.go(p,b.x+o.vx*.25+gx/l*k,b.z+o.vz*.25-b.z/l*k,dt,D>2.4);
       if(p.cd<=0&&p.st==='run'){if(D<1.35&&rnd()<.8*L.tackle*this.gy(p).tackle*dt*(this.md[t]==='bus'?this.cage?8:5:1.35)*(1+this.heat)){this.steal(p,.9/L.tackle+.35)}
-        else if(D>1.4&&D<2.6&&!this.human[t]&&(o.sprint||this.agg(p)>.4)&&rnd()<L.tackle*this.gy(p).slide*(p.sk.sleding?1.8:1)*dt*.16*(1+this.heat+this.agg(p)*4)){this.face(p,b.x+o.vx*.25,b.z+o.vz*.25,1);this.slide(p)}}
+        else if(D>1.4&&D<2.6&&!this.orang[t]&&(o.sprint||this.agg(p)>.4)&&rnd()<L.tackle*this.gy(p).slide*(p.sk.sleding?1.8:1)*dt*.16*(1+this.heat+this.agg(p)*4)){this.face(p,b.x+o.vx*.25,b.z+o.vz*.25,1);this.slide(p)}}
       return}
     if(p===r.cover){const gx=-d*this.hx-b.x,l=hyp(gx,b.z)||1,k=Math.min(6,l*.5);return this.go(p,b.x+gx/l*k,b.z-b.z/l*k,dt,l<25)}
     if(p===r.help){const gx=-d*this.hx-b.x,l=hyp(gx,b.z)||1,k=Math.min(2.6,l*.4);return this.go(p,b.x+gx/l*k,b.z-b.z/l*k,dt,true)}
@@ -1125,7 +1125,7 @@ class Match{
   // Sportif: kalau ada yang tergeletak atau menunggu diganti terlalu lama, bola dibuang keluar supaya bisa diurus
   perluOut(){if(this.cage||this.phase!=='play')return false;const t=this.time;return this.p.some(p=>p.ko&&t-p.koT>7)||this.antre.some(a=>t-a.at>12)}
   dribble(p,dt,L){
-    if(this.perluOut()&&!this.human[p.team]&&hyp(this.dir[p.team]*this.hx-p.x,p.z)>16){this.emit('buang',{p});return this.kickTo(p,p.x+this.dir[p.team]*4,(Math.sign(p.z)||1)*(this.hz+7),true)}
+    if(this.perluOut()&&!this.orang[p.team]&&hyp(this.dir[p.team]*this.hx-p.x,p.z)>16){this.emit('buang',{p});return this.kickTo(p,p.x+this.dir[p.team]*4,(Math.sign(p.z)||1)*(this.hz+7),true)}
     const d=this.dir[p.team],gx=d*this.hx,gd=hyp(gx-p.x,p.z),foe=this.near(1-p.team,p.x,p.z),fd=foe?hyp(foe.x-p.x,foe.z-p.z):9;
     if(p.think<=0){
       p.think=L.think*rnd(.7,1.4);

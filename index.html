@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raja Tarkam"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css?v=9043ed85">
-<link rel="stylesheet" href="css/kampung.css?v=9043ed85">
+<link rel="stylesheet" href="css/style.css?v=b64c8966">
+<link rel="stylesheet" href="css/kampung.css?v=b64c8966">
 </head>
 <body>
 <canvas id="c" aria-label="Lapangan pertandingan"></canvas>
@@ -57,6 +57,13 @@
   <div id="sk-isi"></div>
   <p class="note" id="sk-n" role="status"></p>
   <div class="bar"><button data-nav data-act="skback" id="b-skback">Kembali</button><button data-nav data-act="skgo" id="b-skgo" class="go">Play</button></div>
+</section>
+
+<section id="room" class="screen pg">
+  <header><h2>Vs Online</h2><p id="rm-t"></p></header>
+  <div id="rm-isi"></div>
+  <p class="note" id="rm-n" role="status"></p>
+  <div class="bar"><button data-nav data-act="orback" id="b-rmback">Kembali</button></div>
 </section>
 
 <section id="cbaru" class="screen pg">
@@ -202,13 +209,13 @@
   <button id="b-putar" hidden>Layar penuh mendatar</button>
 </div>
 <p id="load">Menyiapkan lapangan…</p>
-<script src="js/demo-awal.js?v=9043ed85"></script>
+<script src="js/demo-awal.js?v=b64c8966"></script>
 <script src="vendor/three.min.js"></script>
-<script src="js/vroid-data.js?v=9043ed85"></script>
-<script src="js/gerak-data.js?v=9043ed85"></script>
+<script src="js/vroid-data.js?v=b64c8966"></script>
+<script src="js/gerak-data.js?v=b64c8966"></script>
 <script>
 // Gambar kulit harus siap dulu, baru game dimuat. Ganti V tiap kali ada perubahan, supaya browser tidak memakai simpanan lama.
-{const V='9043ed85',G={},muat=()=>{['js/config.js', 'js/gambar.js', 'js/latar.js', 'js/art.js', 'js/tactics.js', 'js/match.js', 'js/cerita.js', 'js/kabar.js', 'js/wasit.js', 'js/komentar.js', 'js/fight.js', 'js/world.js', 'js/body.js', 'js/anim.js', 'js/actors.js', 'js/fightview.js', 'js/input.js', 'js/audio.js', 'js/panduan.js', 'js/cerita-ui.js', 'js/main.js', 'js/demo.js'].forEach(s=>{const e=document.createElement('script');e.src=s+'?v='+V;e.async=false;document.body.append(e)})},K=Object.keys(VRD.g).filter(k=>k!=='dasar');
+{const V='b64c8966',G={},muat=()=>{['js/config.js', 'js/gambar.js', 'js/latar.js', 'js/art.js', 'js/tactics.js', 'js/match.js', 'js/cerita.js', 'js/kabar.js', 'js/wasit.js', 'js/komentar.js', 'js/fight.js', 'js/world.js', 'js/body.js', 'js/anim.js', 'js/actors.js', 'js/fightview.js', 'js/input.js', 'js/audio.js', 'js/panduan.js', 'js/cerita-ui.js', 'js/jaring.js', 'js/cermin.js', 'js/online.js', 'js/main.js', 'js/demo.js'].forEach(s=>{const e=document.createElement('script');e.src=s+'?v='+V;e.async=false;document.body.append(e)})},K=Object.keys(VRD.g).filter(k=>k!=='dasar');
 Promise.all(K.map(k=>new Promise((ok,no)=>{const i=G[k]=new Image();i.onload=ok;i.onerror=()=>no(k);i.src=VRD.g[k]}))).then(()=>{window.VRG=G;muat()}).catch(k=>{document.getElementById('load').textContent='Gambar pemain gagal dimuat ('+k+')'})}
 </script>
 </body>
