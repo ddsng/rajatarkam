@@ -6,8 +6,10 @@ const acak=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),1
 // Urutan tiap skuad: kiper, empat bek, tiga gelandang, tiga penyerang, lalu cadangan bek, gelandang, dan penyerang
 const POS=['K','B','B','B','B','T','T','T','D','D','D','B','T','D'],NOMOR=[1,2,5,4,3,6,8,10,7,9,11,13,14,17];
 const POSN={K:'Kiper',B:'Bek',T:'Gelandang',D:'Penyerang'};
-// Selisih statistik tiap posisi: atk, def, spd, sta, skl
-const BENTUK={K:[-32,10,-12,-6,-18],B:[-14,10,-2,3,-6],T:[-2,-2,0,6,8],D:[12,-22,8,-2,3]};
+// Selisih statistik tiap posisi: atk, def, pow, spd
+const BENTUK={K:[-28,10,-4,-12],B:[-10,10,4,-2],T:[5,-2,0,0],D:[9,-22,2,7]};
+// Gaya tim ditulis sebagai atk, def, spd, sta, skl. Di sini diringkas menjadi atk, def, pow, spd.
+const ringkas=g=>[(g[0]+g[4])/2,g[1],g[3],g[2]];
 const BAKAT={K:['tangkap','refleks'],B:['kuat','sleding','sundul'],T:['umpan','paru','gocek','silang'],D:['kencang','geledek','dingin','sundul','gocek']};
 const JURUS={tangkap:'Tangkapan',refleks:'Tepisan',kuat:'Seruduk',sleding:'Sapuan',sundul:'Sundulan',umpan:'Umpan',paru:'Lari',gocek:'Gocekan',silang:'Umpan',kencang:'Tendangan',geledek:'Tendangan',dingin:'Tembakan'};
 const RAMBUT='jpckgmbowt',AKS='-r-h-i-s-k-';
@@ -18,34 +20,34 @@ function dasar(k,i,name,o={}){const pos=POS[i],r=acak(k+name.split(' ')[0]),B=BA
   return{k,name,pos,num:NOMOR[i],sk,jurus:JURUS[sk[0]]+' '+name.split(' ')[1],look:RAMBUT[Math.floor(r(10))]+Math.floor(r(6))+Math.floor(r(4))+Math.floor(r(3))+Math.floor(r(4))+AKS[Math.floor(r(11))],
     noise:[0,0,0,0,0].map(()=>r(9)-4.5),tmp:Math.round(clamp(34+r(34)+(o.tmp||0),20,97)),badan:r(),gaya:o.gaya||[0,0,0,0,0]}}
 // Pemain siap main dengan rating tertentu. Statistiknya digeser bersama sampai ratingnya pas.
-function jadi(d,rating,id){const S=['atk','def','spd','sta','skl'],q={k:d.k,id,name:d.name,num:d.num,look:d.look,jurus:d.jurus,sk:d.sk,pos:d.pos};let best=null,e=99;
-  for(let s=20;s<=110;s+=.5){const st={tmp:d.tmp};S.forEach((n,i)=>st[n]=Math.round(clamp(s+BENTUK[d.pos][i]+d.noise[i]+d.gaya[i],30,99)));const g=Math.abs(TK.rating({id:d.pos==='K'?0:1,st})-rating);if(g<e){e=g;best=st;if(!g)break}}
+function jadi(d,rating,id){const S=['atk','def','pow','spd'],G=ringkas(d.gaya),q={k:d.k,id,name:d.name,num:d.num,look:d.look,jurus:d.jurus,sk:d.sk,pos:d.pos};let best=null,e=99;
+  for(let s=20;s<=110;s+=.5){const st={tmp:d.tmp};S.forEach((n,i)=>st[n]=Math.round(clamp(s+BENTUK[d.pos][i]+d.noise[i]+G[i],30,99)));const g=Math.abs(TK.rating({id:d.pos==='K'?0:1,st})-rating);if(g<e){e=g;best=st;if(!g)break}}
   q.st=best;q.rtg=TK.rating({id:d.pos==='K'?0:1,st:best});
   // Mesin memakai angka mentah ini untuk kecepatan lari dan adu badan
-  q.spd=((best.spd-42)/(d.pos==='K'?250:420)+.12-(d.sk.includes('kencang')?.045:0))/.2;q.tek=.62+(best.skl-44)/120;q.fis=clamp(.52+(best.sta-54)*.006+d.badan*.22+(d.pos==='B'?.08:0),.5,1);return q}
+  q.spd=((best.spd-42)/(d.pos==='K'?250:420)+.12-(d.sk.includes('kencang')?.045:0))/.2;q.tek=.62+(best.atk-48)/110;q.fis=TK.badan(best.pow);return q}
 const rata=s=>Math.round(s.slice(0,11).reduce((a,q)=>a+q.rtg,0)/11);
 const SEL=[1,0,-2,2,-1,1,-1,0,3,-2,-1,-3,-4,-3];
 const level=x=>{const i=Math.min(1,Math.floor(x)),f=x-i,A=TK.LEVELS[i],B=TK.LEVELS[i+1],o={name:'Challenge'};for(const k of['think','spd','tackle','err','react'])o[k]=A[k]+(B[k]-A[k])*f;return o};
 const KOSONG={k:'',n:'',r:'',t:''};
 // ---------- lawan Season 1 ----------
-// lv: kepintaran komputer (0 Santai, 1 Sedang, 2 Jagoan). rule 1 = pakai wasit. uang: hadiah kemenangan pertama.
+// lv: kepintaran komputer (0 Santai, 1 Sedang, 2 Jagoan). skill: dua skill yang dibawa. uang: hadiah kemenangan pertama.
 const LAWAN=[
-  {id:'tani',lap:'sawah',name:'Tani Makmur',code:'TNM',a:'#f3e3b3',b:'#2c7a3c',shorts:'#2c7a3c',style:'garis',gk:'#d8622a',spon:'PUPUK MAKMUR',f:'Seruduk banteng',club:0,rtg:70,lv:.35,rule:1,time:0,uang:300,xp:100,
+  {id:'tani',skill:['tekel','mbah'],lap:'sawah',name:'Tani Makmur',code:'TNM',a:'#f3e3b3',b:'#2c7a3c',shorts:'#2c7a3c',style:'garis',gk:'#d8622a',spon:'PUPUK MAKMUR',f:'Seruduk banteng',club:0,rtg:70,lv:.35,time:0,uang:300,xp:100,
    tempat:'Lapangan tengah sawah',ket:'Tenaganya kuat karena tiap hari mencangkul, tapi operannya sering meleset.',gaya:[0,2,-3,6,-6],g:{tackle:1.2,slide:1.2,hit:1,need:0,through:.15,lob:.45,cross:.5,run:10},
    s:'Sarmin Padi,Wiryo Cangkul,Darmo Kerbau,Sukir Lumbung,Tukul Arit,Giman Caping,Parmin Irigasi,Ngadi Bibit,Sapto Pupuk,Karyo Traktor,Legi Jagung,Tukimin Jerami,Warno Gabah,Dirman Bebek'},
-  {id:'camar',lap:'pantai',name:'Camar Laut',code:'CML',a:'#27b3dd',b:'#ffffff',shorts:'#16324f',style:'selempang',gk:'#f0a020',spon:'IKAN ASIN BU SITI',f:'Tendangan kilat',club:1,rtg:73,lv:.55,rule:1,time:1,uang:400,xp:120,
+  {id:'camar',skill:['pisang','lompat'],lap:'pantai',name:'Camar Laut',code:'CML',a:'#27b3dd',b:'#ffffff',shorts:'#16324f',style:'selempang',gk:'#f0a020',spon:'IKAN ASIN BU SITI',f:'Tendangan kilat',club:1,rtg:73,lv:.55,time:1,uang:400,xp:120,
    tempat:'Lapangan pinggir pantai',ket:'Nelayan yang larinya kencang. Jangan biarkan mereka lolos di sisi samping.',gaya:[0,-3,8,2,-2],g:{tackle:.95,slide:.8,hit:.8,need:.15,through:.45,lob:.1,cross:.6,run:7},
    s:'Baco Mercusuar,Lamu Jangkar,Sangkala Cumi,Ruslan Kapal,Nurdin Dayung,Fikar Kompas,Hasan Layar,Bahar Garam,Sahrul Ikan,Ilham Kerang,Yusri Pancing,Rahman Perahu,Anto Jala,Mansur Dermaga'},
-  {id:'rimba',lap:'hutan',name:'Rimba Jati',code:'RBJ',a:'#7a4522',b:'#ffb52e',shorts:'#3a2415',style:'polos',gk:'#3f8f5a',spon:'MEBEL JATI',f:'Seruduk banteng',club:0,rtg:75,lv:.8,rule:0,time:0,uang:500,xp:140,tmp:20,gelut:.4,
-   tempat:'Lapangan tengah hutan',ket:'Para penebang kayu yang main keras. Di sini tidak ada wasit yang mau datang.',gaya:[-2,2,-2,4,-3],g:{tackle:1.1,slide:1.35,hit:1.3,need:0,through:.2,lob:.35,cross:.6,run:10},
+  {id:'rimba',skill:['tekel','petir'],lap:'hutan',name:'Rimba Jati',code:'RBJ',a:'#7a4522',b:'#ffb52e',shorts:'#3a2415',style:'polos',gk:'#3f8f5a',spon:'MEBEL JATI',f:'Seruduk banteng',club:0,rtg:75,lv:.8,time:0,uang:500,xp:140,tmp:20,gelut:.4,
+   tempat:'Lapangan tengah hutan',ket:'Para penebang kayu yang main keras. Wasitnya masih saudara mereka.',gaya:[-2,2,-2,4,-3],g:{tackle:1.1,slide:1.35,hit:1.3,need:0,through:.2,lob:.35,cross:.6,run:10},
    s:'Broto Kayu,Gondo Gergaji,Sardi Kapak,Maryono Truk,Untung Arang,Bowo Madu,Gatot Mebel,Ngatno Rotan,Jarwo Ukir,Suro Golok,Kuncung Getah,Tugi Pasak,Wisnu Lebah,Pardi Jamur'},
-  {id:'alumni',lap:'sekolah',name:'Alumni SD Inpres',code:'ASI',a:'#ffffff',b:'#d8232a',shorts:'#d8232a',style:'polos',gk:'#7a4ab0',spon:'KOPERASI SEKOLAH',f:'Sandal melayang',club:2,rtg:77,lv:1,rule:1,time:1,uang:600,xp:160,
+  {id:'alumni',skill:['lompat','naga'],lap:'sekolah',name:'Alumni SD Inpres',code:'ASI',a:'#ffffff',b:'#d8232a',shorts:'#d8232a',style:'polos',gk:'#7a4ab0',spon:'KOPERASI SEKOLAH',f:'Sandal melayang',club:2,rtg:77,lv:1,time:1,uang:600,xp:160,
    tempat:'Lapangan tanah sekolah',ket:'Guru dan alumni yang hafal lapangannya. Operan pendeknya rapi dan jarang salah.',gaya:[1,2,-3,0,8],g:{tackle:1.05,slide:.7,hit:.7,need:.2,through:.55,lob:.1,cross:.5,run:10},
    s:'Dibyo Satpam,Hartono Olahraga,Suryadi Kapur,Edi Kantin,Mulyono Kepsek,Rudi Biologi,Anwar Fisika,Hendra Komputer,Teguh Bel,Iwan Fotokopi,Bayu Perpus,Budiman Kebun,Fajar Pramuka,Reza Les'},
-  {id:'kamboja',lap:'kubur',name:'Kamboja Putih',code:'KBP',a:'#43307a',b:'#efeaff',shorts:'#1d1633',style:'garis',gk:'#c9c4d8',spon:'KEMBANG TUJUH RUPA',f:'Sandal melayang',club:2,rtg:79,lv:1.15,rule:0,time:2,uang:700,xp:180,kiper:4,
+  {id:'kamboja',skill:['mbah','petir'],lap:'kubur',name:'Kamboja Putih',code:'KBP',a:'#43307a',b:'#efeaff',shorts:'#1d1633',style:'garis',gk:'#c9c4d8',spon:'KEMBANG TUJUH RUPA',f:'Sandal melayang',club:2,rtg:79,lv:1.15,time:2,uang:700,xp:180,kiper:4,
    tempat:'Lapangan di antara kuburan',ket:'Selalu main malam. Kipernya konon belum pernah kebobolan di malam Jumat.',gaya:[0,3,0,0,3],g:{tackle:1.1,slide:1.1,hit:1.1,need:.1,through:.4,lob:.2,cross:.55,run:9},
    s:'Karso Kubur,Samin Nisan,Bejan Pagar,Wagito Gali,Jumadi Dupa,Kliwon Dukun,Pahing Kemenyan,Legowo Lampu,Sasmito Keranda,Joyo Kembang,Ponco Lilin,Darto Peti,Semin Lonceng,Walu Tikar'},
-  {id:'garuda',lap:'standar',name:'Garuda Sakti',code:'GRS',a:'#1c1a22',b:'#ffd21f',shorts:'#1c1a22',style:'selempang',gk:'#c2262e',spon:'JUARA BERTAHAN',f:'Tendangan kilat',club:1,rtg:84,lv:1.6,rule:1,time:2,uang:1000,xp:240,
+  {id:'garuda',skill:['naga','pisang'],lap:'standar',name:'Garuda Sakti',code:'GRS',a:'#1c1a22',b:'#ffd21f',shorts:'#1c1a22',style:'selempang',gk:'#c2262e',spon:'JUARA BERTAHAN',f:'Tendangan kilat',club:1,rtg:84,lv:1.6,time:2,uang:1000,xp:240,
    tempat:'Lapangan standar kecamatan',ket:'Juara bertahan lima tahun. Semua pemainnya jago, dan Rangga adalah Raja Tarkam yang sekarang.',gaya:[2,0,2,0,2],g:{tackle:1.2,slide:1,hit:.9,need:.12,through:.5,lob:.18,cross:.6,run:8},
    s:'Arya Hakim,Bima Besi,Satria Polisi,Panji Kapten,Wira Pengawal,Damar Damkar,Galih Arsitek,Cakra Masinis,Rangga Juragan,Guntur Listrik,Elang Pilot,Bagas Atlet,Surya Dokter,Yudha Tentara'}
 ];

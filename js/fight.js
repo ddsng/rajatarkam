@@ -76,13 +76,13 @@ class Fight{
     if(m.grab&&(o.y>0||o.st==='hit'||o.st==='bk'))return;this.hit(f,o,m)}
   fly(dt){for(const s of this.shots){s.x+=s.v*dt;s.a+=dt*18;const f=this.f[s.t],o=this.f[1-s.t];if(Math.abs(s.x)>WALL+3)s.dead=true;else if(Math.abs(o.x-s.x)<.5&&o.y<1&&!(o.crouch&&this.free(o)&&!o.block)&&o.st!=='down'&&o.safe<=0){s.dead=true;this.hit(f,o,MV.sandal)}}this.shots=this.shots.filter(s=>!s.dead)}
   hit(f,o,m){
-    if(o.st==='down'||o.safe>0||this.phase!=='fight')return;f.done=true;const guard=!m.grab&&!m.ulti&&(o.block&&this.free(o)||o.st==='bk')&&o.y<=0&&!(m.low&&!o.crouch)&&!(m.over&&o.crouch),dir=Math.sign(o.x-f.x)||f.dir;
+    if(o.st==='down'||o.safe>0||this.phase!=='fight')return;f.done=true;o.kena=f.mv;const guard=!m.grab&&!m.ulti&&(o.block&&this.free(o)||o.st==='bk')&&o.y<=0&&!(m.low&&!o.crouch)&&!(m.over&&o.crouch),dir=Math.sign(o.x-f.x)||f.dir;
     if(m.ulti)this.emit('ulti',{f,o});const wall=Math.abs(o.x)>WALL-.3;if(wall)f.vx-=dir*m.push*.8;
     if(guard){o.guard-=m.dmg*2.1;o.hp=Math.max(1,o.hp-m.dmg*.16);o.en=Math.min(100,o.en+4);f.en=Math.min(100,f.en+3);o.vx=dir*m.push*.9;
       if(o.guard<=0){o.guard=60;this.to(o,'stag',1);this.emit('break',{o})}else this.to(o,'bk',.2+m.dmg*.008);this.stop=.035;this.emit('hit',{f,o,m,guard:true});return}
-    f.combo++;this.hits[f.t]++;const heavy=m.dmg>10,dm=m.dmg*(.82+.32*f.p.fis)*Math.max(.35,Math.pow(.87,f.combo-1))*(o.st==='stag'?1.15:1)*(o.orang&&!f.orang?[.75,.88,.92][this.lv]:1);o.hp=Math.max(0,o.hp-dm);f.en=Math.min(100,f.en+(m.cost?0:m.dmg*1.6));o.en=Math.min(100,o.en+m.dmg*.9);o.vx=dir*m.push;o.buf=null;
+    f.combo++;this.hits[f.t]++;const heavy=m.dmg>10,dm=m.dmg*(.82+.32*f.p.fis)*(.92+.12*(f.p.atk??65)/100)*(1.15-.23*(o.p.def??65)/100)*Math.max(.35,Math.pow(.87,f.combo-1))*(o.st==='stag'?1.15:1)*(o.orang&&!f.orang?[.75,.88,.92][this.lv]:1);o.hp=Math.max(0,o.hp-dm);f.en=Math.min(100,f.en+(m.cost?0:m.dmg*1.6));o.en=Math.min(100,o.en+m.dmg*.9);o.vx=dir*m.push;o.buf=null;
     if(m.kd||o.y>0||o.hp<=0||f.combo>=6){this.to(o,'down',.75);o.vy=m.vy||(o.y>0?3.5:3);o.y=Math.max(o.y,.01)}else{this.to(o,'hit',m.stun);o.lo=!!m.low}
-    this.stop=heavy?.1:.05;this.emit('hit',{f,o,m,heavy,combo:f.combo});if(o.hp<=0)this.finish(f.t,false)}
+    this.stop=.02+.006*m.dmg;this.emit('hit',{f,o,m,heavy,combo:f.combo});if(o.hp<=0)this.finish(f.t,false)}
   finish(t,time){if(this.phase!=='fight')return;this.phase='ko';this.pt=0;this.winSide=t;const w=this.f[t],l=this.f[1-t];if(time){l.hp=0;this.to(l,'down',.8);l.vy=2;l.y=.01}this.stop=time?0:.28;this.emit('ko',{w,l,time})}
   next(){const t=this.winSide,w=this.f[t],s=this.sides[1-t];s.i++;w.p.hpF=w.hp;
     if(s.i>=s.list.length){this.phase='done';this.to(w,'win');this.emit('done',{t,left:this.sides[t].list.length-this.sides[t].i});return}
@@ -106,9 +106,9 @@ class Fight{
 }
 TK.Fight=Fight;TK.MOVES=MV;
 // Susun jagoan sesuai pilihan. Nyawa mereka adalah sisa kondisi dari laga.
-TK.fighter=(m,p)=>({id:p.id,name:p.name,num:p.num,hp:p.hp,inj:p.inj,club:m.o.teams[p.team].club??TK.TEAMS.indexOf(m.o.teams[p.team]),jurus:p.q.jurus,fis:p.fis+(p.sk.gelut?.25:0),spd:p.spd-.9+.75});
-// Kalau laga dihentikan karena rusuh: gol ditambah jumlah lawan yang tumbang, dan kalau totalnya sama pemenang baku hantam yang menang.
-TK.tally=(score,F)=>{const ko=[F.sides[1].i,F.sides[0].i],tot=[score[0]+ko[0],score[1]+ko[1]];return{ko,tot,w:tot[0]===tot[1]?F.winSide:tot[0]>tot[1]?0:1,seri:tot[0]===tot[1]}};
+TK.fighter=(m,p)=>({id:p.id,name:p.name,num:p.num,hp:p.hp,inj:p.inj,club:m.o.teams[p.team].club??TK.TEAMS.indexOf(m.o.teams[p.team]),jurus:p.q.jurus,fis:p.fis+(p.sk.gelut?.25:0),atk:p.S.atk,def:p.S.def,tmp:p.S.tmp,spd:p.spd-.9+.75});
+// Kalau laga dihentikan, skornya tidak dihitung lagi: pemenangnya adalah pemenang baku hantam.
+TK.tally=(score,F)=>{const ko=[F.sides[1].i,F.sides[0].i],tot=[score[0]+ko[0],score[1]+ko[1]];return{ko,tot,w:F.winSide,seri:tot[0]===tot[1]}};
 // Pilihan komputer: tiga pemain dengan sisa tenaga dan fisik terbaik
 // Pemain yang pingsan tidak ikut, kecuali tidak ada yang lain
 TK.canFight=(m,t)=>{const A=m.p.filter(p=>p.team===t),B=A.filter(p=>!p.ko);return B.length?B:A};

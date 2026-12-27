@@ -49,6 +49,7 @@ const A=TK.audio={
   slide(){A.hiss(700,.5,1.3);A.hiss(1900,.4,.8);A.tone(150,0,.3,'sine',.4,55)},
   dash(v=1){A.hiss(1500,.2,1.5*v);A.hiss(480,.16,1.5*v)},
   mbah(){A.tone(196,0,2.2,'sine',.4,190);[523,784,1047,1319].forEach((f,i)=>A.tone(f,i*.05,1.5,'sine',.11))},
+  moo(v=1){A.tone(118*v,0,.22,'sawtooth',.2,168*v);A.tone(168*v,.2,.75,'sawtooth',.2,112*v);A.tone(336*v,.2,.6,'triangle',.12,226*v);A.tone(84*v,.05,.9,'square',.06,58*v)},
   roar(){A.tone(92,0,1.5,'sawtooth',.3,46);A.tone(188,.05,1.1,'sawtooth',.16,70);A.tone(61,0,1.6,'square',.12,38);A.hiss(520,1.3,.9);A.hiss(1900,.7,.25)},
   mute(v){on=!v;if(v&&c)stop();if(out){out.gain.cancelScheduledValues(0);out.gain.value=on?.7:0;fx.gain.value=on?1.8:0;mg.gain.cancelScheduledValues(0);mg.gain.value=on?1:0}},
   tone(f,t,d,type='sine',v=.2,f2){if(!live())return;const o=c.createOscillator(),g=c.createGain(),a=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+d);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.008);g.gain.exponentialRampToValueAtTime(.0008,a+d);o.connect(g).connect(tuju);o.start(a);o.stop(a+d+.02)},
@@ -69,5 +70,5 @@ const A=TK.audio={
   coin(){A.tone(988,0,.07,'square',.05);A.tone(1319,.07,.2,'square',.05)},tick(){A.tone(620,0,.05,'triangle',.07)},ok(){A.tone(520,0,.08,'triangle',.1);A.tone(780,.06,.12,'triangle',.1)},
   amb(t){if(!c||t<next)return;next=t+3+Math.random()*5;const b=Math.random()<.5;for(let i=0;i<(b?4:7);i++)A.tone(b?340:240+i%2*70,i*(b?.24:.16),.08,'triangle',.05)}
 };
-for(const k of['wall','power','slide','dash','mbah','roar','thunder','whistle','kick','boom','step','ayun','punch','post']){const f=A[k];A[k]=(...a)=>{const q=tuju;tuju=fx||q;try{f(...a)}finally{tuju=q}}}
+for(const k of['wall','power','slide','dash','mbah','roar','moo','thunder','whistle','kick','boom','step','ayun','punch','post']){const f=A[k];A[k]=(...a)=>{const q=tuju;tuju=fx||q;try{f(...a)}finally{tuju=q}}}
 }

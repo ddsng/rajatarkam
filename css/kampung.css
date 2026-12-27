@@ -1,0 +1,108 @@
+/* Tampilan konsep kampung: papan skor berlambang, bar Pride, panel wasit, kartu pemain, kartu skill, dan papan tulis. Dimuat sesudah style.css. */
+:root{--sky:#1f6b4c;--papan:#24503c;--kayu:#8a5c36;--em:#f2b233;--ring:#b4bac6}
+/* ---------- papan skor ---------- */
+.score{overflow:visible;height:54px;padding:0;border-radius:4px;box-shadow:none;background:none;isolation:isolate}
+.score::before{content:"";position:absolute;inset:0 22px;z-index:-1;background:linear-gradient(102deg,var(--a0) 0 49.6%,var(--ink) 49.6% 50.4%,var(--a1) 50.4%);box-shadow:0 0 0 3px var(--ink);border-radius:3px}
+.score i{width:62px;height:70px;align-self:center;background:none!important;flex:none;filter:drop-shadow(0 2px 0 rgba(23,19,28,.55))}.score i svg{width:100%;height:100%;display:block}
+.score b{padding:0;font:700 15px/1.08 "Barlow",system-ui,sans-serif;color:var(--t0)}.score #n1{color:var(--t1);text-align:right}.score b em{font-style:normal}.score b dfn{display:none;font-style:normal}
+.score strong{display:flex;align-items:center;gap:9px;padding:0 12px;font-size:32px}.score strong u{text-decoration:none;color:var(--t0);min-width:.72em;text-align:center}.score strong u:last-child{color:var(--t1)}
+.score strong q{quotes:none;font:italic 700 17px/1 "Barlow",system-ui,sans-serif;color:#fff;background:var(--ink);padding:4px 7px 5px;border-radius:4px}
+.score small{display:none}.score small.low{display:grid;place-items:center;min-width:22px;height:20px;border-radius:4px;background:var(--ink);color:#ffd21f;font-size:13px}#j0{margin:0 0 0 6px}#j1{margin:0 6px 0 0}
+.score span#clk{position:absolute;left:50%;top:100%;transform:translateX(-50%);height:28px;min-width:92px;background:#fff;color:var(--ink);font-weight:700;font-size:17px;clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);margin-top:3px}
+.score #clk.stop{color:#8a8398}.score span#tmb{position:absolute;left:calc(50% + 48px);top:100%;height:24px;margin-top:3px;border-radius:0 0 5px 5px}
+/* ---------- pride ---------- */
+/* ---------- wasit dan pause ---------- */
+#wst{position:absolute;top:var(--t);right:var(--e);display:flex;height:84px}
+#wst i:empty{display:none!important}#wst p{margin:0;padding:0 26px;background:#fff;box-shadow:none;text-align:right;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);line-height:1.15;color:var(--ink);margin-right:-12px;display:flex;flex-direction:column;justify-content:center}
+#wst::before{content:"";position:absolute;inset:-3px;background:var(--ink);clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);z-index:-1}#wst{isolation:isolate}
+#wst small{display:block;font-size:14px;font-weight:600}#wst b{display:block;font:700 22px/1.1 "Barlow",system-ui,sans-serif}#wst i{font-style:normal;font-size:14px;font-weight:500;color:var(--soft)}
+#wst img{width:84px;height:84px;object-fit:cover;object-position:50% 50%;background:#bfe0ea;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}#wst.off img{filter:grayscale(1)}
+#b-jeda{top:calc(var(--t) + 96px);display:flex;align-items:center;gap:9px;min-height:40px;border-radius:6px}#b-jeda::before{content:"";width:12px;height:15px;border-inline:4px solid var(--ink)}
+#news{top:calc(var(--t) + 150px);right:var(--e)}#cut.kc .band{top:calc(var(--t) + 150px)}
+#call{top:calc(var(--t) + 104px);left:var(--e)}
+/* ---------- papan tulis ---------- */
+#map{border-radius:3px;box-shadow:0 0 0 2px var(--ink)}
+#msapi{position:absolute;left:50%;bottom:148px;margin:0 0 0 14px;padding:5px 11px;border-radius:7px;background:#fff;box-shadow:0 0 0 3px var(--ink);font-weight:700;font-size:14px;white-space:nowrap}#msapi::before{content:"!";color:var(--red);font-weight:700;margin-right:6px;font-size:17px}#msapi[hidden],.bare #msapi,.padu #msapi{display:none}
+/* ---------- kartu pemain dan kartu skill, layar lebar ---------- */
+.who q{display:none}
+@media(min-width:761px) and (min-height:501px){
+  body:not(.touch) .who{left:var(--e);bottom:var(--u);width:296px;height:134px;padding:33px 14px 0 104px;background:none;box-shadow:none;border-radius:0;isolation:isolate}body:not(.touch) .who.r{left:auto;right:var(--e)}
+  body:not(.touch) .who::before{content:attr(data-h);position:absolute;left:0;top:-3px;padding:4px 26px 4px 14px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;line-height:19px;clip-path:polygon(5px 0,100% 0,94% 100%,0 100%)}
+  body:not(.touch) .who::after{content:"";position:absolute;inset:24px 0 0;background:linear-gradient(#fff,#fff) padding-box;clip-path:polygon(0 0,100% 0,95% 100%,0 100%);z-index:-1;filter:none}
+  body:not(.touch) .who{filter:drop-shadow(0 0 0 var(--ink)) drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink))}
+  .who>span:first-child{font-size:18px;line-height:20px;font-weight:700;margin:0;padding-right:0}
+  .who q{display:block;quotes:none;font-size:14px;font-weight:500;line-height:17px;color:var(--soft);position:absolute;left:104px;top:53px;white-space:nowrap}
+  body:not(.touch) .who small{top:auto;bottom:4px;right:24px;font-size:13px}
+  body:not(.touch) .who>i{margin:18px 12px 0 0;gap:0}.who>i>span{font-size:13px;line-height:14px}.who>i b{font-size:14px;line-height:14px}
+  .who em{height:7px;margin:5px 24px 0 0;background:#3a3542}.who em u{background:var(--em)}.who s{height:7px;margin:3px 110px 0 0;background:#3a3542}
+  .who .wf{left:10px;top:32px;bottom:auto;width:80px;height:92px;border:4px solid #fff;border-bottom-width:15px;border-radius:2px;background:var(--a);box-shadow:0 0 0 2px var(--ink);transform:rotate(-4deg);overflow:visible}.who .wf .face{width:100%;height:100%;display:block}
+  .who .wf b{position:absolute;right:0;left:auto;bottom:-15px;top:auto;padding:0;background:none;color:var(--ink);font:700 13px/15px "Barlow",system-ui,sans-serif;box-shadow:none;width:auto;height:auto;border:0}
+  body:not(.touch) .kp{left:calc(var(--e) + 308px);bottom:var(--u);width:178px;height:146px;grid-template-columns:84px 84px;gap:10px}body:not(.touch) .kp.r{left:auto;right:calc(var(--e) + 308px)}
+}
+@media(min-width:761px) and (max-width:1249px) and (min-height:501px){body:not(.touch) .kp{left:var(--e);bottom:calc(var(--u) + 150px)}body:not(.touch) .kp.r{right:var(--e)}}
+.kp>span{display:block;position:relative;padding:0!important;height:146px;border-radius:9px;background:var(--ink)!important;box-shadow:0 0 0 3px var(--w),0 0 0 6px var(--ink)!important;overflow:hidden;text-align:center;color:#fff!important}
+.kp>span img{display:block;width:100%;height:78px;object-fit:cover;object-position:50% 30%}
+.kp>span small{display:grid;place-items:center;height:38px;margin:2px 3px 0;padding:0;font-size:14px;line-height:1.08;font-weight:700;white-space:normal;opacity:1!important;color:#fff}
+.kp>span i{position:absolute;left:5px;right:5px;bottom:5px;height:20px;border-radius:4px;font:700 13px/20px "Barlow",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:linear-gradient(var(--w),var(--w)) left/var(--i) 100% no-repeat,#45404f;color:#fff;text-shadow:0 1px 0 var(--ink),0 0 3px var(--ink)}
+.kp>.ada i,.kp>.siap i{background:var(--em);color:var(--ink);text-shadow:none}.kp>.ada img{filter:saturate(.55) brightness(.85)}.kp>.isi img{filter:grayscale(.75) brightness(.7)}
+.kp>.siap{box-shadow:0 0 0 3px var(--sun),0 0 0 6px var(--ink),0 0 20px 8px rgba(255,178,40,.85)!important}
+.kp>span kbd{position:absolute;left:4px;top:4px;min-width:24px;height:24px;background:#fff;color:var(--ink);opacity:1!important}
+.kp>em{bottom:calc(100% + 14px)}
+/* ---------- tombol sentuh: hitam dengan cincin logam ---------- */
+#stick{background:rgba(23,19,28,.42) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='%23fff' opacity='.85'%3E%3Cpath d='M60 8l9 12H51zM60 112l9-12H51zM8 60l12-9v18zM112 60l-12-9v18z'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:inset 0 0 0 3px var(--ring),0 0 0 2px rgba(23,19,28,.6)}#stick i{background:radial-gradient(circle at 40% 35%,#f4f5f8,#aab0bd)}
+body:not(.brawl) #tb button:not([data-t=sprint]),.brawl #tb button{background:#211d29!important;color:#fff!important;box-shadow:inset 0 0 0 4px var(--ring),0 0 0 3px var(--ink)}
+body:not(.brawl) #tb [data-t=shoot]{box-shadow:inset 0 0 0 5px var(--em),0 0 0 3px var(--ink),0 0 14px 3px rgba(255,170,40,.6)}
+body:not(.brawl) #tb [data-t=sprint]{color:#fff;background:radial-gradient(closest-side,#211d29 calc(100% - 7px),transparent calc(100% - 6px)),conic-gradient(#8fd8ff var(--v,100%),#5a5566 0);box-shadow:0 0 0 3px var(--ink)}
+#tb button.d{background:var(--em)!important;color:var(--ink)!important}
+body:not(.brawl) #tb .full.siap{box-shadow:0 0 0 3px var(--sun),0 0 0 5px var(--ink),0 0 18px 7px rgba(255,190,40,.85)}body:not(.brawl) #tb [data-t=jump].siap{box-shadow:inset 0 0 0 4px var(--sun),0 0 0 3px var(--ink),0 0 14px 5px rgba(255,190,40,.7)}
+#tb img{width:100%;height:100%;margin:0;border-radius:50%;clip-path:circle(46%);object-fit:cover}
+/* ---------- layar sentuh besar dan HP ---------- */
+@media(max-height:500px){
+  .score{height:36px}.score::before{inset:0 14px}.score i{width:40px;height:46px}.score b{font-size:14px}.score b em{display:none}.score b dfn{display:inline}.score strong{font-size:21px;gap:6px;padding:0 8px}.score strong q{font-size:13px;padding:2px 5px 3px}.score span#clk{height:21px;min-width:70px;font-size:14px;margin-top:2px}.score span#tmb{height:20px;left:calc(50% + 36px)}
+  #wst{height:46px;right:calc(var(--e) + 84px)}#wst p{padding:5px 18px 0 16px}#wst small,#wst i{display:none}#wst b{font-size:15px;line-height:36px}#wst img{width:46px;height:46px}
+  #b-jeda{top:var(--t);min-height:40px;padding:0 12px}#map{top:calc(var(--t) + 66px)}#call{top:calc(var(--t) + 62px)}#news{top:calc(var(--t) + 54px)}#msapi{left:calc(var(--e) + 122px);bottom:auto;top:calc(var(--t) + 84px);margin:0;font-size:13px}
+}
+@media(max-height:500px) and (max-width:800px){#wst p{display:none}#wst::before{clip-path:none;inset:-2px}#wst img{clip-path:none;width:40px;height:40px}#wst{height:40px;right:calc(var(--e) + 58px)}#b-jeda{font-size:0;gap:0;width:44px;justify-content:center}.score i{width:34px;height:40px}.score::before{inset:0 10px}.score strong{padding:0 5px;gap:4px}}
+.touch .who{background:#211d29;color:#fff;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 1px #5a5566}.touch .who em{background:#4a4456}.touch .who em u{background:var(--em)}.touch .who s{background:#4a4456}
+@media(max-width:760px) and (min-height:501px){#wst{top:calc(var(--t) + 52px);height:52px}#wst p{padding-top:6px}#wst i{display:none}#wst b{font-size:17px}#wst small{font-size:13px}#wst img{width:52px;height:52px}#b-jeda{top:var(--t)}#map{top:calc(var(--t) + 116px);right:var(--e)}#call{top:calc(var(--t) + 160px)}.touch #hud .who{top:auto;bottom:calc(var(--u) + 250px)}#msapi{left:auto;right:var(--e);bottom:auto;top:calc(var(--t) + 200px)}}
+/* ---------- menu depan: papan tulis berbingkai kayu ---------- */
+#home{background:linear-gradient(90deg,rgba(24,62,46,.96) 0,rgba(31,84,61,.86) 38%,rgba(31,84,61,.04) 74%)}
+@media(prefers-reduced-motion:no-preference){.kp>.siap{animation:nyala 1.4s ease-in-out infinite alternate}@keyframes nyala{to{box-shadow:0 0 0 3px var(--sun),0 0 0 6px var(--ink),0 0 26px 12px rgba(255,150,30,.9)}}}
+@media(min-width:761px) and (min-height:501px){#hud,#cut{--e:20px;--t:16px;--u:20px}.score{left:var(--e);top:var(--t)}#b-jeda{right:var(--e)}#map{bottom:var(--u)}#msapi{bottom:calc(var(--u) + 134px)}}
+.pg{background:linear-gradient(rgba(24,62,46,.94),rgba(31,107,76,.8))}
+.sisi.r{--s:#1f6b4c}
+/* kartu pilihan skill: gambarnya memenuhi sisi kiri kartu */
+.skc{padding:0 16px 0 0;overflow:hidden;grid-template-columns:38% minmax(0,1fr)}.skc img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 30%;border-right:4px solid var(--ink)}.skc>span{padding-block:10px;min-width:0}
+@media(max-width:1100px) and (min-height:501px){.skc img{width:100%;height:100%}}
+@media(max-height:500px){.skc{padding:0 8px 0 0;grid-template-columns:30% minmax(0,1fr)}.skc img{width:100%;height:100%;border-right-width:3px;position:absolute;left:0;top:0;bottom:0;width:30%}.skc>span{grid-column:2;padding-block:4px}}
+@media(max-width:760px) and (min-height:501px){.skc{grid-template-columns:30% minmax(0,1fr)}#home{background:linear-gradient(rgba(24,62,46,.92),rgba(31,84,61,.6))}}
+.kp>span{align-content:start}
+@media(min-width:761px) and (max-width:960px) and (min-height:501px){.score b em{display:none}.score b dfn{display:inline}}
+/* papan formasi: tanah merah lapangan SD Inpres */
+#tp{background:radial-gradient(ellipse 14% 9% at 24% 32%,#c07f5a 96%,transparent),radial-gradient(ellipse 11% 8% at 76% 60%,#c07f5a 96%,transparent),radial-gradient(ellipse 16% 10% at 42% 80%,#d29a76 96%,transparent),radial-gradient(ellipse 12% 8% at 82% 18%,#d29a76 96%,transparent),#c98a64}
+#turn{background:#1f543d}
+/* balon protes ala manga */
+#balon{position:fixed;inset:0;pointer-events:none;overflow:hidden}#balon>div{position:absolute;left:0;top:0;width:0;height:0}#balon>div[hidden]{display:none}
+#balon b{position:absolute;left:0;top:0;width:max-content;max-width:180px;translate:-50% -50%;font:800 17px/1.18 "Barlow",system-ui,sans-serif;color:var(--ink);text-align:center;text-wrap:balance}#balon .seru b{font-size:18px}
+#balon svg{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;overflow:visible;fill:#fff;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}#balon .is{stroke:none}
+#balon .muncul svg,#balon .muncul b{animation:balon .2s cubic-bezier(.2,1.6,.4,1)}#balon .pudar{opacity:0;transition:opacity .16s}
+@keyframes balon{from{scale:.3;opacity:0}}
+@media(max-height:500px),(max-width:760px){#balon b{max-width:128px;font-size:14px}#balon .seru b{font-size:14px}#balon svg{stroke-width:3}}
+@media(max-height:500px){.touch #call,.touch #news.on~#call{left:calc(var(--e) + 128px);max-width:32vw;transform:translateY(-8px);text-align:left}.touch #call.on{transform:none}}
+@media(max-height:500px) and (min-width:801px){#wst{right:calc(var(--e) + 112px)}}
+/* Pak Bambang di kanan menu utama, berdiri di tepi bawah layar dan tidak menutupi tombol */
+#h-wasit{position:absolute;right:max(1.5vw,env(safe-area-inset-right));bottom:0;width:min(66vh,40vw,calc(98vw - min(440px,54vw) - max(6vw,40px) - 30px));height:auto;pointer-events:none}
+@media(max-width:760px) and (min-height:501px){#h-wasit{display:none}}
+/* wajah wasit membesar sekejap saat ekspresinya berganti */
+@keyframes kejut{0%{transform:scale(1.35)}100%{transform:none}}#wst img.kejut{animation:kejut .28s ease-out;transform-origin:100% 0}
+/* ---------- tensi: satu papan kecil di tengah atas ---------- */
+#hud #heat{top:var(--t);left:50%;transform:translateX(-50%);width:236px;height:48px;padding:7px 26px 0;background:var(--ink);border-radius:0;box-shadow:none;color:#fff;display:block;text-align:center;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}#hud #heat[hidden]{display:none}
+#hud #heat small{display:block;margin:0;padding:0;background:none;clip-path:none;font:700 17px/20px "Barlow",system-ui,sans-serif;color:#fff;white-space:nowrap}
+#hud #heat div{height:8px;margin:5px 0 0;border-radius:2px;background:#4a4456;overflow:hidden}
+#hud #heat.z1 small{color:#ffa63d}#hud #heat:is(.z2,.z3) small{color:#ff6b60}#hud #heat.z3 u{background:var(--red)}
+@media(min-width:761px) and (max-width:1249px) and (min-height:501px){#hud #heat{left:54%}}
+@media(max-height:500px){#hud #heat{width:186px;height:36px;padding:3px 18px 0}#hud #heat small{font-size:14px;line-height:18px}#hud #heat div{height:6px;margin-top:3px}}
+@media(max-height:500px) and (max-width:800px){#hud #heat{left:51%}}
+@media(max-width:760px) and (min-height:501px){#hud #heat{top:calc(var(--t) + 52px);left:var(--e);transform:none;width:190px;height:40px;padding:4px 18px 0}#hud #heat small{font-size:15px}#hud #heat div{margin-top:3px}}
+/* balon ucapan wasit: kuning, supaya beda dari balon pemain */
+#balon .ws svg{fill:var(--sun)}

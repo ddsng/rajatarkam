@@ -2,17 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Raja Tarkam</title>
-<meta name="claude:search" content="Raja Tarkam: game sepak bola 3D bergaya anime bertema antar kampung (tarkam), kontrol sederhana: oper, tembak, bola lambung, lari kencang, flying kick. Pemain bisa cedera, penonton bisa turun saat rusuh, dan laga yang terlalu kasar lanjut ke baku hantam. Tiga kampung bertetangga dengan 14 pemain berciri khas, keunggulan tim sendiri, jurus, dan pilihan formasi. Mode Challenge: buat tim sendiri dan kalahkan enam tim sampai jadi Raja Tarkam kecamatan. Main 5 lawan 5 street ball atau 11 lawan 11 di rumput, lawan komputer atau berdua. Mendukung controller, keyboard, dan layar sentuh.">
+<title>Raja Tarkam, ASI FC lawan Banteng Kidul</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Dela+Gothic+One&display=swap">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Raja Tarkam"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=908807f2">
+<link rel="stylesheet" href="css/kampung.css?v=908807f2">
 </head>
 <body>
 <canvas id="c" aria-label="Lapangan pertandingan"></canvas>
 
 <main id="home" class="screen on">
+  <img id="h-wasit" src="img/menu-wasit.webp" width="1100" height="1407" alt="Wasit spesial Pak Bambang, berwibawa tapi bimbang dan rabun">
   <h1><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M5 34 2 9l14 10L30 3l14 16L58 9l-3 25z"/><path d="M6 34h48"/></svg>Raja Tarkam</h1>
   <nav aria-label="Menu utama">
     <button data-nav data-act="cerita" id="h-challenge">Challenge<small id="h-cs"></small></button>
@@ -48,7 +49,14 @@
   <header><h2>Pilih lapangan</h2><div id="mx"></div></header>
   <div class="sg"><div id="lp"></div><div id="rows"></div></div>
   <p class="note" id="note" role="status"></p>
-  <div class="bar"><button data-nav data-act="back" id="b-kembali">Kembali</button><button data-nav data-act="tactic" id="b-strategi">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Play</button></div>
+  <div class="bar"><button data-nav data-act="back" id="b-kembali">Kembali</button><button data-nav data-act="tactic" id="b-strategi">Formasi</button><button data-nav data-act="play" id="b-mulai" class="go">Lanjut</button></div>
+</section>
+
+<section id="skill" class="screen pg">
+  <header><h2>Pilih 2 skill</h2><p id="sk-t"></p></header>
+  <div id="sk-isi"></div>
+  <p class="note" id="sk-n" role="status"></p>
+  <div class="bar"><button data-nav data-act="skback" id="b-skback">Kembali</button><button data-nav data-act="skgo" id="b-skgo" class="go">Play</button></div>
 </section>
 
 <section id="cbaru" class="screen pg">
@@ -154,16 +162,18 @@
 <div id="hud" hidden>
   <div id="hot"></div>
   <div class="score"><i id="k0"></i><small id="j0"></small><b id="n0"></b><strong id="sc">0 – 0</strong><b id="n1"></b><small id="j1"></small><i id="k1"></i><span id="clk">00:00</span><span id="tmb" hidden></span></div>
+  <div id="wst"><p><small>Pak Bambang</small><b></b><i></i></p><img alt="" width="300" height="300"></div>
   <button id="b-jeda" aria-label="Pause">Pause</button>
   <div id="adu" hidden></div>
-  <div id="heat" hidden><b></b><div><u></u></div></div>
-  <div class="who" id="w0"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div></div>
-  <div class="who r" id="w1"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div></div>
-  <div class="kp" id="kp0" hidden><em hidden></em><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span></div>
-  <div class="kp r" id="kp1" hidden><em hidden></em><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span><span><img alt="" hidden><kbd></kbd><small></small></span></div>
+  <div id="heat" hidden><small id="tensi"></small><div><u></u></div></div>
+  <div class="who" id="w0" data-h="Player 1"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div><q></q></div>
+  <div class="who r" id="w1" data-h="Player 2"><span></span><small></small><i></i><em><u></u></em><s><u></u></s><div class="wf"></div><q></q></div>
+  <div class="kp" id="kp0" hidden><em hidden></em><span><img alt=""><kbd></kbd><small></small><i></i></span><span><img alt=""><kbd></kbd><small></small><i></i></span></div>
+  <div class="kp r" id="kp1" hidden><em hidden></em><span><img alt=""><kbd></kbd><small></small><i></i></span><span><img alt=""><kbd></kbd><small></small><i></i></span></div>
   <div class="pw" id="g0" hidden><b></b><div><u></u></div></div>
   <div class="pw" id="g1" hidden><b></b><div><u></u></div></div>
   <canvas id="map" width="300" height="190" aria-hidden="true"></canvas>
+  <p id="msapi" hidden>Sapi masuk lapangan!</p>
   <button id="news" disabled tabindex="-1" aria-live="polite"><span class="pf0"></span><span><b></b><small></small><em hidden></em></span></button>
   <div id="call" role="status"></div>
 </div>
@@ -178,11 +188,12 @@
 </div>
 <div id="sl" aria-hidden="true"></div>
 <div id="cut" aria-hidden="true"></div>
+<div id="balon"><div hidden></div><div hidden></div><div hidden></div></div>
 <div id="vs" aria-hidden="true"></div>
 <div id="big" aria-hidden="true"></div>
 <div id="touch" hidden>
   <div id="sz"><div id="stick"><i></i></div></div>
-  <div id="tb"><button data-t="jump"></button><button data-t="lob"></button><button data-t="through"></button><button data-t="skill2"></button><button data-t="skill3"></button><button data-t="shoot"></button><button data-t="pass"></button><button data-t="sprint"></button></div>
+  <div id="tb"><button data-t="jump"></button><button data-t="lob"></button><button data-t="through"></button><button data-t="skill2"></button><button data-t="shoot"></button><button data-t="pass"></button><button data-t="sprint"></button></div>
 </div>
 <div id="turn" role="alert" hidden>
   <svg viewBox="0 0 120 120" aria-hidden="true"><g><rect x="37" y="12" width="46" height="96" rx="9"/><path d="M54 98h12"/></g></svg>
@@ -191,24 +202,14 @@
   <button id="b-putar" hidden>Layar penuh mendatar</button>
 </div>
 <p id="load">Menyiapkan lapangan…</p>
+<script src="js/demo-awal.js?v=908807f2"></script>
 <script src="vendor/three.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/art.js"></script>
-<script src="js/tactics.js"></script>
-<script src="js/match.js"></script>
-<script src="js/cerita.js"></script>
-<script src="js/kabar.js"></script>
-<script src="js/komentar.js"></script>
-<script src="js/fight.js"></script>
-<script src="js/world.js"></script>
-<script src="js/body.js"></script>
-<script src="js/anim.js"></script>
-<script src="js/actors.js"></script>
-<script src="js/fightview.js"></script>
-<script src="js/input.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/panduan.js"></script>
-<script src="js/cerita-ui.js"></script>
-<script src="js/main.js"></script>
+<script src="js/vroid-data.js?v=908807f2"></script>
+<script src="js/gerak-data.js?v=908807f2"></script>
+<script>
+// Gambar kulit harus siap dulu, baru game dimuat. Ganti V tiap kali ada perubahan, supaya browser tidak memakai simpanan lama.
+{const V='908807f2',G={},muat=()=>{['js/config.js', 'js/gambar.js', 'js/latar.js', 'js/art.js', 'js/tactics.js', 'js/match.js', 'js/cerita.js', 'js/kabar.js', 'js/wasit.js', 'js/komentar.js', 'js/fight.js', 'js/world.js', 'js/body.js', 'js/anim.js', 'js/actors.js', 'js/fightview.js', 'js/input.js', 'js/audio.js', 'js/panduan.js', 'js/cerita-ui.js', 'js/main.js', 'js/demo.js'].forEach(s=>{const e=document.createElement('script');e.src=s+'?v='+V;e.async=false;document.body.append(e)})},K=Object.keys(VRD.g).filter(k=>k!=='dasar');
+Promise.all(K.map(k=>new Promise((ok,no)=>{const i=G[k]=new Image();i.onload=ok;i.onerror=()=>no(k);i.src=VRD.g[k]}))).then(()=>{window.VRG=G;muat()}).catch(k=>{document.getElementById('load').textContent='Gambar pemain gagal dimuat ('+k+')'})}
+</script>
 </body>
 </html>
